@@ -13,6 +13,10 @@ Queste regole derivano dalla skill `andrej-karpathy-skills` (https://github.com/
 3. **Modifiche chirurgiche.** Toccare solo ciò che serve alla richiesta. Non migliorare né riformattare il codice vicino, non rifattorizzare ciò che funziona, rispettare lo stile esistente. Il codice morto preesistente si segnala, non si elimina. Gli import e le funzioni resi inutili dalla propria modifica si rimuovono. Ogni riga modificata deve risalire alla richiesta.
 4. **Esecuzione guidata da obiettivi verificabili.** Prima di scrivere codice si definisce come si verifica il risultato. Gli scenari WHEN/THEN delle spec sono i criteri di successo: ogni scenario diventa un test o un controllo manuale descritto. Per un bug si scrive prima un test che lo riproduce. Per un compito in più passi si scrive un piano breve con una verifica per passo.
 
+### README
+
+`README.md` presenta il progetto a chi arriva sulla repository e non lo conosce. Quando una modifica aggiunge, toglie o cambia in modo visibile una funzione dell'app, oppure cambia comandi, requisiti o installazione, nella stessa feature si aggiorna anche il README. Le modifiche interne, che l'utente e chi sviluppa non notano, non lo richiedono.
+
 ## Stack
 
 - Vite + React + TypeScript + Tailwind.

@@ -1,0 +1,123 @@
+# Kokufin
+
+Kokufin è un'app Android per tenere i conti di casa mese per mese. Registri ogni entrata e ogni spesa con la sua categoria, e l'app ti dice quanto hai speso, dove sono finiti i soldi e quanto puoi ancora spendere.
+
+I dati restano sul telefono: niente account, niente server, niente connessione richiesta.
+
+> Il nome viene dal *koku*, l'antica unità giapponese pari al riso che sfama una persona per un anno: l'idea di "quanto basta". *Fin* sta per finanza.
+
+## Come funziona
+
+Il denaro del mese è diviso in tre parti, dette *bucket*:
+
+| Bucket | Cosa contiene | Quota ideale (predefinita) |
+|---|---|---|
+| Spese essenziali | casa, bollette, spesa alimentare, trasporti, salute… | 30% delle entrate |
+| Spese di piacere | ristoranti, svago, viaggi, abbigliamento, regali… | 20% delle entrate |
+| Risparmi | ciò che resta delle entrate dopo le spese | 50% delle entrate |
+
+I risparmi non si registrano: si calcolano come *entrate − spese essenziali − spese di piacere*. Le percentuali ideali si cambiano dalle impostazioni.
+
+Cosa fa l'app:
+
+- **Registra le transazioni**: entrate e spese, con data, importo, categoria e una nota facoltativa. Si possono modificare ed eliminare.
+- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Sotto, l'elenco dei movimenti.
+- **Mostra la ripartizione per categoria**: barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
+
+L'interfaccia è in italiano e rispetta le linee guida di accessibilità WCAG 2.2 livello AA.
+
+## Installare l'app
+
+Kokufin non è sul Play Store: si installa a mano da un file APK.
+
+1. Genera l'APK come descritto in [Generare l'APK](#generare-lapk), oppure fattelo passare da chi l'ha generato.
+2. Copia il file `kokufin-<versione>-debug.apk` sul telefono.
+3. Aprilo dal telefono e conferma l'installazione. Android può chiederti di consentire l'installazione da origini sconosciute.
+
+Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazioni e ripristinalo sul nuovo.
+
+## Sviluppo
+
+### Tecnologie
+
+- [Vite](https://vite.dev/), [React](https://react.dev/) e TypeScript per l'app.
+- [Tailwind CSS](https://tailwindcss.com/) per lo stile.
+- [Dexie](https://dexie.org/) per salvare i dati in IndexedDB, nel browser o nella WebView.
+- [Capacitor](https://capacitorjs.com/) per impacchettare l'app web in un APK Android.
+- [Vitest](https://vitest.dev/) e Testing Library per i test, [oxlint](https://oxc.rs/) per il lint.
+
+### Avviare l'app nel browser
+
+Serve [Node.js](https://nodejs.org/) con npm.
+
+```sh
+npm install
+npm run dev
+```
+
+Apri l'indirizzo mostrato nel terminale. L'app è pensata per il telefono: nel browser conviene usare la vista mobile degli strumenti per sviluppatori.
+
+### Comandi
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | Avvia il server di sviluppo |
+| `npm test` | Esegue i test |
+| `npm run lint` | Controlla il codice con oxlint |
+| `npm run build` | Compila l'app web in `dist/` |
+| `npm run preview` | Serve la build di `dist/` in locale |
+| `npm run apk` | Genera l'APK Android in `apk/` |
+
+### Generare l'APK
+
+`npm run apk` compila l'app web, sincronizza il progetto Android e crea `apk/kokufin-<versione>-debug.apk`. La versione è quella di `package.json`.
+
+Servono JDK 21 e Android SDK. Su macOS si installano con Homebrew:
+
+```sh
+brew install openjdk@21
+brew install --cask android-commandlinetools
+sdkmanager --licenses
+sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+```
+
+Poi imposta le variabili d'ambiente, per esempio in `~/.zshrc`:
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+```
+
+In alternativa basta [Android Studio](https://developer.android.com/studio), che include JDK e SDK. In quel caso `JAVA_HOME` è `/Applications/Android Studio.app/Contents/jbr/Contents/Home` e `ANDROID_HOME` è `~/Library/Android/sdk`.
+
+### Struttura del codice
+
+```
+src/
+  features/      una cartella per ogni funzione dell'app
+    month/         riepilogo del mese e ripartizione per categoria
+    transactions/  form per aggiungere e modificare le transazioni
+    backup/        esportazione e ripristino
+    settings/      impostazioni
+  components/    componenti di interfaccia generici
+  data/          database (Dexie): modelli e query
+  lib/           funzioni pure per importi e date
+  config/        categorie e bucket
+android/         progetto Android generato da Capacitor
+openspec/        specifiche e decisioni di progetto
+```
+
+Le categorie sono definite in [src/config/categories.ts](src/config/categories.ts).
+
+### Documentazione di progetto
+
+Il progetto è descritto con [OpenSpec](https://github.com/Fission-AI/OpenSpec), in italiano:
+
+- [openspec/changes/mvp/proposal.md](openspec/changes/mvp/proposal.md): perché esiste l'app, cosa fa e cosa resta fuori dalla prima versione.
+- [openspec/changes/mvp/design.md](openspec/changes/mvp/design.md): scelte tecniche, modello dati, design system, regole per i grafici e per l'accessibilità, regole di sviluppo.
+- [openspec/changes/mvp/specs/](openspec/changes/mvp/specs/): il comportamento atteso di ogni funzione, con scenari verificabili.
+- [openspec/changes/mvp/tasks.md](openspec/changes/mvp/tasks.md): lo stato dei lavori.
+
+Prima di modificare il codice leggi `design.md` e [CLAUDE.md](CLAUDE.md), che riassume le convenzioni: identificatori in inglese, testi per l'utente in italiano, import con l'alias `@/`, flusso di lavoro con git flow.
