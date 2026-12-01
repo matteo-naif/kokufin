@@ -32,6 +32,7 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 - [x] 4.3 Generare l'APK di debug
 
 ## 5. Verifica
+- [ ] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
 
 - [ ] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
 - [ ] 5.2 Uso con tastiera numerica su telefono
