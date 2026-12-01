@@ -36,12 +36,12 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 
 ## 5. Verifica
 
-- [ ] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
+- [x] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
 - [x] 5.2 Uso con tastiera numerica su telefono
 - [x] 5.3 Nessuna violazione del lint `jsx-a11y` (oxlint) e della scansione `axe` su ogni schermata
 - [x] 5.4 Contrasti misurati con uno strumento (testo 4,5:1, componenti e grafici 3:1)
-- [ ] 5.5 Navigazione completa solo con tastiera, con focus visibile
-- [ ] 5.6 Prova manuale con TalkBack su telefono, su tutte le schermate
+- [x] 5.5 Navigazione completa solo con tastiera, con focus visibile
+- [x] 5.6 Prova manuale con TalkBack su telefono, su tutte le schermate
 - [x] 5.7 Carattere al 200% e larghezza 320 px senza perdite di contenuto
 
 ## 6. Minori

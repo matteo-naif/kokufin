@@ -145,8 +145,8 @@ Dopo le correzioni nessuna schermata ha perdite di contenuto. Resta da provare s
 |---|---|
 | 5.2 Tastiera numerica sul campo importo | Confermato |
 | 5.4 Contrasti con uno strumento | Confermato |
-| 5.5 Navigazione da tastiera | Il contorno del focus dei tab era tagliato dall'overflow della tablist: corretto, da riprovare |
-| 5.6 TalkBack | Toast annunciati. Correzioni sotto, da riprovare |
+| 5.5 Navigazione da tastiera | Il contorno del focus dei tab era tagliato dall'overflow della tablist: corretto e confermato |
+| 5.6 TalkBack | Toast annunciati. Correzioni sotto, confermate |
 | 5.7 Carattere di sistema al massimo | Confermato: si capisce che la riga delle tab scorre |
 
 Correzioni dopo la prova con TalkBack:
@@ -154,4 +154,4 @@ Correzioni dopo la prova con TalkBack:
 - Nomi dei pulsanti con un verbo che dice cosa fanno: le frecce del mese si chiamano "Vai a ottobre 2026" (con il mese di arrivo), l'ingranaggio "Apri le impostazioni", la freccia delle viste secondarie "Torna indietro", il pulsante "Mese corrente" è letto "Torna al mese corrente". Gli altri pulsanti avevano già un verbo (Aggiungi movimento, Salva, Elimina, Esporta, Importa, Annulla, Ripristina). Tab, segmenti, switch e voci delle impostazioni restano sostantivi, perché TalkBack ne annuncia il ruolo.
 - Categoria del movimento: da chip a select nativo. Con i chip TalkBack passava da ogni categoria prima di arrivare a data, nota e Salva.
 
-Restano da fare a mano gli scenari segnati **M** e **T+M** sopra.
+Gli scenari segnati **M** e **T+M** sopra sono stati provati sul telefono e confermati.
