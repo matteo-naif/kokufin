@@ -106,6 +106,24 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
 
       {/* Il focus sul primo campo non valido lo sposta react-hook-form (shouldFocusError) */}
       <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
+        <Field id="amount" label="Importo (€)" error={errors.amount?.message}>
+          {(control) => (
+            <input
+              {...control}
+              inputMode="decimal"
+              autoComplete="off"
+              // Solo per un movimento nuovo: l'utente ha appena toccato "+", quindi il focus non arriva inatteso
+              // e si scrive subito l'importo. Lo screen reader legge l'etichetta "Importo (€)"; in modifica il focus non si sposta.
+              // oxlint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus={!transaction}
+              {...register('amount', {
+                validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
+              })}
+              className={inputClass}
+            />
+          )}
+        </Field>
+
         {/* Segmented button di Material 3: radio nascosti, come i chip delle categorie */}
         <fieldset>
           <legend className="mb-2 font-semibold">Tipo</legend>
@@ -128,20 +146,6 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
             ))}
           </div>
         </fieldset>
-
-        <Field id="amount" label="Importo (€)" error={errors.amount?.message}>
-          {(control) => (
-            <input
-              {...control}
-              inputMode="decimal"
-              autoComplete="off"
-              {...register('amount', {
-                validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
-              })}
-              className={inputClass}
-            />
-          )}
-        </Field>
 
         <fieldset aria-describedby={errors.categoryId ? 'category-error' : undefined}>
           <legend className="mb-2 font-semibold">Categoria</legend>

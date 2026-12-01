@@ -19,6 +19,16 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, categoria
 - **WHEN** l'utente imposta il tipo su "Entrata"
 - **THEN** l'elenco delle categorie mostra solo quelle delle entrate
 
+#### Scenario: Ordine dei campi
+- **WHEN** l'utente apre il form di un movimento
+- **THEN** i campi sono, dall'alto: importo, tipo, categoria, data, nota
+- **AND** il tipo sta subito prima della categoria, perché decide quali categorie compaiono e cambiarlo azzera la scelta
+
+#### Scenario: Focus sull'importo
+- **WHEN** l'utente apre il form di un nuovo movimento
+- **THEN** il focus è già sul campo importo, così può scriverlo senza toccarlo
+- **AND** in modifica il focus non si sposta da solo
+
 #### Scenario: Scelta del tipo
 - **WHEN** l'utente apre il form di un movimento
 - **THEN** il tipo si sceglie con un segmented button a tutta larghezza con i segmenti "Spesa" ed "Entrata", selezionabili con un tocco

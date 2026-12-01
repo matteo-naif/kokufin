@@ -98,6 +98,31 @@ describe('TransactionForm', () => {
     expect(screen.queryByText('Movimento salvato')).toBeNull()
   })
 
+  // Spec transactions, scenario "Ordine dei campi"
+  it('mostra i campi nell\'ordine importo, tipo, categoria, data, nota', () => {
+    setup()
+    const fields = [
+      screen.getByLabelText('Importo (€)'),
+      screen.getByRole('group', { name: 'Tipo' }),
+      screen.getByRole('group', { name: 'Categoria' }),
+      screen.getByLabelText('Data'),
+      screen.getByLabelText('Nota (facoltativa)'),
+    ]
+    for (let i = 1; i < fields.length; i++) {
+      expect(fields[i - 1].compareDocumentPosition(fields[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+  })
+
+  it('mette il focus sull\'importo solo per un movimento nuovo', async () => {
+    setup()
+    expect(document.activeElement).toBe(screen.getByLabelText('Importo (€)'))
+    cleanup()
+
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+    setup((await db.transactions.get(id))!)
+    expect(document.activeElement).not.toBe(screen.getByLabelText('Importo (€)'))
+  })
+
   it('blocca il salvataggio senza categoria e sposta il focus sulla prima', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '10')

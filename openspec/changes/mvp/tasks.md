@@ -47,5 +47,5 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 ## 6. Minori
 
 - [x] 6.1 Suoni dei pulsanti di azione da Interface Sounds di Kenney (CC0, nessun credito richiesto), inclusi nell'app per l'uso offline e riprodotti solo se attivi (`specs/sounds`). Scartato https://buttons.joshwcomeau.com/: licenza MIT con obbligo di includere la nota di copyright e libreria più pesante (howler, sprite da 85–217 KB)
-- [ ] 6.2 Da valutare: ordine dei campi in "Aggiungi / modifica movimento" (`specs/transactions`). Mettere prima i campi più usati e tenere vicino a ogni campo quelli la cui visibilità dipende da lui
+- [x] 6.2 Ordine dei campi in "Aggiungi / modifica movimento" (`specs/transactions`): importo, tipo, categoria, data, nota. L'importo si scrive sempre e va per primo, con il focus già sul campo per un movimento nuovo. Il tipo sta subito prima della categoria, che dipende da lui. Scartato "tipo, categoria, importo": l'importo finiva sotto i 13 chip, fuori dallo schermo sui telefoni piccoli
 - [x] 6.3 Terminologia: un solo termine, "movimento", in tutti i testi e nelle spec. Prima la schermata del mese diceva "Movimenti" e il form e i messaggi "transazione". "Movimento" è la parola delle app bancarie italiane ed è meno tecnica. Gli identificatori del codice restano `Transaction`, `transactions`
