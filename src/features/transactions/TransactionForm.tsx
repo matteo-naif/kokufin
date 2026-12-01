@@ -7,9 +7,10 @@ import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
 import { type Category, EXPENSE_CATEGORIES, INCOME_CATEGORIES, SPENDING_BUCKETS } from '@/config/categories'
-import { db, type Transaction } from '@/data/db'
+import { db, getSettings, type Transaction } from '@/data/db'
 import { today } from '@/lib/dates'
 import { centsToInput, parseAmount } from '@/lib/money'
+import { playSound } from '@/lib/sound'
 
 interface Props {
   transaction?: Transaction // assente = nuova transazione
@@ -87,12 +88,14 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     const data = { date, amountCents: parseAmount(amount)!, kind, categoryId, ...(note.trim() && { note: note.trim() }) }
     if (transaction) await db.transactions.put({ id: transaction.id, ...data })
     else await db.transactions.add(data)
+    void getSettings().then((s) => s.soundsEnabled && playSound('save')) // non ritarda l'azione
     toast.success('Transazione salvata')
     onDone()
   }
 
   async function remove() {
     await db.transactions.delete(transaction!.id)
+    void getSettings().then((s) => s.soundsEnabled && playSound('delete')) // non ritarda l'azione
     toast.success('Transazione eliminata')
     onDone()
   }

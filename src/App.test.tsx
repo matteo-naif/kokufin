@@ -7,6 +7,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import App from '@/App'
 import { db } from '@/data/db'
 
+// jsdom non riproduce audio
+vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }))
+
 beforeAll(() => {
   // Solo Date: timer veri per Dexie e user-event
   vi.useFakeTimers({ toFake: ['Date'] })

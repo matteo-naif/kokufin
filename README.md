@@ -24,6 +24,7 @@ Cosa fa l'app:
 - **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce o con uno swipe orizzontale.
 - **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco delle transazioni giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
+- **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
 L'interfaccia è in italiano e rispetta le linee guida di accessibilità WCAG 2.2 livello AA.
 
@@ -103,8 +104,9 @@ src/
     settings/      impostazioni
   components/    componenti di interfaccia generici
   data/          database (Dexie): modelli e query
-  lib/           funzioni pure per importi e date
+  lib/           funzioni per importi, date e suoni
   config/        categorie e bucket
+public/sounds/   suoni dei pulsanti (Kenney, CC0)
 android/         progetto Android generato da Capacitor
 openspec/        specifiche e decisioni di progetto
 ```

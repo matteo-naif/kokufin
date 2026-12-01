@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Suoni dei pulsanti
-Il sistema SHALL riprodurre un suono breve al tocco dei pulsanti di azione ("+" Aggiungi transazione, Salva, Elimina nella conferma), usando i suoni di https://buttons.joshwcomeau.com/. I file audio sono inclusi nell'app e funzionano senza connessione. Il suono si aggiunge al riscontro visivo e non lo sostituisce: nessuna informazione è affidata solo all'audio.
+Il sistema SHALL riprodurre un suono breve per i pulsanti di azione: "+" Aggiungi transazione al tocco, Salva quando la transazione è salvata, Elimina nella conferma quando la transazione è eliminata. Salva ed Elimina suonano a risultato ottenuto, così un salvataggio bloccato dalla validazione non suona. I suoni vengono dal pacchetto Interface Sounds di Kenney (https://kenney.nl/assets/interface-sounds), in licenza CC0, che non chiede crediti: `click_002` per "+", `confirmation_001` per Salva, `drop_002` per Elimina. I file audio sono inclusi nell'app e funzionano senza connessione. Il suono si aggiunge al riscontro visivo e non lo sostituisce: nessuna informazione è affidata solo all'audio.
 
 #### Scenario: Tocco di un pulsante di azione
 - **WHEN** i suoni sono attivi e l'utente tocca un pulsante di azione
 - **THEN** l'app riproduce il suono associato, senza ritardare l'azione
+
+#### Scenario: Salvataggio bloccato
+- **WHEN** l'utente tocca Salva ma un campo non è valido
+- **THEN** non parte nessun suono
 
 #### Scenario: Senza connessione
 - **WHEN** il telefono è offline

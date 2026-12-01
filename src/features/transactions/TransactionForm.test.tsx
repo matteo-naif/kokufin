@@ -10,6 +10,10 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/config/categories'
 import { db, type Transaction } from '@/data/db'
 import TransactionForm from '@/features/transactions/TransactionForm'
 import { today } from '@/lib/dates'
+import { playSound } from '@/lib/sound'
+
+// jsdom non riproduce audio: si controlla solo quale suono parte
+vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }))
 
 // jsdom non implementa <dialog>: stub minimo
 beforeAll(() => {
@@ -24,6 +28,8 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await db.transactions.clear()
+  await db.settings.clear()
+  vi.mocked(playSound).mockClear()
 })
 
 // Lo stato dei toast di sonner è globale: senza dismiss un toast passa al test successivo
@@ -193,5 +199,54 @@ describe('TransactionForm', () => {
 
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  // Spec sounds, requisito "Suoni dei pulsanti"
+  describe('suoni', () => {
+    async function fillAndSave(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(screen.getByLabelText('Importo (€)'), '12,50')
+      await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+    }
+
+    it('Salva riproduce il suono di salvataggio', async () => {
+      const { user, onDone } = setup()
+      await fillAndSave(user)
+      await vi.waitFor(() => expect(playSound).toHaveBeenCalledExactlyOnceWith('save'))
+      expect(onDone).toHaveBeenCalled()
+    })
+
+    it('Salva non riproduce suoni se il salvataggio è bloccato dalla validazione', async () => {
+      const { user } = setup()
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      await screen.findByText('Scegli una categoria.')
+      expect(playSound).not.toHaveBeenCalled()
+    })
+
+    it('Elimina nella conferma riproduce il suono di eliminazione', async () => {
+      const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+      const { user } = setup((await db.transactions.get(id))!)
+      await user.click(screen.getByRole('button', { name: 'Elimina' }))
+      expect(playSound).not.toHaveBeenCalled()
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+      await vi.waitFor(() => expect(playSound).toHaveBeenCalledExactlyOnceWith('delete'))
+    })
+
+    it('con i suoni disattivati Salva ed Elimina non riproducono suoni', async () => {
+      await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: false })
+      const { user, onDone } = setup()
+      await fillAndSave(user)
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+      cleanup()
+
+      const id = (await db.transactions.toCollection().first())!.id
+      const deleting = setup((await db.transactions.get(id))!)
+      await deleting.user.click(screen.getByRole('button', { name: 'Elimina' }))
+      await deleting.user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+      await vi.waitFor(() => expect(deleting.onDone).toHaveBeenCalled())
+      // La lettura delle impostazioni non blocca l'azione: si attende che sia finita
+      await db.settings.get('default')
+      expect(playSound).not.toHaveBeenCalled()
+    })
   })
 })

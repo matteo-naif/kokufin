@@ -7,6 +7,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import IconProvider from '@/components/IconProvider'
 import { db, type Transaction } from '@/data/db'
 import MonthScreen, { type MonthTab } from '@/features/month/MonthScreen'
+import { playSound } from '@/lib/sound'
+
+// jsdom non riproduce audio: si controlla solo quale suono parte
+vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }))
 
 beforeAll(() => {
   // Solo Date: timer veri per Dexie e user-event
@@ -25,6 +29,7 @@ beforeEach(() => {
 beforeEach(async () => {
   await db.transactions.clear()
   await db.settings.clear()
+  vi.mocked(playSound).mockClear()
 })
 afterEach(cleanup)
 
@@ -335,6 +340,23 @@ describe('MonthScreen', () => {
 
     await user.click(await screen.findByRole('button', { name: /Spesa alimentare/ }))
     expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ id }))
+  })
+
+  // Spec sounds, requisito "Suoni dei pulsanti"
+  it('"+" riproduce il suono di aggiunta solo con i suoni attivi', async () => {
+    const onOpen = vi.fn()
+    let user = await setup(onOpen)
+    await user.click(screen.getByRole('button', { name: 'Aggiungi transazione' }))
+    expect(playSound).toHaveBeenCalledExactlyOnceWith('add')
+    expect(onOpen).toHaveBeenCalledTimes(1)
+
+    cleanup()
+    vi.mocked(playSound).mockClear()
+    await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: false })
+    user = await setup(onOpen)
+    await user.click(screen.getByRole('button', { name: 'Aggiungi transazione' }))
+    expect(playSound).not.toHaveBeenCalled()
+    expect(onOpen).toHaveBeenCalledTimes(2)
   })
 
   // Bug: al cambio mese compariva per un attimo l'invito ad aggiungere le entrate

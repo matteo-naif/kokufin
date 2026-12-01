@@ -28,6 +28,7 @@ Queste regole derivano dalla skill `andrej-karpathy-skills` (https://github.com/
 - Capacitor per generare un APK da installare a mano, senza pubblicare online.
 - Font inclusi nell'app con `@fontsource/space-mono` e `@fontsource/work-sans`, così funzionano offline.
 - Icone dal pacchetto `@phosphor-icons/react`: nel bundle entrano solo le icone importate, quindi funzionano offline.
+- Suoni dei pulsanti dal pacchetto Interface Sounds di Kenney (https://kenney.nl/assets/interface-sounds), in licenza CC0: nessun credito obbligatorio. I file OGG scelti (pochi KB l'uno) sono in `public/sounds/`, che Vite copia in `dist/`, quindi funzionano offline. Li riproduce `playSound` (`src/lib/sound.ts`) con un `HTMLAudioElement` per suono, senza librerie. `playSound` non legge le impostazioni: il controllo di `soundsEnabled` lo fa chi chiama, così `lib/` resta senza accesso ai dati. Se la WebView rifiuta la riproduzione il suono si perde e l'azione prosegue.
 
 ## Plugin nativi
 
@@ -76,7 +77,7 @@ Il codice usato da più feature resta fuori da `features/`:
 
 - `src/components/`: componenti di interfaccia generici, anche se oggi li usa una sola feature.
 - `src/data/`: database (`db.ts`): modelli, tabelle e query.
-- `src/lib/`: funzioni pure senza accesso ai dati: importi (`money.ts`), date e mesi (`dates.ts`).
+- `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date e mesi (`dates.ts`), riproduzione dei suoni (`sound.ts`).
 - `src/config/`: categorie e bucket.
 
 `App.tsx` collega le feature alle rotte.

@@ -14,6 +14,7 @@ import { idealCents, monthTotals, newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
 import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
+import { playSound } from '@/lib/sound'
 
 export type MonthTab = 'transactions' | 'categories'
 
@@ -210,7 +211,13 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
         />
       </div>
 
-      <AddFab onClick={() => onOpen()} />
+      <AddFab
+        onClick={() => {
+          // Prima del caricamento delle impostazioni non si sa se i suoni sono attivi: nessun suono
+          if (data?.settings.soundsEnabled) playSound('add')
+          onOpen()
+        }}
+      />
     </main>
   )
 }
