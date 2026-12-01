@@ -26,6 +26,10 @@ Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietr
 - **WHEN** l'utente è in Preferenze o in Backup e preme Indietro
 - **THEN** l'app torna all'indice delle impostazioni
 
+#### Scenario: Indietro dal mese
+- **WHEN** l'utente è nella schermata del mese, senza viste da cui tornare, e preme il tasto Indietro di Android
+- **THEN** l'app si chiude, come ogni app Android dalla schermata principale
+
 #### Scenario: Ritorno dopo Salva, Elimina o ripristino
 - **WHEN** l'utente salva o elimina una transazione, salva le preferenze o conferma il ripristino di un backup
 - **THEN** l'app torna alla schermata del mese, con lo stesso mese e la stessa tab di prima, togliendo dalla cronologia le viste aperte dopo il mese, così un Indietro successivo non le riapre
