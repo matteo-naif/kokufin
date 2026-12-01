@@ -32,7 +32,7 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 - [x] 4.1 Aggiungere Capacitor Android con `appName` "Kokufin" e `appId` `it.matteonaif.kokufin`
 - [x] 4.2 Backup nell'APK (`specs/backup`): la WebView non supporta `navigator.share` con file né `<a download>`, quindi nell'app nativa (`Capacitor.isNativePlatform()`) "Esporta" apre la finestra di sistema "Salva con nome" tramite il plugin locale `SaveFile` (vedi "Plugin nativi" in `design.md`). Nel browser resta il comportamento attuale. Verificare sul telefono che "Esporta" permetta di scegliere la cartella e salvi il file, e che "Importa" apra il selettore di file
 - [x] 4.3 Generare l'APK di debug
-- [ ] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
+- [x] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
 
 ## 5. Verifica
 
