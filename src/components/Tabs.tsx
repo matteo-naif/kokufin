@@ -37,7 +37,8 @@ export default function Tabs({ label, tabs, selected, onSelect }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={label} className="flex border-b border-border">
+      {/* Sticky: scorrendo un pannello lungo i tab restano in alto, si cambia vista senza risalire */}
+      <div role="tablist" aria-label={label} className="sticky top-0 z-10 flex border-b border-border bg-bg">
         {tabs.map((t) => {
           const isSelected = t.id === selected
           return (

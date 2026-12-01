@@ -11,6 +11,22 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **WHEN** l'utente usa le frecce
 - **THEN** la schermata mostra i dati del mese scelto, senza limiti sul passato
 
+#### Scenario: Swipe per cambiare mese
+- **WHEN** l'utente trascina il dito in orizzontale sulla schermata del mese per più di un quarto della larghezza e lo rilascia
+- **THEN** il contenuto segue il dito, esce dal lato dello swipe e il mese nuovo entra dal lato opposto: swipe a sinistra mostra il mese successivo, swipe a destra il precedente. Il titolo mostra il nuovo mese, come con le frecce
+
+#### Scenario: Swipe interrotto
+- **WHEN** l'utente rilascia il dito prima di un quarto della larghezza, oppure il gesto è più verticale che orizzontale
+- **THEN** il mese non cambia: nel primo caso il contenuto torna al suo posto, nel secondo la pagina scorre in verticale
+
+#### Scenario: Swipe con riduzione del movimento
+- **WHEN** la riduzione del movimento è attiva e l'utente fa uno swipe oltre la soglia
+- **THEN** il mese cambia senza scorrimento
+
+#### Scenario: Swipe solo con il dito
+- **WHEN** l'utente trascina con il mouse
+- **THEN** il mese non cambia: il trascinamento del mouse serve a selezionare il testo. Le frecce restano l'alternativa a un solo tocco per tutti (WCAG 2.5.1)
+
 #### Scenario: Ritorno al mese corrente
 - **WHEN** il mese mostrato non è quello corrente
 - **THEN** accanto alle frecce compare il pulsante "Mese corrente", che riporta al mese corrente
@@ -60,18 +76,22 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **THEN** al posto delle tre barre la schermata mostra solo l'invito "Aggiungi le entrate del mese per vedere quanto puoi spendere."; le spese restano visibili nell'elenco movimenti e nella vista "Categorie"
 
 ### Requirement: Viste del mese
-Il sistema SHALL mostrare sotto l'intestazione del mese due tab: "Riepilogo", con barre dei bucket ed elenco movimenti, e "Categorie", con la ripartizione per categoria (`specs/category-breakdown`). Il mese selezionato è lo stesso per entrambi.
+Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'elenco movimenti, e "Categorie", con la ripartizione per categoria (`specs/category-breakdown`). Le barre restano fuori dalle tab e sono sempre visibili: dicono quanto si può ancora spendere, e servono anche guardando le categorie, per capire dove intervenire. Le tab separano due letture dello stesso dettaglio, in ordine di tempo o per categoria, come vuole Material. "Movimenti" è la tab di partenza. Il mese selezionato è lo stesso per entrambe. Scorrendo la pagina la riga delle tab resta fissa in alto (sticky), così con un elenco lungo si cambia vista senza tornare su. In Material lo swipe orizzontale sul contenuto passa da una tab all'altra; qui cambia mese, perché il mese è la navigazione più usata e le tab sono solo due, a un tocco di distanza.
 
 #### Scenario: Cambio tab
-- **WHEN** l'utente passa da "Riepilogo" a "Categorie"
-- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, frecce e "+" restano visibili
+- **WHEN** l'utente passa da "Movimenti" a "Categorie"
+- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, frecce, barre e "+" restano visibili
+
+#### Scenario: Tab fisse in alto
+- **WHEN** l'utente scorre un elenco più lungo dello schermo
+- **THEN** la riga delle tab resta visibile in cima allo schermo
 
 #### Scenario: Tab da tastiera
 - **WHEN** il focus è su un tab e l'utente preme freccia destra o sinistra
 - **THEN** si attiva il tab successivo o precedente, secondo il pattern ARIA dei tab
 
 ### Requirement: Elenco movimenti
-Il sistema SHALL mostrare sotto le barre l'elenco delle transazioni del mese, dalla più recente, raggruppate per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la nota se c'è e l'importo. La nota è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
+Il sistema SHALL mostrare nella tab "Movimenti" l'elenco delle transazioni del mese, dalla più recente, raggruppate per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la nota se c'è e l'importo. La nota è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
 
 #### Scenario: Ordine dell'elenco
 - **WHEN** il mese ha più transazioni

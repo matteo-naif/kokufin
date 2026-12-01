@@ -11,10 +11,11 @@ import { BUCKETS, CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
 import { idealCents, monthTotals, newestFirst } from '@/features/month/summary'
+import { useMonthSwipe } from '@/features/month/useMonthSwipe'
 import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 
-export type MonthTab = 'summary' | 'categories'
+export type MonthTab = 'transactions' | 'categories'
 
 interface Props {
   month: string // YYYY-MM
@@ -47,10 +48,14 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
   const txs = loaded ? data.txs : []
   const settings = data?.settings ?? DEFAULT_SETTINGS
   const totals = monthTotals(txs)
+  const swipe = useMonthSwipe((step) => onMonthChange(shiftMonth(month, step)))
 
   return (
-    // pb-24: spazio sotto l'ultimo movimento, così il FAB non copre l'importo
-    <main className="mx-auto flex max-w-md flex-col gap-6 p-4 pb-24">
+    // pb-24: spazio sotto l'ultimo movimento, così il FAB non copre l'importo.
+    // Swipe su tutta la schermata: touch-pan-y lascia al browser solo lo scroll verticale;
+    // overflow-x-clip taglia il contenuto che esce di lato senza creare un contenitore di scroll (le tab restano sticky).
+    // min-h-dvh: con pochi movimenti main resta alto quanto lo schermo, così lo swipe funziona anche in basso
+    <main {...swipe.handlers} className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-24">
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-4">
           {/* aria-live: chi usa lo screen reader sente il nuovo mese dopo le frecce */}
@@ -99,66 +104,66 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
         </nav>
       </header>
 
-      <Tabs
-        label="Vista del mese"
-        selected={tab}
-        onSelect={(id) => onTabChange(id as MonthTab)}
-        tabs={[
-          {
-            id: 'summary',
-            label: 'Riepilogo',
-            panel: (
-              <div className="flex flex-col gap-6">
-              {loaded && totals.income === 0 && (
-                <p className="text-text-secondary">Aggiungi le entrate del mese per vedere quanto puoi spendere.</p>
-              )}
+      {/* Barre sempre visibili: rispondono alla domanda principale, qualunque tab sia scelto */}
+      <div style={swipe.style} className="flex flex-col gap-6">
+        {loaded && totals.income === 0 && (
+          <p className="text-text-secondary">Aggiungi le entrate del mese per vedere quanto puoi spendere.</p>
+        )}
 
-              {/* Senza entrate la scala è nulla: niente barre */}
-              {loaded && totals.income > 0 && (
-              <>
-              {/* Entrate: il 100% delle barre. Stile dei titoli dei bucket, non un titolo grande */}
-              <p className="flex flex-wrap justify-between gap-x-4">
-                <span className="font-semibold">Entrate</span>
-                <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(totals.income)}</span>
-              </p>
-              <ul aria-label="Ripartizione delle entrate" className="flex flex-col gap-6">
-                {BUCKETS.map((b) => {
-                  const amount = totals.buckets[b.id] // Risparmi: entrate − spese, può essere negativo
-                  // Scala unica per i tre bucket: 100% = entrate del mese
-                  const share = Math.min(Math.max(amount / totals.income, 0), 1)
-                  return (
-                    <li key={b.id} className="flex flex-col gap-2">
-                      {/* Importo accanto al nome, come il totale accanto al titolo in Categorie */}
-                      <div className="flex flex-wrap justify-between gap-x-4">
-                        <span className="font-semibold">{b.name}</span>
-                        <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(amount)}</span>
-                      </div>
-                      {/* Barra decorativa: importi e sforamento sono scritti in testo */}
-                      <div aria-hidden="true" className="relative h-3 rounded bg-separator">
-                        <div className="h-full rounded bg-primary" style={{ width: `${share * 100}%` }} />
-                        {/* Tacca dell'ideale: più alta della barra, si vede anche sopra il riempimento */}
-                        <div
-                          className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-text"
-                          style={{ left: `${settings.idealPct[b.id]}%` }}
-                        />
-                      </div>
-                      {b.id !== 'savings' && (
-                        <IdealLine
-                          spent={amount}
-                          ideal={idealCents(settings.idealPct[b.id], totals.income)}
-                          moneyLeft={totals.buckets.savings}
-                        />
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              </>
-              )}
+        {/* Senza entrate la scala è nulla: niente barre */}
+        {loaded && totals.income > 0 && (
+          <>
+            {/* Entrate: il 100% delle barre. Stile dei titoli dei bucket, non un titolo grande */}
+            <p className="flex flex-wrap justify-between gap-x-4">
+              <span className="font-semibold">Entrate</span>
+              <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(totals.income)}</span>
+            </p>
+            <ul aria-label="Ripartizione delle entrate" className="flex flex-col gap-6">
+              {BUCKETS.map((b) => {
+                const amount = totals.buckets[b.id] // Risparmi: entrate − spese, può essere negativo
+                // Scala unica per i tre bucket: 100% = entrate del mese
+                const share = Math.min(Math.max(amount / totals.income, 0), 1)
+                return (
+                  <li key={b.id} className="flex flex-col gap-2">
+                    {/* Importo accanto al nome, come il totale accanto al titolo in Categorie */}
+                    <div className="flex flex-wrap justify-between gap-x-4">
+                      <span className="font-semibold">{b.name}</span>
+                      <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(amount)}</span>
+                    </div>
+                    {/* Barra decorativa: importi e sforamento sono scritti in testo */}
+                    <div aria-hidden="true" className="relative h-3 rounded bg-separator">
+                      <div className="h-full rounded bg-primary" style={{ width: `${share * 100}%` }} />
+                      {/* Tacca dell'ideale: più alta della barra, si vede anche sopra il riempimento */}
+                      <div
+                        className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-text"
+                        style={{ left: `${settings.idealPct[b.id]}%` }}
+                      />
+                    </div>
+                    {b.id !== 'savings' && (
+                      <IdealLine
+                        spent={amount}
+                        ideal={idealCents(settings.idealPct[b.id], totals.income)}
+                        moneyLeft={totals.buckets.savings}
+                      />
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
 
-              <section className="flex flex-col gap-2">
-                <h2 className="text-xl font-bold">Movimenti</h2>
-                {loaded && txs.length === 0 ? (
+        {/* Due letture dello stesso dettaglio: in ordine di tempo o per categoria */}
+        <Tabs
+          label="Vista del mese"
+          selected={tab}
+          onSelect={(id) => onTabChange(id as MonthTab)}
+          tabs={[
+            {
+              id: 'transactions',
+              label: 'Movimenti',
+              panel:
+                loaded && txs.length === 0 ? (
                   <p className="text-text-secondary">Nessun movimento in questo mese.</p>
                 ) : (
                   // Raggruppati per giorno: il mese è già nel titolo, la data si scrive una volta per giorno
@@ -198,14 +203,12 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                       </li>
                     ))}
                   </ul>
-                )}
-              </section>
-              </div>
-            ),
-          },
-          { id: 'categories', label: 'Categorie', panel: <CategoryBreakdown txs={txs} month={month} /> },
-        ]}
-      />
+                ),
+            },
+            { id: 'categories', label: 'Categorie', panel: <CategoryBreakdown txs={txs} month={month} /> },
+          ]}
+        />
+      </div>
 
       <AddFab onClick={() => onOpen()} />
     </main>

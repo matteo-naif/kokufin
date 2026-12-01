@@ -21,8 +21,8 @@ I risparmi non si registrano: si calcolano come *entrate − spese essenziali �
 Cosa fa l'app:
 
 - **Registra le transazioni**: entrate e spese, con data, importo, categoria e una nota facoltativa. Si possono modificare ed eliminare.
-- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Sotto, l'elenco dei movimenti.
-- **Mostra la ripartizione per categoria**: barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce o con uno swipe orizzontale.
+- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco delle transazioni giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 
 L'interfaccia è in italiano e rispetta le linee guida di accessibilità WCAG 2.2 livello AA.

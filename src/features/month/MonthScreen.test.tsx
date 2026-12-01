@@ -15,6 +15,13 @@ beforeAll(() => {
 })
 afterAll(() => vi.useRealTimers())
 
+// jsdom non ha matchMedia: di default nessuna riduzione del movimento
+let reducedMotion = false
+beforeEach(() => {
+  reducedMotion = false
+  window.matchMedia = ((query: string) => ({ matches: reducedMotion && query.includes('reduce') })) as typeof window.matchMedia
+})
+
 beforeEach(async () => {
   await db.transactions.clear()
   await db.settings.clear()
@@ -28,7 +35,7 @@ function add(date: string, amountCents: number, categoryId: string, kind: Transa
 // Il mese selezionato vive nel genitore, come in App
 function Harness({ onOpen = () => {} }: { onOpen?: (tx?: Transaction) => void }) {
   const [month, setMonth] = useState('2026-11')
-  const [tab, setTab] = useState<MonthTab>('summary')
+  const [tab, setTab] = useState<MonthTab>('transactions')
   return <MonthScreen month={month} onMonthChange={setMonth} tab={tab} onTabChange={setTab} onOpen={onOpen} onSettings={() => {}} />
 }
 
@@ -51,6 +58,19 @@ function bar(name: string) {
   const [fill, ideal] = bucket(name).querySelectorAll<HTMLElement>('[aria-hidden="true"] > div')
   return { fill, ideal }
 }
+
+/** Gesto con il dito sulla schermata, da (x, y) a (x + dx, y + dy). Larghezza della schermata: 400 px. */
+function drag(dx: number, dy = 0, pointerType = 'touch') {
+  const main = screen.getByRole('main')
+  Object.defineProperty(main, 'offsetWidth', { value: 400, configurable: true })
+  const at = (x: number, y: number) => ({ pointerId: 1, pointerType, clientX: x, clientY: y })
+  fireEvent.pointerDown(main, at(200, 300))
+  fireEvent.pointerMove(main, at(200 + dx / 2, 300 + dy / 2))
+  fireEvent.pointerMove(main, at(200 + dx, 300 + dy))
+  fireEvent.pointerUp(main, at(200 + dx, 300 + dy))
+}
+
+const title = () => screen.getByRole('heading', { level: 1 }).textContent
 
 describe('MonthScreen', () => {
   it('ha un solo h1 con il mese, e le regioni main e nav', async () => {
@@ -249,7 +269,19 @@ describe('MonthScreen', () => {
     expect(expense.className).not.toContain('text-success')
   })
 
-  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e frecce visibili', async () => {
+  it('le tab sono "Movimenti" e "Categorie", sotto le barre; Movimenti è la prima', async () => {
+    await add('2026-11-01', 100000, 'salary', 'income')
+    await setup()
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Movimenti', 'Categorie'])
+    expect(screen.getByRole('tab', { name: 'Movimenti' }).getAttribute('aria-selected')).toBe('true')
+    // le barre precedono le tab e non stanno in nessun pannello
+    const bars = await screen.findByRole('list', { name: 'Ripartizione delle entrate' })
+    expect(bars.closest('[role="tabpanel"]')).toBeNull()
+    expect(bars.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione, frecce e barre visibili', async () => {
+    await add('2026-10-01', 100000, 'salary', 'income')
     await add('2026-10-05', 2500, 'restaurants')
     const user = await setup()
     await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
@@ -258,6 +290,7 @@ describe('MonthScreen', () => {
     const pleasure = await screen.findByRole('region', { name: 'Spese di piacere' })
     await vi.waitFor(() => expect(within(pleasure).getByRole('listitem').textContent).toBe('Ristoranti25,00\u00a0€'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
+    expect(bucket('Spese di piacere').textContent).toContain('Spese di piacere25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi transazione' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Mese successivo' }))
@@ -315,5 +348,38 @@ describe('MonthScreen', () => {
     expect(screen.queryByText(/Aggiungi le entrate del mese/)).toBeNull()
     expect(screen.queryByText('Nessun movimento in questo mese.')).toBeNull()
     expect(await screen.findByRole('list', { name: 'Ripartizione delle entrate' })).toBeTruthy()
+  })
+
+  it('swipe a sinistra mostra il mese successivo, swipe a destra il precedente', async () => {
+    await setup()
+    drag(-150)
+    await vi.waitFor(() => expect(title()).toBe('Dicembre 2026'))
+    // a fine scorrimento il contenuto non resta spostato
+    await vi.waitFor(() => expect(screen.getByRole('tablist').parentElement!.parentElement!.style.transform).toBe(''))
+
+    drag(150)
+    await vi.waitFor(() => expect(title()).toBe('Novembre 2026'))
+  })
+
+  it('con la riduzione del movimento lo swipe cambia mese subito, senza scorrimento', async () => {
+    reducedMotion = true
+    await setup()
+    drag(-150)
+    expect(title()).toBe('Dicembre 2026')
+  })
+
+  it('uno swipe sotto un quarto della larghezza non cambia mese', async () => {
+    await setup()
+    drag(-90) // soglia: 100 px su 400
+    await new Promise((r) => setTimeout(r, 500))
+    expect(title()).toBe('Novembre 2026')
+  })
+
+  it('lo scroll verticale e il trascinamento del mouse non cambiano mese', async () => {
+    await setup()
+    drag(-60, 200) // più verticale che orizzontale
+    drag(-150, 0, 'mouse')
+    await new Promise((r) => setTimeout(r, 500))
+    expect(title()).toBe('Novembre 2026')
   })
 })
