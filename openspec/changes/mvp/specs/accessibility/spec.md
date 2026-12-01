@@ -43,7 +43,7 @@ Il sistema SHALL essere completamente utilizzabile con tocco, tastiera e screen 
 
 #### Scenario: Nomi dei controlli
 - **WHEN** un controllo non ha testo visibile (frecce del mese, pulsante "+")
-- **THEN** ha un nome accessibile esplicito, per esempio "Mese precedente", "Aggiungi movimento"
+- **THEN** ha un nome accessibile esplicito che inizia con un verbo e dice cosa fa, per esempio "Vai a ottobre 2026", "Aggiungi movimento", "Apri le impostazioni"
 
 #### Scenario: Conferma di eliminazione
 - **WHEN** compare la conferma di eliminazione

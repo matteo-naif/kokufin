@@ -58,25 +58,28 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
     // min-h-dvh: con pochi movimenti main resta alto quanto lo schermo, così lo swipe funziona anche in basso
     <main {...swipe.handlers} className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-24">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-4">
+        {/* flex-wrap: con il carattere al 200% su 320 px titolo e ingranaggio non stanno in una riga, l'ingranaggio va sotto */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
           {/* aria-live: chi usa lo screen reader sente il nuovo mese dopo le frecce */}
           <h1 aria-live="polite" className="text-2xl font-bold">
             {monthLabel(month)}
           </h1>
           <button
             type="button"
-            aria-label="Impostazioni"
+            aria-label="Apri le impostazioni"
             onClick={onSettings}
             className={`${iconButton} border border-border`}
           >
             <GearIcon />
           </button>
         </div>
-        <nav aria-label="Mese" className="flex gap-2">
+        {/* flex-wrap: "Mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
+        <nav aria-label="Mese" className="flex flex-wrap gap-2">
           <button
             ref={prevRef}
             type="button"
-            aria-label="Mese precedente"
+            // Nome con il verbo e il mese di arrivo: dice cosa fa il pulsante, non solo dove punta
+            aria-label={goTo(shiftMonth(month, -1))}
             onClick={() => onMonthChange(shiftMonth(month, -1))}
             className={`${iconButton} border border-border`}
           >
@@ -84,7 +87,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           </button>
           <button
             type="button"
-            aria-label="Mese successivo"
+            aria-label={goTo(shiftMonth(month, 1))}
             onClick={() => onMonthChange(shiftMonth(month, 1))}
             className={`${iconButton} border border-border`}
           >
@@ -93,6 +96,8 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           {month !== currentMonth && (
             <button
               type="button"
+              // Contiene il testo visibile (WCAG 2.5.3) e aggiunge il verbo
+              aria-label="Torna al mese corrente"
               onClick={() => {
                 onMonthChange(currentMonth)
                 prevRef.current!.focus() // il pulsante sparisce: il focus non va perso
@@ -171,9 +176,9 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                   <ul aria-label="Movimenti" className="flex flex-col gap-4">
                     {byDay(newestFirst(txs)).map(([date, dayTxs]) => (
                       <li key={date} className="flex flex-col">
-                        <h3 id={`day-${date}`} className="text-sm font-bold text-text-secondary">
+                        <h2 id={`day-${date}`} className="text-sm font-bold text-text-secondary">
                           {dayLabel(date)}
-                        </h3>
+                        </h2>
                         <ul aria-labelledby={`day-${date}`} className="flex flex-col divide-y divide-separator">
                           {dayTxs.map((t) => (
                             <li key={t.id}>
@@ -281,6 +286,11 @@ function IdealLine({ spent, ideal, moneyLeft }: { spent: number; ideal: number; 
   if (spent === ideal) return <p>Hai raggiunto il limite</p>
   if (moneyLeft <= 0) return <p>Le entrate del mese sono finite</p>
   return <p>Puoi spendere ancora {formatCents(Math.min(ideal - spent, moneyLeft))}</p>
+}
+
+/** Nome dei pulsanti freccia: "2026-10" → "Vai a ottobre 2026". */
+function goTo(month: string): string {
+  return `Vai a ${monthLabel(month).toLowerCase()}`
 }
 
 /** Movimenti già ordinati → gruppi consecutivi con la stessa data, nello stesso ordine. */

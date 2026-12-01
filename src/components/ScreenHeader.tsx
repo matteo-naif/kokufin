@@ -11,7 +11,7 @@ export default function ScreenHeader({ title, onBack }: Props) {
     <header className="flex items-center gap-3">
       <button
         type="button"
-        aria-label="Indietro"
+        aria-label="Torna indietro"
         onClick={onBack}
         className="flex size-11 shrink-0 items-center justify-center rounded border border-border"
       >

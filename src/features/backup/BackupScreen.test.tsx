@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import Toaster from '@/components/Toaster'
 import { db, DEFAULT_SETTINGS, getSettings, type Transaction } from '@/data/db'
 import BackupScreen from '@/features/backup/BackupScreen'
+import { axeViolations } from '@/lib/axe'
 
 // Capacitor e plugin SaveFile simulati: di default l'app gira nel browser
 const native = vi.hoisted(() => ({
@@ -72,6 +73,17 @@ describe('BackupScreen', () => {
     return new File([content], 'backup.json', { type: 'application/json' })
   }
 
+  it('nessuna violazione axe, anche con un file non valido e nella conferma di ripristino', async () => {
+    const { user } = await setup()
+    expect(await axeViolations()).toEqual([])
+    await user.upload(fileInput(), jsonFile('{"app": "altro"}'))
+    await screen.findByRole('alert')
+    expect(await axeViolations()).toEqual([])
+    await user.upload(fileInput(), jsonFile(JSON.stringify(BACKUP)))
+    await screen.findByRole('dialog')
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('ha un solo h1, la regione main e i pulsanti Esporta e Importa', async () => {
     await setup()
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Backup'])
@@ -82,7 +94,7 @@ describe('BackupScreen', () => {
 
   it('la freccia Indietro torna indietro', async () => {
     const { user, onBack, onRestored } = await setup()
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     expect(onBack).toHaveBeenCalled()
     expect(onRestored).not.toHaveBeenCalled()
   })

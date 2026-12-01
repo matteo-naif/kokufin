@@ -51,38 +51,12 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
   const deleteRef = useRef<HTMLButtonElement>(null)
 
   const kind = useWatch({ control, name: 'kind' })
-  const selectedCategory = useWatch({ control, name: 'categoryId' })
-  // Le spese sono divise per bucket, così si vede dove va la spesa; le entrate sono un solo gruppo
-  const categoryGroups: { name?: string; categories: Category[] }[] =
-    kind === 'expense'
-      ? SPENDING_BUCKETS.map((b) => ({
-          name: b.name,
-          categories: EXPENSE_CATEGORIES.filter((c) => c.bucket === b.id),
-        }))
-      : [{ categories: INCOME_CATEGORIES }]
-
-  // Chip: radio nascosto alla vista ma non allo screen reader; la scelta è segnata da colore e spunta
-  function chips(categories: Category[]) {
-    return (
-      <div className="flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <label
-            key={c.id}
-            className="flex min-h-11 items-center gap-2 rounded border border-border px-4 has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
-          >
-            <input
-              type="radio"
-              value={c.id}
-              {...register('categoryId', { required: 'Scegli una categoria.' })}
-              className="sr-only"
-            />
-            {selectedCategory === c.id && <CheckIcon />}
-            {c.name}
-          </label>
-        ))}
-      </div>
-    )
-  }
+  const options = (categories: Category[]) =>
+    categories.map((c) => (
+      <option key={c.id} value={c.id}>
+        {c.name}
+      </option>
+    ))
 
   async function save({ kind, amount, categoryId, date, note }: FormValues) {
     const data = { date, amountCents: parseAmount(amount)!, kind, categoryId, ...(note.trim() && { note: note.trim() }) }
@@ -124,7 +98,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
           )}
         </Field>
 
-        {/* Segmented button di Material 3: radio nascosti, come i chip delle categorie */}
+        {/* Segmented button di Material 3: radio nascosti alla vista, la scelta è segnata da colore e spunta */}
         <fieldset>
           <legend className="mb-2 font-semibold">Tipo</legend>
           <div className="flex">
@@ -147,26 +121,24 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
           </div>
         </fieldset>
 
-        <fieldset aria-describedby={errors.categoryId ? 'category-error' : undefined}>
-          <legend className="mb-2 font-semibold">Categoria</legend>
-          {errors.categoryId && (
-            <p id="category-error" role="alert" className="mb-2 text-text">
-              {errors.categoryId.message}
-            </p>
+        {/* Select nativo: per TalkBack è un solo elemento, e Android apre la sua lista di scelta.
+            Le spese sono divise per bucket, così si vede dove va la spesa */}
+        <Field id="category" label="Categoria" error={errors.categoryId?.message}>
+          {(control) => (
+            <select {...control} {...register('categoryId', { required: 'Scegli una categoria.' })} className={inputClass}>
+              <option value="" disabled>
+                Scegli una categoria
+              </option>
+              {kind === 'expense'
+                ? SPENDING_BUCKETS.map((b) => (
+                    <optgroup key={b.id} label={b.name}>
+                      {options(EXPENSE_CATEGORIES.filter((c) => c.bucket === b.id))}
+                    </optgroup>
+                  ))
+                : options(INCOME_CATEGORIES)}
+            </select>
           )}
-          <div className="flex flex-col gap-4">
-            {categoryGroups.map((g) =>
-              g.name ? (
-                <fieldset key={g.name}>
-                  <legend className="mb-2 text-sm text-text-secondary">{g.name}</legend>
-                  {chips(g.categories)}
-                </fieldset>
-              ) : (
-                <div key="income">{chips(g.categories)}</div>
-              ),
-            )}
-          </div>
-        </fieldset>
+        </Field>
 
         <Field id="date" label="Data">
           {(control) => (

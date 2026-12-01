@@ -29,7 +29,7 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 
 #### Scenario: Ritorno al mese corrente
 - **WHEN** il mese mostrato non è quello corrente
-- **THEN** accanto alle frecce compare il pulsante "Mese corrente", che riporta al mese corrente
+- **THEN** accanto alle frecce compare il pulsante "Mese corrente", letto dallo screen reader come "Torna al mese corrente", che riporta al mese corrente
 
 #### Scenario: Bucket entro l'ideale
 - **WHEN** lo speso di Essenziali è 200 € e l'ideale 300 €
