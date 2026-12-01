@@ -32,12 +32,12 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, categoria
 #### Scenario: Scelta del tipo
 - **WHEN** l'utente apre il form di un movimento
 - **THEN** il tipo si sceglie con un segmented button a tutta larghezza con i segmenti "Spesa" ed "Entrata", selezionabili con un tocco
-- **AND** il segmento scelto ha sfondo primario e un'icona di spunta, come i chip delle categorie
+- **AND** il segmento scelto ha sfondo primario e un'icona di spunta, così la scelta non dipende solo dal colore
 
 #### Scenario: Scelta della categoria
 - **WHEN** l'utente apre il form di un nuovo movimento con tipo "Spesa"
-- **THEN** le categorie sono chip su più righe, divise in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere"), tutte visibili e selezionabili con un tocco
-- **AND** il chip scelto ha sfondo primario e un'icona di spunta, così la scelta non dipende solo dal colore
+- **THEN** la categoria si sceglie da un menu a tendina nativo con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
+- **AND** con TalkBack il menu è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
 
 ### Requirement: Modificare ed eliminare
 Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco del mese.

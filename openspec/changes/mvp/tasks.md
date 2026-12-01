@@ -36,16 +36,16 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 
 ## 5. Verifica
 
-- [ ] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
-- [ ] 5.2 Uso con tastiera numerica su telefono
-- [ ] 5.3 Nessuna violazione del lint `jsx-a11y` (oxlint) e della scansione `axe` su ogni schermata
-- [ ] 5.4 Contrasti misurati con uno strumento (testo 4,5:1, componenti e grafici 3:1)
-- [ ] 5.5 Navigazione completa solo con tastiera, con focus visibile
-- [ ] 5.6 Prova manuale con TalkBack su telefono, su tutte le schermate
-- [ ] 5.7 Carattere al 200% e larghezza 320 px senza perdite di contenuto
+- [x] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
+- [x] 5.2 Uso con tastiera numerica su telefono
+- [x] 5.3 Nessuna violazione del lint `jsx-a11y` (oxlint) e della scansione `axe` su ogni schermata
+- [x] 5.4 Contrasti misurati con uno strumento (testo 4,5:1, componenti e grafici 3:1)
+- [x] 5.5 Navigazione completa solo con tastiera, con focus visibile
+- [x] 5.6 Prova manuale con TalkBack su telefono, su tutte le schermate
+- [x] 5.7 Carattere al 200% e larghezza 320 px senza perdite di contenuto
 
 ## 6. Minori
 
 - [x] 6.1 Suoni dei pulsanti di azione da Interface Sounds di Kenney (CC0, nessun credito richiesto), inclusi nell'app per l'uso offline e riprodotti solo se attivi (`specs/sounds`). Scartato https://buttons.joshwcomeau.com/: licenza MIT con obbligo di includere la nota di copyright e libreria più pesante (howler, sprite da 85–217 KB)
-- [x] 6.2 Ordine dei campi in "Aggiungi / modifica movimento" (`specs/transactions`): importo, tipo, categoria, data, nota. L'importo si scrive sempre e va per primo, con il focus già sul campo per un movimento nuovo. Il tipo sta subito prima della categoria, che dipende da lui. Scartato "tipo, categoria, importo": l'importo finiva sotto i 13 chip, fuori dallo schermo sui telefoni piccoli
+- [x] 6.2 Ordine dei campi in "Aggiungi / modifica movimento" (`specs/transactions`): importo, tipo, categoria, data, nota. L'importo si scrive sempre e va per primo, con il focus già sul campo per un movimento nuovo. Il tipo sta subito prima della categoria, che dipende da lui. Scartato "tipo, categoria, importo": l'importo finiva sotto i 13 chip, fuori dallo schermo sui telefoni piccoli. Dopo la prova con TalkBack i chip sono diventati un select nativo (vedi `design.md`, "Categorie")
 - [x] 6.3 Terminologia: un solo termine, "movimento", in tutti i testi e nelle spec. Prima la schermata del mese diceva "Movimenti" e il form e i messaggi "transazione". "Movimento" è la parola delle app bancarie italiane ed è meno tecnica. Gli identificatori del codice restano `Transaction`, `transactions`

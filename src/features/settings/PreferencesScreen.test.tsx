@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Toaster from '@/components/Toaster'
 import { db, DEFAULT_SETTINGS, getSettings } from '@/data/db'
 import PreferencesScreen from '@/features/settings/PreferencesScreen'
+import { axeViolations } from '@/lib/axe'
 
 beforeEach(async () => {
   await db.settings.clear()
@@ -40,6 +41,15 @@ async function replace(user: ReturnType<typeof userEvent.setup>, input: HTMLInpu
 }
 
 describe('PreferencesScreen', () => {
+  it('nessuna violazione axe, anche con la somma sbagliata', async () => {
+    const { user } = await setup()
+    expect(await axeViolations()).toEqual([])
+    await replace(user, pct('Spese essenziali'), '40')
+    await user.click(screen.getByRole('button', { name: 'Salva' }))
+    await screen.findByRole('alert')
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('ha un solo h1 e la regione main', async () => {
     await setup()
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Preferenze'])
@@ -117,7 +127,7 @@ describe('PreferencesScreen', () => {
     const { user, onSaved, onBack } = await setup()
     expect(screen.queryByRole('button', { name: 'Annulla' })).toBeNull()
     await replace(user, pct('Spese essenziali'), '10')
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
 
     expect(onBack).toHaveBeenCalled()
     expect(onSaved).not.toHaveBeenCalled()

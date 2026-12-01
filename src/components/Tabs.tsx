@@ -37,8 +37,15 @@ export default function Tabs({ label, tabs, selected, onSelect }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Sticky: scorrendo un pannello lungo i tab restano in alto, si cambia vista senza risalire */}
-      <div role="tablist" aria-label={label} className="sticky top-0 z-10 flex border-b border-border bg-bg">
+      {/* Sticky: scorrendo un pannello lungo i tab restano in alto, si cambia vista senza risalire.
+          Scrollable tab di Material 3: se le etichette non stanno in una riga (carattere al 200% su 320 px)
+          la riga scorre in orizzontale invece di uscire dallo schermo. La linea sotto i tab è un'ombra interna:
+          un bordo con il -mb-px dei tab verrebbe tagliato dall'overflow. */}
+      <div
+        role="tablist"
+        aria-label={label}
+        className="sticky top-0 z-10 flex overflow-x-auto bg-bg shadow-[inset_0_-1px_0_var(--color-border)]"
+      >
         {tabs.map((t) => {
           const isSelected = t.id === selected
           return (
@@ -56,8 +63,9 @@ export default function Tabs({ label, tabs, selected, onSelect }: Props) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onSelect(t.id)}
               onKeyDown={onKeyDown}
-              // Selezione indicata da peso del testo e sottolineatura spessa, non solo dal colore
-              className={`-mb-px min-h-11 flex-1 border-b-4 px-4 ${
+              // Selezione indicata da peso del testo e sottolineatura spessa, non solo dal colore.
+              // Contorno del focus dentro il tab: fuori verrebbe tagliato dall'overflow della tablist
+              className={`min-h-11 flex-1 border-b-4 px-4 whitespace-nowrap focus-visible:-outline-offset-2 ${
                 isSelected ? 'border-primary font-semibold text-text' : 'border-transparent text-text-secondary'
               }`}
             >
