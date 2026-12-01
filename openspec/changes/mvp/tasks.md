@@ -24,15 +24,17 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 - [x] 3.9 Icone Phosphor al posto degli SVG disegnati a mano, secondo "Icone" di `design.md`
 - [x] 3.10 FAB esteso "Aggiungi" in basso a destra nella schermata del mese, che si stringe scorrendo verso il basso, al posto del "+" nell'intestazione (`specs/navigation`, "Linee guida di interfaccia" di `design.md`)
 - [x] 3.11 Ripartizione per categoria in una vista unica con le sezioni Essenziali e Piacere, una sola scala sulle spese del mese, senza la frase con la categoria più alta e senza percentuali (`specs/category-breakdown`, "Regole per i grafici" di `design.md`)
+- [x] 3.12 Barre dei bucket sempre visibili sopra le tab "Movimenti" e "Categorie" (al posto di "Riepilogo"), con la riga delle tab sticky (`specs/monthly-overview`)
+- [x] 3.13 Swipe orizzontale per cambiare mese, con il contenuto che segue il dito e scorre via, senza scorrimento con la riduzione del movimento (`specs/monthly-overview`)
 
 ## 4. Android
 
 - [x] 4.1 Aggiungere Capacitor Android con `appName` "Kokufin" e `appId` `it.matteonaif.kokufin`
 - [x] 4.2 Backup nell'APK (`specs/backup`): la WebView non supporta `navigator.share` con file né `<a download>`, quindi nell'app nativa (`Capacitor.isNativePlatform()`) "Esporta" apre la finestra di sistema "Salva con nome" tramite il plugin locale `SaveFile` (vedi "Plugin nativi" in `design.md`). Nel browser resta il comportamento attuale. Verificare sul telefono che "Esporta" permetta di scegliere la cartella e salvi il file, e che "Importa" apra il selettore di file
 - [x] 4.3 Generare l'APK di debug
+- [ ] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
 
 ## 5. Verifica
-- [ ] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
 
 - [ ] 5.1 Ogni scenario delle spec passa (test o controllo manuale descritto)
 - [ ] 5.2 Uso con tastiera numerica su telefono

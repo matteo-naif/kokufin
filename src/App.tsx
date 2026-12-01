@@ -39,7 +39,7 @@ function Views() {
   const [location, navigate] = useLocation()
   // Mese e tab scelti restano gli stessi quando si torna da una vista secondaria
   const [month, setMonth] = useState(() => monthOf(today()))
-  const [tab, setTab] = useState<MonthTab>('summary')
+  const [tab, setTab] = useState<MonthTab>('transactions')
 
   const open = (path: string) => {
     const depth = navState()?.monthDepth

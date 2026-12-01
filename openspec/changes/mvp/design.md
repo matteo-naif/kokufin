@@ -67,7 +67,7 @@ In alternativa basta Android Studio, che include JDK e SDK: in quel caso `JAVA_H
 
 Il codice è organizzato per feature. Ogni feature ha una cartella in `src/features/` con le sue schermate, la logica che usa solo lei e i test accanto ai file:
 
-- `month/`: vista del mese (`MonthScreen`), ripartizione per categoria (`CategoryBreakdown`) e calcoli del mese (`summary.ts`).
+- `month/`: vista del mese (`MonthScreen`), ripartizione per categoria (`CategoryBreakdown`), calcoli del mese (`summary.ts`) e swipe per cambiare mese (`useMonthSwipe.ts`).
 - `transactions/`: form di inserimento e modifica (`TransactionForm`).
 - `backup/`: esportazione e ripristino (`BackupScreen`, `backup.ts`, `saveFile.ts`).
 - `settings/`: indice delle impostazioni (`SettingsScreen`) e preferenze (`PreferencesScreen`).
