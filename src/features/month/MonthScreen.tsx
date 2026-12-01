@@ -14,6 +14,7 @@ import { idealCents, monthTotals, newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
 import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
+import { playSound } from '@/lib/sound'
 
 export type MonthTab = 'transactions' | 'categories'
 
@@ -22,7 +23,7 @@ interface Props {
   onMonthChange: (month: string) => void
   tab: MonthTab
   onTabChange: (tab: MonthTab) => void
-  onOpen: (tx?: Transaction) => void // senza argomento = nuova transazione
+  onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
 }
 
@@ -210,7 +211,13 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
         />
       </div>
 
-      <AddFab onClick={() => onOpen()} />
+      <AddFab
+        onClick={() => {
+          // Prima del caricamento delle impostazioni non si sa se i suoni sono attivi: nessun suono
+          if (data?.settings.soundsEnabled) playSound('add')
+          onOpen()
+        }}
+      />
     </main>
   )
 }
@@ -240,7 +247,7 @@ function AddFab({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       // Nome fisso: da stretto l'etichetta non si vede, ma il pulsante resta lo stesso
-      aria-label="Aggiungi transazione"
+      aria-label="Aggiungi movimento"
       onClick={onClick}
       className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded bg-primary px-4 font-semibold text-white shadow-lg"
     >
@@ -276,7 +283,7 @@ function IdealLine({ spent, ideal, moneyLeft }: { spent: number; ideal: number; 
   return <p>Puoi spendere ancora {formatCents(Math.min(ideal - spent, moneyLeft))}</p>
 }
 
-/** Transazioni già ordinate → gruppi consecutivi con la stessa data, nello stesso ordine. */
+/** Movimenti già ordinati → gruppi consecutivi con la stessa data, nello stesso ordine. */
 function byDay(txs: Transaction[]): [string, Transaction[]][] {
   const groups: [string, Transaction[]][] = []
   for (const t of txs) {

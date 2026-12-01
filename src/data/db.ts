@@ -32,7 +32,7 @@ db.version(1).stores({
   settings: 'id',
 })
 
-/** Transazioni del mese `YYYY-MM`. */
+/** Movimenti del mese `YYYY-MM`. */
 export function transactionsInMonth(month: string): Promise<Transaction[]> {
   return db.transactions.where('date').startsWith(month).toArray()
 }

@@ -14,7 +14,7 @@ const CATEGORY_IDS = {
   income: new Set(INCOME_CATEGORIES.map((c) => c.id)),
 }
 
-/** JSON del backup con tutte le transazioni e le impostazioni. */
+/** JSON del backup con tutte i movimenti e le impostazioni. */
 export async function createBackup(): Promise<string> {
   const { id: _, ...settings } = await getSettings()
   const backup: Backup = { app: 'kokufin', version: 1, transactions: await db.transactions.toArray(), settings }
@@ -32,7 +32,7 @@ export function parseBackup(text: string): Backup | null {
   if (!isRecord(data) || data.app !== 'kokufin' || data.version !== 1) return null
   const { transactions, settings } = data
   if (!Array.isArray(transactions) || !transactions.every(isTransaction) || !isSettings(settings)) return null
-  // Due transazioni con lo stesso id non si possono salvare insieme
+  // Due movimenti con lo stesso id non si possono salvare insieme
   if (new Set(transactions.map((t) => t.id)).size !== transactions.length) return null
   return data as unknown as Backup
 }

@@ -19,8 +19,8 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **WHEN** l'utente rilascia il dito prima di un quarto della larghezza, oppure il gesto è più verticale che orizzontale
 - **THEN** il mese non cambia: nel primo caso il contenuto torna al suo posto, nel secondo la pagina scorre in verticale
 
-#### Scenario: Swipe con riduzione del movimento
-- **WHEN** la riduzione del movimento è attiva e l'utente fa uno swipe oltre la soglia
+#### Scenario: Swipe con riduzione delle animazioni
+- **WHEN** la riduzione delle animazioni è attiva e l'utente fa uno swipe oltre la soglia
 - **THEN** il mese cambia senza scorrimento
 
 #### Scenario: Swipe solo con il dito
@@ -91,14 +91,14 @@ Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'
 - **THEN** si attiva il tab successivo o precedente, secondo il pattern ARIA dei tab
 
 ### Requirement: Elenco movimenti
-Il sistema SHALL mostrare nella tab "Movimenti" l'elenco delle transazioni del mese, dalla più recente, raggruppate per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la nota se c'è e l'importo. La nota è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
+Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese, dal più recente, raggruppati per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la nota se c'è e l'importo. La nota è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
 
 #### Scenario: Ordine dell'elenco
-- **WHEN** il mese ha più transazioni
+- **WHEN** il mese ha più movimenti
 - **THEN** l'elenco le mostra dalla più recente alla meno recente
 
 #### Scenario: Movimenti dello stesso giorno
-- **WHEN** più transazioni hanno la stessa data
+- **WHEN** più movimenti hanno la stessa data
 - **THEN** compaiono sotto una sola intestazione del giorno, dall'ultima inserita
 
 #### Scenario: Entrate e uscite
@@ -106,5 +106,5 @@ Il sistema SHALL mostrare nella tab "Movimenti" l'elenco delle transazioni del m
 - **THEN** l'importo delle entrate è verde con "+" e quello delle uscite ha il colore del testo con "−"
 
 #### Scenario: Nota lunga
-- **WHEN** una transazione ha una nota più lunga di due righe, anche con una parola senza spazi
+- **WHEN** un movimento ha una nota più lunga di due righe, anche con una parola senza spazi
 - **THEN** la riga mostra le prime due righe della nota e non si allarga oltre lo schermo

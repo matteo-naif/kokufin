@@ -7,12 +7,13 @@ import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
 import { type Category, EXPENSE_CATEGORIES, INCOME_CATEGORIES, SPENDING_BUCKETS } from '@/config/categories'
-import { db, type Transaction } from '@/data/db'
+import { db, getSettings, type Transaction } from '@/data/db'
 import { today } from '@/lib/dates'
 import { centsToInput, parseAmount } from '@/lib/money'
+import { playSound } from '@/lib/sound'
 
 interface Props {
-  transaction?: Transaction // assente = nuova transazione
+  transaction?: Transaction // assente = nuovo movimento
   onDone: () => void // dopo Salva o Elimina
   onBack: () => void
 }
@@ -87,22 +88,42 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     const data = { date, amountCents: parseAmount(amount)!, kind, categoryId, ...(note.trim() && { note: note.trim() }) }
     if (transaction) await db.transactions.put({ id: transaction.id, ...data })
     else await db.transactions.add(data)
-    toast.success('Transazione salvata')
+    void getSettings().then((s) => s.soundsEnabled && playSound('save')) // non ritarda l'azione
+    toast.success('Movimento salvato')
     onDone()
   }
 
   async function remove() {
     await db.transactions.delete(transaction!.id)
-    toast.success('Transazione eliminata')
+    void getSettings().then((s) => s.soundsEnabled && playSound('delete')) // non ritarda l'azione
+    toast.success('Movimento eliminato')
     onDone()
   }
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 p-4">
-      <ScreenHeader title={transaction ? 'Modifica transazione' : 'Nuova transazione'} onBack={onBack} />
+      <ScreenHeader title={transaction ? 'Modifica movimento' : 'Nuovo movimento'} onBack={onBack} />
 
       {/* Il focus sul primo campo non valido lo sposta react-hook-form (shouldFocusError) */}
       <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
+        <Field id="amount" label="Importo (€)" error={errors.amount?.message}>
+          {(control) => (
+            <input
+              {...control}
+              inputMode="decimal"
+              autoComplete="off"
+              // Solo per un movimento nuovo: l'utente ha appena toccato "+", quindi il focus non arriva inatteso
+              // e si scrive subito l'importo. Lo screen reader legge l'etichetta "Importo (€)"; in modifica il focus non si sposta.
+              // oxlint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus={!transaction}
+              {...register('amount', {
+                validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
+              })}
+              className={inputClass}
+            />
+          )}
+        </Field>
+
         {/* Segmented button di Material 3: radio nascosti, come i chip delle categorie */}
         <fieldset>
           <legend className="mb-2 font-semibold">Tipo</legend>
@@ -125,20 +146,6 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
             ))}
           </div>
         </fieldset>
-
-        <Field id="amount" label="Importo (€)" error={errors.amount?.message}>
-          {(control) => (
-            <input
-              {...control}
-              inputMode="decimal"
-              autoComplete="off"
-              {...register('amount', {
-                validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
-              })}
-              className={inputClass}
-            />
-          )}
-        </Field>
 
         <fieldset aria-describedby={errors.categoryId ? 'category-error' : undefined}>
           <legend className="mb-2 font-semibold">Categoria</legend>
@@ -178,7 +185,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
         </Field>
 
         <div className="flex flex-wrap gap-3">
-          {/* Disattivato dal salvataggio fino al cambio di vista: un doppio tocco non aggiunge due transazioni */}
+          {/* Disattivato dal salvataggio fino al cambio di vista: un doppio tocco non aggiunge due movimenti */}
           <button type="submit" disabled={isSubmitting || isSubmitSuccessful} className={primaryButtonClass}>
             Salva
           </button>
@@ -193,7 +200,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
       {transaction && (
         <ConfirmDialog
           open={confirming}
-          title="Eliminare questa transazione?"
+          title="Eliminare questo movimento?"
           confirmLabel="Elimina"
           onConfirm={remove}
           onClose={() => setConfirming(false)}

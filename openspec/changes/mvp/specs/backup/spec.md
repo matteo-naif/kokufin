@@ -5,7 +5,7 @@ Il sistema SHALL esportare tutti i dati in un file JSON e ripristinarli da un fi
 
 #### Scenario: Esportazione
 - **WHEN** l'utente tocca "Esporta"
-- **THEN** il telefono propone di salvare il file con transazioni e impostazioni in una cartella a scelta, con il nome `kokufin-backup-<data>.json` già compilato
+- **THEN** il telefono propone di salvare il file con movimenti e impostazioni in una cartella a scelta, con il nome `kokufin-backup-<data>.json` già compilato
 
 #### Scenario: Esportazione nell'app Android
 - **WHEN** nell'app Android l'utente sceglie la cartella e conferma

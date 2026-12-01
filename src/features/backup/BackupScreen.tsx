@@ -89,7 +89,7 @@ export default function BackupScreen({ onRestored, onBack }: Props) {
     <main className="mx-auto flex max-w-md flex-col gap-6 p-4">
       <ScreenHeader title="Backup" onBack={onBack} />
       <p>
-        Esporta salva transazioni e impostazioni in un file, da conservare o da spostare su un altro telefono. Importa
+        Esporta salva movimenti e impostazioni in un file, da conservare o da spostare su un altro telefono. Importa
         sostituisce tutti i dati attuali con quelli di un file di backup.
       </p>
       <div className="flex flex-wrap gap-3">

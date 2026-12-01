@@ -5,7 +5,7 @@ import { monthLabel } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 
 interface Props {
-  txs: Transaction[] // transazioni del mese
+  txs: Transaction[] // movimenti del mese
   month: string // YYYY-MM
 }
 
