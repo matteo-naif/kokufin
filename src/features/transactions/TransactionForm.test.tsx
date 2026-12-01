@@ -74,7 +74,7 @@ describe('TransactionForm', () => {
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).toHaveBeenCalled()
-    expect(await screen.findByText('Transazione salvata')).toBeTruthy()
+    expect(await screen.findByText('Movimento salvato')).toBeTruthy()
     const saved = await db.transactions.toArray()
     expect(saved).toEqual([
       { id: expect.any(Number), date: today(), amountCents: 1250, kind: 'expense', categoryId: 'restaurants' },
@@ -95,7 +95,7 @@ describe('TransactionForm', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')).toBe(error.id)
     expect(document.activeElement).toBe(input)
-    expect(screen.queryByText('Transazione salvata')).toBeNull()
+    expect(screen.queryByText('Movimento salvato')).toBeNull()
   })
 
   it('blocca il salvataggio senza categoria e sposta il focus sulla prima', async () => {
@@ -136,7 +136,7 @@ describe('TransactionForm', () => {
     }
   })
 
-  it('modifica una transazione esistente', async () => {
+  it('modifica un movimento esistente', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
     const tx = (await db.transactions.get(id))!
     const { user, onDone } = setup(tx)
@@ -149,7 +149,7 @@ describe('TransactionForm', () => {
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).toHaveBeenCalled()
-    expect(await screen.findByText('Transazione salvata')).toBeTruthy()
+    expect(await screen.findByText('Movimento salvato')).toBeTruthy()
     expect(await db.transactions.get(id)).toEqual({ ...tx, amountCents: 700, note: 'mercato' })
   })
 
@@ -159,18 +159,18 @@ describe('TransactionForm', () => {
 
     const deleteButton = screen.getByRole('button', { name: 'Elimina' })
     await user.click(deleteButton)
-    const dialog = screen.getByRole('dialog', { name: 'Eliminare questa transazione?' })
+    const dialog = screen.getByRole('dialog', { name: 'Eliminare questo movimento?' })
     expect(dialog.contains(document.activeElement)).toBe(true)
 
     await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
     expect(document.activeElement).toBe(deleteButton)
     expect(await db.transactions.count()).toBe(1)
-    expect(screen.queryByText('Transazione eliminata')).toBeNull()
+    expect(screen.queryByText('Movimento eliminato')).toBeNull()
 
     await user.click(deleteButton)
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
     expect(onDone).toHaveBeenCalled()
-    expect(await screen.findByText('Transazione eliminata')).toBeTruthy()
+    expect(await screen.findByText('Movimento eliminato')).toBeTruthy()
     expect(await db.transactions.count()).toBe(0)
   })
 
@@ -179,8 +179,8 @@ describe('TransactionForm', () => {
     expect(screen.queryByRole('button', { name: 'Elimina' })).toBeNull()
   })
 
-  // Bug: un doppio tocco su Salva aggiungeva due transazioni
-  it('un doppio tocco su Salva aggiunge una sola transazione', async () => {
+  // Bug: un doppio tocco su Salva aggiungeva due movimenti
+  it('un doppio tocco su Salva aggiunge un solo movimento', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
     await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))

@@ -82,7 +82,7 @@ describe('CategoryBreakdown', () => {
     expect(screen.getByText('Nessuna spesa a Novembre 2026.')).toBeTruthy()
   })
 
-  it('si aggiorna quando cambiano mese e transazioni', () => {
+  it('si aggiorna quando cambiano mese e movimenti', () => {
     const { rerender } = render(<CategoryBreakdown txs={NOVEMBER} month="2026-11" />)
     rerender(<CategoryBreakdown txs={[tx(500, 'gifts')]} month="2026-10" />)
     expect(rows('Spese di piacere')[0].textContent).toBe('Regali5,00\u00a0€')

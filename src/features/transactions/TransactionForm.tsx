@@ -13,7 +13,7 @@ import { centsToInput, parseAmount } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
 interface Props {
-  transaction?: Transaction // assente = nuova transazione
+  transaction?: Transaction // assente = nuovo movimento
   onDone: () => void // dopo Salva o Elimina
   onBack: () => void
 }
@@ -89,20 +89,20 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     if (transaction) await db.transactions.put({ id: transaction.id, ...data })
     else await db.transactions.add(data)
     void getSettings().then((s) => s.soundsEnabled && playSound('save')) // non ritarda l'azione
-    toast.success('Transazione salvata')
+    toast.success('Movimento salvato')
     onDone()
   }
 
   async function remove() {
     await db.transactions.delete(transaction!.id)
     void getSettings().then((s) => s.soundsEnabled && playSound('delete')) // non ritarda l'azione
-    toast.success('Transazione eliminata')
+    toast.success('Movimento eliminato')
     onDone()
   }
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 p-4">
-      <ScreenHeader title={transaction ? 'Modifica transazione' : 'Nuova transazione'} onBack={onBack} />
+      <ScreenHeader title={transaction ? 'Modifica movimento' : 'Nuovo movimento'} onBack={onBack} />
 
       {/* Il focus sul primo campo non valido lo sposta react-hook-form (shouldFocusError) */}
       <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
@@ -181,7 +181,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
         </Field>
 
         <div className="flex flex-wrap gap-3">
-          {/* Disattivato dal salvataggio fino al cambio di vista: un doppio tocco non aggiunge due transazioni */}
+          {/* Disattivato dal salvataggio fino al cambio di vista: un doppio tocco non aggiunge due movimenti */}
           <button type="submit" disabled={isSubmitting || isSubmitSuccessful} className={primaryButtonClass}>
             Salva
           </button>
@@ -196,7 +196,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
       {transaction && (
         <ConfirmDialog
           open={confirming}
-          title="Eliminare questa transazione?"
+          title="Eliminare questo movimento?"
           confirmLabel="Elimina"
           onConfirm={remove}
           onClose={() => setConfirming(false)}

@@ -19,7 +19,7 @@ beforeAll(() => {
 })
 afterAll(() => vi.useRealTimers())
 
-// jsdom non ha matchMedia: di default nessuna riduzione del movimento
+// jsdom non ha matchMedia: di default nessuna riduzione delle animazioni
 let reducedMotion = false
 beforeEach(() => {
   reducedMotion = false
@@ -296,7 +296,7 @@ describe('MonthScreen', () => {
     await vi.waitFor(() => expect(within(pleasure).getByRole('listitem').textContent).toBe('Ristoranti25,00\u00a0€'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
     expect(bucket('Spese di piacere').textContent).toContain('Spese di piacere25,00\u00a0€')
-    expect(screen.getByRole('button', { name: 'Aggiungi transazione' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Mese successivo' }))
     expect(await screen.findByText('Nessuna spesa a Novembre 2026.')).toBeTruthy()
@@ -319,7 +319,7 @@ describe('MonthScreen', () => {
 
     scrollTo(300)
     expect(extended()).toBe(false)
-    expect(screen.getByRole('button', { name: 'Aggiungi transazione' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
 
     scrollTo(250)
     expect(extended()).toBe(true)
@@ -330,12 +330,12 @@ describe('MonthScreen', () => {
     scrollTo(0)
   })
 
-  it('"+" apre una nuova transazione e un movimento apre la modifica', async () => {
+  it('"+" apre un nuovo movimento e un movimento apre la modifica', async () => {
     const id = await add('2026-11-03', 1000, 'groceries')
     const onOpen = vi.fn()
     const user = await setup(onOpen)
 
-    await user.click(screen.getByRole('button', { name: 'Aggiungi transazione' }))
+    await user.click(screen.getByRole('button', { name: 'Aggiungi movimento' }))
     expect(onOpen).toHaveBeenLastCalledWith()
 
     await user.click(await screen.findByRole('button', { name: /Spesa alimentare/ }))
@@ -346,7 +346,7 @@ describe('MonthScreen', () => {
   it('"+" riproduce il suono di aggiunta solo con i suoni attivi', async () => {
     const onOpen = vi.fn()
     let user = await setup(onOpen)
-    await user.click(screen.getByRole('button', { name: 'Aggiungi transazione' }))
+    await user.click(screen.getByRole('button', { name: 'Aggiungi movimento' }))
     expect(playSound).toHaveBeenCalledExactlyOnceWith('add')
     expect(onOpen).toHaveBeenCalledTimes(1)
 
@@ -354,7 +354,7 @@ describe('MonthScreen', () => {
     vi.mocked(playSound).mockClear()
     await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: false })
     user = await setup(onOpen)
-    await user.click(screen.getByRole('button', { name: 'Aggiungi transazione' }))
+    await user.click(screen.getByRole('button', { name: 'Aggiungi movimento' }))
     expect(playSound).not.toHaveBeenCalled()
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
@@ -383,7 +383,7 @@ describe('MonthScreen', () => {
     await vi.waitFor(() => expect(title()).toBe('Novembre 2026'))
   })
 
-  it('con la riduzione del movimento lo swipe cambia mese subito, senza scorrimento', async () => {
+  it('con la riduzione delle animazioni lo swipe cambia mese subito, senza scorrimento', async () => {
     reducedMotion = true
     await setup()
     drag(-150)

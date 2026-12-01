@@ -86,15 +86,15 @@ Il codice usato da più feature resta fuori da `features/`:
 
 - `Transaction`: `id`, `date` (ISO `YYYY-MM-DD`), `amountCents` (intero, sempre positivo), `kind` (`income` | `expense`), `categoryId`, `note?`.
 - `Settings`: `idealPct` con tre valori (`essentials`, `pleasure`, `savings`) la cui somma è 100. Default 30 / 20 / 50. `soundsEnabled` (booleano), default `true`.
-- Il mese non è salvato: si ricava dalla data della transazione.
+- Il mese non è salvato: si ricava dalla data del movimento.
 - I risparmi non si registrano: si calcolano. Risparmi del mese = entrate − spese Essenziali − spese Piacere. Il valore può essere negativo, quando le spese superano le entrate.
 - Le categorie di spesa appartengono solo a Essenziali (`essentials`) o Piacere (`pleasure`).
 
 ## Categorie
 
-Definite in `src/config/categories.ts`, con `id` stabili e `name` modificabili. Gli `id` non si cambiano mai, così le transazioni salvate restano valide quando si rinomina una categoria. Le categorie delle entrate sono in `INCOME_CATEGORIES` nello stesso file.
+Definite in `src/config/categories.ts`, con `id` stabili e `name` modificabili. Gli `id` non si cambiano mai, così i movimenti salvati restano validi quando si rinomina una categoria. Le categorie delle entrate sono in `INCOME_CATEGORIES` nello stesso file.
 
-Nel form della transazione le categorie sono chip (i *filter chip* di Material 3) su più righe, alti almeno 44 px. Un elenco di radio in colonna occupava più di metà schermo con le 13 categorie di spesa. I chip le mostrano tutte in poco spazio, si scelgono con un tocco e restano radio nascosti alla vista, quindi tastiera e screen reader funzionano come prima. Le spese sono divise in due gruppi con il nome del bucket, così chi registra vede dove va la spesa. Il chip scelto ha sfondo primario e `CheckIcon`, come in Material: il colore non è l'unico segnale. Un `<select>` sarebbe più compatto, ma nasconde le opzioni e chiede un tocco in più.
+Nel form del movimento le categorie sono chip (i *filter chip* di Material 3) su più righe, alti almeno 44 px. Un elenco di radio in colonna occupava più di metà schermo con le 13 categorie di spesa. I chip le mostrano tutte in poco spazio, si scelgono con un tocco e restano radio nascosti alla vista, quindi tastiera e screen reader funzionano come prima. Le spese sono divise in due gruppi con il nome del bucket, così chi registra vede dove va la spesa. Il chip scelto ha sfondo primario e `CheckIcon`, come in Material: il colore non è l'unico segnale. Un `<select>` sarebbe più compatto, ma nasconde le opzioni e chiede un tocco in più.
 
 Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: due segmenti a tutta larghezza, ciascuno largo metà riga, quindi facili da toccare. Come i chip, sono radio nascosti alla vista, e il segmento scelto ha sfondo primario e `CheckIcon`: nel form "scelto" ha un solo aspetto. Le tab non vanno bene, perché in Material passano da una vista all'altra e non scelgono un valore. Lo switch nemmeno, perché è fatto per acceso/spento e non per due valori con un nome.
 
@@ -140,7 +140,7 @@ Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: du
 - Si importano i nomi con il suffisso `Icon` (per esempio `GearIcon`): quelli senza suffisso sono deprecati.
 - Peso `bold`, dimensione `1.25rem`, colore del testo (`currentColor`). Questi valori e `aria-hidden` sono fissati una volta sola da `IconProvider` (`src/components/IconProvider.tsx`), usato in `App`: le singole icone non li ripetono.
 - L'icona non porta mai da sola un significato: il nome accessibile lo dà il pulsante (`aria-label`) o il testo accanto, come per gli stati dei bucket.
-- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi transazione), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `WarningIcon` (sforamento dell'ideale di un bucket).
+- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi movimento), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `WarningIcon` (sforamento dell'ideale di un bucket).
 
 ## Regole per i grafici
 

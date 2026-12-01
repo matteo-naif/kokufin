@@ -89,11 +89,11 @@ describe('BackupScreen', () => {
 
   it('ha un paragrafo introduttivo che spiega cosa si può fare', async () => {
     await setup()
-    expect(screen.getByText(/Esporta salva transazioni e impostazioni.*Importa sostituisce tutti i dati/)).toBeTruthy()
+    expect(screen.getByText(/Esporta salva movimenti e impostazioni.*Importa sostituisce tutti i dati/)).toBeTruthy()
   })
 
   // Spec backup, scenario "Esportazione": sul telefono il foglio di condivisione
-  it('Esporta propone di condividere il file con transazioni e impostazioni', async () => {
+  it('Esporta propone di condividere il file con movimenti e impostazioni', async () => {
     await db.transactions.add(TX)
     const share = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share })

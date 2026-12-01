@@ -12,7 +12,7 @@ const transition = `transform ${SWIPE_DURATION}ms ease-out`
 /**
  * Swipe orizzontale per cambiare mese. Il contenuto segue il dito; oltre la soglia esce dal lato
  * dello swipe e il mese nuovo entra dal lato opposto. Swipe a sinistra = mese successivo (step 1).
- * Con la riduzione del movimento il mese cambia senza scorrimento.
+ * Con la riduzione delle animazioni il mese cambia senza scorrimento.
  * Le frecce restano l'alternativa a un solo tocco (WCAG 2.5.1).
  */
 export function useMonthSwipe(onSwipe: (step: 1 | -1) => void) {

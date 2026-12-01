@@ -52,7 +52,7 @@ describe('monthTotals', () => {
     expect(monthTotals([tx('2026-11-01', 10000, 'salary', 'income'), tx('2026-11-02', 12000, 'housing')]).buckets.savings).toBe(-2000)
   })
 
-  it('con nessuna transazione restituisce zeri', () => {
+  it('con nessun movimento restituisce zeri', () => {
     expect(monthTotals([])).toEqual({
       income: 0,
       buckets: { essentials: 0, pleasure: 0, savings: 0 },

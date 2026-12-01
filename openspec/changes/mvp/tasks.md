@@ -13,7 +13,7 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 
 ## 3. Schermate
 
-- [x] 3.1 Schermata "Aggiungi / modifica transazione" (`specs/transactions`)
+- [x] 3.1 Schermata "Aggiungi / modifica movimento" (`specs/transactions`)
 - [x] 3.2 Schermata mese: barre, stati, elenco movimenti, navigazione tra mesi (`specs/monthly-overview`)
 - [x] 3.3 Schermata ripartizione per categoria: barre orizzontali ordinate, con etichette dirette e titolo con il messaggio, secondo `specs/category-breakdown` e le "Regole per i grafici" di `design.md`
 - [x] 3.4 Impostazioni: percentuali (`specs/settings`) e interruttore "Suoni" (`specs/sounds`)
@@ -25,14 +25,14 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 - [x] 3.10 FAB esteso "Aggiungi" in basso a destra nella schermata del mese, che si stringe scorrendo verso il basso, al posto del "+" nell'intestazione (`specs/navigation`, "Linee guida di interfaccia" di `design.md`)
 - [x] 3.11 Ripartizione per categoria in una vista unica con le sezioni Essenziali e Piacere, una sola scala sulle spese del mese, senza la frase con la categoria più alta e senza percentuali (`specs/category-breakdown`, "Regole per i grafici" di `design.md`)
 - [x] 3.12 Barre dei bucket sempre visibili sopra le tab "Movimenti" e "Categorie" (al posto di "Riepilogo"), con la riga delle tab sticky (`specs/monthly-overview`)
-- [x] 3.13 Swipe orizzontale per cambiare mese, con il contenuto che segue il dito e scorre via, senza scorrimento con la riduzione del movimento (`specs/monthly-overview`)
+- [x] 3.13 Swipe orizzontale per cambiare mese, con il contenuto che segue il dito e scorre via, senza scorrimento con la riduzione delle animazioni (`specs/monthly-overview`)
 
 ## 4. Android
 
 - [x] 4.1 Aggiungere Capacitor Android con `appName` "Kokufin" e `appId` `it.matteonaif.kokufin`
 - [x] 4.2 Backup nell'APK (`specs/backup`): la WebView non supporta `navigator.share` con file né `<a download>`, quindi nell'app nativa (`Capacitor.isNativePlatform()`) "Esporta" apre la finestra di sistema "Salva con nome" tramite il plugin locale `SaveFile` (vedi "Plugin nativi" in `design.md`). Nel browser resta il comportamento attuale. Verificare sul telefono che "Esporta" permetta di scegliere la cartella e salvi il file, e che "Importa" apra il selettore di file
 - [x] 4.3 Generare l'APK di debug
-- [x] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form della transazione, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
+- [x] 4.4 Tasto Indietro nell'APK con `@capacitor/app` (vedi "Plugin nativi" in `design.md`, `specs/navigation`). Verificare sul telefono: Indietro dal form del movimento, dalle impostazioni e dalle loro sezioni torna alla vista madre; dal mese chiude l'app
 
 ## 5. Verifica
 
@@ -47,5 +47,5 @@ Ogni compito segue le regole di sviluppo di `design.md`: prima si scrive come ve
 ## 6. Minori
 
 - [x] 6.1 Suoni dei pulsanti di azione da Interface Sounds di Kenney (CC0, nessun credito richiesto), inclusi nell'app per l'uso offline e riprodotti solo se attivi (`specs/sounds`). Scartato https://buttons.joshwcomeau.com/: licenza MIT con obbligo di includere la nota di copyright e libreria più pesante (howler, sprite da 85–217 KB)
-- [ ] 6.2 Da valutare: ordine dei campi in "Aggiungi / modifica transazione" (`specs/transactions`). Mettere prima i campi più usati e tenere vicino a ogni campo quelli la cui visibilità dipende da lui
-- [ ] 6.3 Terminologia: la schermata del mese dice "Movimenti" ("Nessun movimento in questo mese.") mentre il form e i messaggi dicono "transazione" ("Nuova transazione", "Transazione salvata", "Aggiungi transazione"). Scegliere un termine solo e usarlo in tutti i testi, spec comprese
+- [ ] 6.2 Da valutare: ordine dei campi in "Aggiungi / modifica movimento" (`specs/transactions`). Mettere prima i campi più usati e tenere vicino a ogni campo quelli la cui visibilità dipende da lui
+- [x] 6.3 Terminologia: un solo termine, "movimento", in tutti i testi e nelle spec. Prima la schermata del mese diceva "Movimenti" e il form e i messaggi "transazione". "Movimento" è la parola delle app bancarie italiane ed è meno tecnica. Gli identificatori del codice restano `Transaction`, `transactions`

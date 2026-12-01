@@ -1,4 +1,4 @@
-// Gli id non si cambiano mai: le transazioni salvate li usano come riferimento.
+// Gli id non si cambiano mai: i movimenti salvati li usano come riferimento.
 // I name si possono modificare liberamente.
 
 export type Bucket = 'essentials' | 'pleasure' | 'savings'

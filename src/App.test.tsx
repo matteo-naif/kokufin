@@ -55,11 +55,11 @@ describe('App: navigazione', () => {
     expect(location.hash).toBe('#/')
   })
 
-  it('apre la nuova transazione a #/transactions/new; la freccia Indietro toglie la vista dalla cronologia', async () => {
+  it('apre il nuovo movimento a #/transactions/new; la freccia Indietro toglie la vista dalla cronologia', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Aggiungi transazione' }))
+    await user.click(await screen.findByRole('button', { name: 'Aggiungi movimento' }))
     expect(location.hash).toBe('#/transactions/new')
-    expect(h1()).toBe('Nuova transazione')
+    expect(h1()).toBe('Nuovo movimento')
 
     const length = history.length
     await user.click(screen.getByRole('button', { name: 'Indietro' }))
@@ -69,13 +69,13 @@ describe('App: navigazione', () => {
     expect(history.length).toBe(length)
   })
 
-  it('apre la modifica a #/transactions/{id} con i dati della transazione', async () => {
+  it('apre la modifica a #/transactions/{id} con i dati del movimento', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
     const user = await start()
     await user.click(await screen.findByRole('button', { name: /Spesa alimentare/ }))
 
     expect(location.hash).toBe(`#/transactions/${id}`)
-    expect(h1()).toBe('Modifica transazione')
+    expect(h1()).toBe('Modifica movimento')
     expect((screen.getByLabelText('Importo (€)') as HTMLInputElement).value).toBe('5,00')
   })
 
@@ -90,7 +90,7 @@ describe('App: navigazione', () => {
     expect(screen.getByRole('tab', { name: 'Categorie' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('con una transazione inesistente mostra il mese', async () => {
+  it('con un movimento inesistente mostra il mese', async () => {
     await start('#/transactions/999')
     await waitFor(() => expect(location.hash).toBe('#/'))
     expect(h1()).toBe('Novembre 2026')
@@ -182,7 +182,7 @@ describe('App: navigazione', () => {
     }
   })
 
-  // Bug: passando da una transazione all'altra il form teneva i valori della prima
+  // Bug: passando da un movimento all'altro il form teneva i valori del primo
   it('passando da #/transactions/1 a #/transactions/2 mostra i dati della seconda', async () => {
     await db.transactions.bulkAdd([
       { id: 1, date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' },

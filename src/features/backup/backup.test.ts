@@ -19,7 +19,7 @@ beforeEach(async () => {
 })
 
 describe('createBackup', () => {
-  it('contiene transazioni e impostazioni salvate', async () => {
+  it('contiene movimenti e impostazioni salvate', async () => {
     await db.transactions.bulkAdd(TX)
     await db.settings.put({ id: 'default', ...SETTINGS })
     expect(JSON.parse(await createBackup())).toEqual({ app: 'kokufin', version: 1, transactions: TX, settings: SETTINGS })
@@ -47,7 +47,7 @@ describe('parseBackup', () => {
     ['JSON di altro tipo', '[1, 2]'],
     ['app diversa', backupText({ app: 'altro' })],
     ['versione sconosciuta', backupText({ version: 2 })],
-    ['transazioni mancanti', backupText({ transactions: undefined })],
+    ['movimenti mancanti', backupText({ transactions: undefined })],
     ['impostazioni mancanti', backupText({ settings: undefined })],
     ['data non ISO', backupText({ transactions: [{ ...TX[0], date: '01/11/2026' }] })],
     ['importo decimale', backupText({ transactions: [{ ...TX[0], amountCents: 12.5 }] })],
@@ -66,7 +66,7 @@ describe('parseBackup', () => {
 
 describe('restoreBackup', () => {
   // Spec backup, scenario "Ripristino"
-  it('sostituisce transazioni e impostazioni attuali con quelle del backup', async () => {
+  it('sostituisce movimenti e impostazioni attuali con quelle del backup', async () => {
     await db.transactions.add({ id: 99, date: '2026-10-10', amountCents: 100, kind: 'expense', categoryId: 'gifts' })
     await restoreBackup(parseBackup(backupText())!)
     expect(await db.transactions.toArray()).toEqual(TX)

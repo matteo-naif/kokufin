@@ -91,7 +91,7 @@ function Views() {
   )
 }
 
-/** Carica la transazione dell'indirizzo; se non esiste (per esempio eliminata) torna al mese. */
+/** Carica il movimento dell'indirizzo; se non esiste (per esempio eliminato) torna al mese. */
 function EditTransaction(props: { onDone: () => void; onBack: () => void }) {
   const { id } = useParams<{ id: string }>()
   // undefined = in caricamento, null = inesistente
@@ -104,7 +104,7 @@ function EditTransaction(props: { onDone: () => void; onBack: () => void }) {
   }, [id])
 
   if (tx === null) return <Redirect to="/" replace />
-  // key: passando a un'altra transazione il form riparte dai suoi valori (defaultValues vale solo al montaggio)
+  // key: passando a un altro movimento il form riparte dai suoi valori (defaultValues vale solo al montaggio)
   return tx ? <TransactionForm key={tx.id} transaction={tx} {...props} /> : null
 }
 
