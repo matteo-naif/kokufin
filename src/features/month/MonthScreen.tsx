@@ -73,7 +73,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
             <GearIcon />
           </button>
         </div>
-        {/* flex-wrap: "Mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
+        {/* flex-wrap: "Vai al mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
         <nav aria-label="Mese" className="flex flex-wrap gap-2">
           <button
             ref={prevRef}
@@ -96,15 +96,14 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           {month !== currentMonth && (
             <button
               type="button"
-              // Contiene il testo visibile (WCAG 2.5.3) e aggiunge il verbo
-              aria-label="Torna al mese corrente"
               onClick={() => {
                 onMonthChange(currentMonth)
                 prevRef.current!.focus() // il pulsante sparisce: il focus non va perso
               }}
               className="min-h-11 rounded border border-border px-4 font-semibold"
             >
-              Mese corrente
+              {/* Verbo nel testo visibile, come nel nome delle frecce: nome visibile e accessibile coincidono */}
+              Vai al mese corrente
             </button>
           )}
         </nav>
@@ -185,12 +184,12 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                               <button
                                 type="button"
                                 onClick={() => onOpen(t)}
-                                className="flex min-h-11 w-full items-center justify-between gap-4 py-2 text-left"
+                                className="flex min-h-11 w-full items-center gap-4 py-2 text-left"
                               >
-                                {/* min-w-0: senza, una parola lunga nella nota allarga la riga oltre lo schermo */}
-                                <span className="flex min-w-0 flex-col">
+                                {/* min-w-0: senza, una parola lunga nella descrizione allarga la riga oltre lo schermo */}
+                                <span className="flex min-w-0 flex-1 flex-col">
                                   <span>{CATEGORY_NAME.get(t.categoryId)}</span>
-                                  {/* Nota intera nella modifica: qui serve solo a riconoscere il movimento */}
+                                  {/* Descrizione intera nella modifica: qui serve solo a riconoscere il movimento */}
                                   {t.note && (
                                     <span className="line-clamp-2 text-sm wrap-break-word text-text-secondary">{t.note}</span>
                                   )}
@@ -202,6 +201,8 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                   {t.kind === 'income' ? '+' : '−'}
                                   {formatCents(t.amountCents)}
                                 </span>
+                                {/* Trailing icon di Material: dice che la riga si apre. aria-hidden da IconProvider */}
+                                <CaretRightIcon className="shrink-0" />
                               </button>
                             </li>
                           ))}

@@ -20,6 +20,12 @@ export function useMonthSwipe(onSwipe: (step: 1 | -1) => void) {
   const gesture = useRef<{ id: number; x: number; y: number; horizontal?: boolean } | null>(null)
   const busy = useRef(false) // animazione in corso: nuovi gesti ignorati
   const timers = useRef<number[]>([])
+  // Ultimo onSwipe: il timer dello scorrimento parte dal mese mostrato in quel momento,
+  // così una freccia toccata durante lo scorrimento non viene annullata
+  const onSwipeRef = useRef(onSwipe)
+  useEffect(() => {
+    onSwipeRef.current = onSwipe
+  })
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
@@ -34,7 +40,7 @@ export function useMonthSwipe(onSwipe: (step: 1 | -1) => void) {
     busy.current = true
     setStyle({ transform: `translateX(${-step * 100}%)`, transition })
     later(() => {
-      onSwipe(step)
+      onSwipeRef.current(step)
       // Il mese nuovo parte dal lato opposto, senza transizione, poi scorre al centro
       setStyle({ transform: `translateX(${step * 100}%)` })
       requestAnimationFrame(() => requestAnimationFrame(() => setStyle({ transform: 'translateX(0)', transition })))

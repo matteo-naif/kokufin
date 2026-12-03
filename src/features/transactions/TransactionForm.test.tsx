@@ -126,18 +126,36 @@ describe('TransactionForm', () => {
   })
 
   // Spec transactions, scenario "Ordine dei campi"
-  it('mostra i campi nell\'ordine importo, tipo, categoria, data, nota', () => {
+  it('mostra i campi nell\'ordine importo, descrizione, tipo, categoria, data', () => {
     setup()
     const fields = [
       screen.getByLabelText('Importo (€)'),
+      screen.getByLabelText('Descrizione (facoltativa)'),
       screen.getByRole('group', { name: 'Tipo' }),
       screen.getByLabelText('Categoria'),
       screen.getByLabelText('Data'),
-      screen.getByLabelText('Nota (facoltativa)'),
     ]
     for (let i = 1; i < fields.length; i++) {
       expect(fields[i - 1].compareDocumentPosition(fields[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     }
+  })
+
+  // Spec transactions, scenario "Descrizione facoltativa": in modifica compare quella salvata
+  it('mostra la descrizione salvata nel campo Descrizione', async () => {
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries', note: 'mercato' })
+    setup((await db.transactions.get(id))!)
+    expect((screen.getByLabelText('Descrizione (facoltativa)') as HTMLInputElement).value).toBe('mercato')
+  })
+
+  // Spec transactions, scenario "Punto o virgola nell'importo"
+  it('trasforma il punto in virgola mentre si scrive l\'importo', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
+    await user.type(input, '12.5')
+    expect(input.value).toBe('12,5')
+    await user.selectOptions(screen.getByLabelText('Categoria'), 'groceries')
+    await user.click(screen.getByRole('button', { name: 'Salva' }))
+    await vi.waitFor(async () => expect((await db.transactions.toArray())[0]?.amountCents).toBe(1250))
   })
 
   it('mette il focus sull\'importo solo per un movimento nuovo', async () => {
@@ -218,7 +236,7 @@ describe('TransactionForm', () => {
     expect((input as HTMLInputElement).value).toBe('5,00')
     await user.clear(input)
     await user.type(input, '7')
-    await user.type(screen.getByLabelText('Nota (facoltativa)'), 'mercato')
+    await user.type(screen.getByLabelText('Descrizione (facoltativa)'), 'mercato')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).toHaveBeenCalled()

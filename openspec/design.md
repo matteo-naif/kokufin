@@ -23,7 +23,7 @@ Queste regole derivano dalla skill `andrej-karpathy-skills` (https://github.com/
 - Dexie (IndexedDB) per i dati locali.
 - react-hook-form per la gestione dei form.
 - wouter per il routing, con indirizzi nella forma `#/` (`useHashLocation`): l'APK carica l'app da file locali, senza un server che risponda agli altri percorsi. Serve soprattutto al tasto Indietro di Android, che segue la cronologia della WebView grazie a `@capacitor/app` (vedi "Plugin nativi").
-- sonner per i toast di conferma, con lo stile del design system (classi Tailwind, testi in `rem`). Gli errori di validazione non vanno nei toast: restano scritti accanto ai campi.
+- sonner per i toast di conferma, con lo stile del design system (classi Tailwind, testi in `rem`). Gli errori di validazione non vanno nei toast: restano scritti accanto ai campi. I toast si chiudono con uno swipe a sinistra, a destra o in basso (`swipeDirections`): per `bottom-center` sonner accetterebbe solo il basso, che l'utente non scopre.
 - Barre orizzontali in HTML e CSS per il grafico di ripartizione, con la stessa tecnica delle barre dei bucket. Nessuna libreria di grafici: Recharts non serve più.
 - Capacitor per generare un APK da installare a mano, senza pubblicare online.
 - Font inclusi nell'app con `@fontsource/space-mono` e `@fontsource/work-sans`, così funzionano offline.
@@ -133,6 +133,7 @@ Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: du
   - Avviso `#92400E` su `#FFFBEB` (6,84:1; 7,09:1 su bianco).
   - Informazione `#1E40AF` su `#EFF6FF` (8,01:1; 8,72:1 su bianco).
   Come per gli stati dei bucket, il significato non è affidato al colore: ogni messaggio ha testo e icona.
+- Gli errori di validazione restano accanto al campo, non nei toast, in un riquadro con i colori Errore (testo e bordo `#991B1B`, sfondo `#FEF2F2`) e `WarningCircleIcon`: è il componente `ErrorMessage` (`src/components/ErrorMessage.tsx`). Il campo non valido ha il bordo `#991B1B` (8,31:1 su bianco).
 - Il verde Successo `#166534` (7,13:1 su bianco) colora anche gli importi delle entrate nell'elenco movimenti. Le uscite restano nel colore del testo: il rosso farebbe sembrare ogni spesa un errore e toglierebbe forza all'unico avviso vero, lo sforamento di un bucket. Il significato non dipende dal colore, perché ogni importo ha il segno "+" o "−".
 - Titoli in Space Mono, testi in Work Sans.
 - Con una sola tinta non si può affidare lo stato al colore. Lo sforamento di un bucket usa sempre un testo e un'icona, oltre alla barra.
@@ -151,7 +152,7 @@ Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: du
 - Si importano i nomi con il suffisso `Icon` (per esempio `GearIcon`): quelli senza suffisso sono deprecati.
 - Peso `bold`, dimensione `1.25rem`, colore del testo (`currentColor`). Questi valori e `aria-hidden` sono fissati una volta sola da `IconProvider` (`src/components/IconProvider.tsx`), usato in `App`: le singole icone non li ripetono.
 - L'icona non porta mai da sola un significato: il nome accessibile lo dà il pulsante (`aria-label`) o il testo accanto, come per gli stati dei bucket.
-- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi movimento), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `WarningIcon` (sforamento dell'ideale di un bucket).
+- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi movimento), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `WarningIcon` (sforamento dell'ideale di un bucket), `WarningCircleIcon` (errori di validazione accanto ai campi). Le righe dell'elenco movimenti usano `CaretRightIcon` come *trailing icon* di Material, per dire che la riga si apre.
 
 ## Regole per i grafici
 

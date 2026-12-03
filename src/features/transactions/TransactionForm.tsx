@@ -91,11 +91,20 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
               // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus={!transaction}
               {...register('amount', {
+                // Il punto diventa subito virgola: il valore si legge sempre all'italiana
+                onChange: (e) => {
+                  if (e.target.value.includes('.')) setValue('amount', e.target.value.replaceAll('.', ','))
+                },
                 validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
               })}
               className={inputClass}
             />
           )}
+        </Field>
+
+        {/* Subito dopo l'importo: i due dati da tastiera, uno dopo l'altro. Il dato salvato resta `note` */}
+        <Field id="note" label="Descrizione (facoltativa)">
+          {(control) => <input {...control} {...register('note')} className={inputClass} />}
         </Field>
 
         {/* Segmented button di Material 3: radio nascosti alla vista, la scelta è segnata da colore e spunta */}
@@ -150,10 +159,6 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
               className={inputClass}
             />
           )}
-        </Field>
-
-        <Field id="note" label="Nota (facoltativa)">
-          {(control) => <input {...control} {...register('note')} className={inputClass} />}
         </Field>
 
         <div className="flex flex-wrap gap-3">
