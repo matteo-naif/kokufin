@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import IconProvider from '@/components/IconProvider'
 import { db, type Transaction } from '@/data/db'
 import MonthScreen, { type MonthTab } from '@/features/month/MonthScreen'
+import { axeViolations } from '@/lib/axe'
 import { playSound } from '@/lib/sound'
 
 // jsdom non riproduce audio: si controlla solo quale suono parte
@@ -76,8 +77,40 @@ function drag(dx: number, dy = 0, pointerType = 'touch') {
 }
 
 const title = () => screen.getByRole('heading', { level: 1 }).textContent
+// Frecce del mese: il nome cambia con il mese di arrivo, si prendono per posizione
+const prev = () => within(screen.getByRole('navigation', { name: 'Mese' })).getAllByRole('button')[0]
+const next = () => within(screen.getByRole('navigation', { name: 'Mese' })).getAllByRole('button')[1]
 
 describe('MonthScreen', () => {
+  it('nessuna violazione axe nelle due tab, anche con sforamento e nota', async () => {
+    await add('2026-11-01', 100000, 'salary', 'income')
+    await add('2026-11-10', 40000, 'groceries')
+    await db.transactions.add({ date: '2026-11-12', amountCents: 2300, kind: 'expense', categoryId: 'restaurants', note: 'Pizza' })
+    const user = await setup()
+    expect(await axeViolations()).toEqual([])
+    await user.click(screen.getByRole('tab', { name: 'Categorie' }))
+    expect(await axeViolations()).toEqual([])
+  })
+
+  // Spec accessibility, scenario "Tastiera e ordine del focus"
+  it('con il Tab il focus segue l\'ordine visivo: intestazione, frecce, tab, movimenti, FAB', async () => {
+    await add('2026-11-01', 100000, 'salary', 'income')
+    const user = await setup()
+    await screen.findByRole('list', { name: 'Movimenti' })
+    const order = []
+    for (let i = 0; i < 6; i++) {
+      await user.tab()
+      const el = document.activeElement!
+      order.push(el.getAttribute('aria-label') ?? el.textContent)
+    }
+    expect(order).toEqual(['Apri le impostazioni', 'Vai a ottobre 2026', 'Vai a dicembre 2026', 'Movimenti', expect.stringMatching(/^Stipendio\+1000,00/), 'Aggiungi movimento'])
+  })
+
+  it('nessuna violazione axe senza entrate e senza movimenti', async () => {
+    await setup()
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('ha un solo h1 con il mese, e le regioni main e nav', async () => {
     await setup()
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Novembre 2026'])
@@ -91,29 +124,37 @@ describe('MonthScreen', () => {
     const user = await setup()
     await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('1000,00'))
 
-    await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
+    await user.click(prev())
     expect(await screen.findByRole('heading', { level: 1, name: 'Ottobre 2026' })).toBeTruthy()
     await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('3000,00'))
 
-    for (let i = 0; i < 24; i++) await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
+    for (let i = 0; i < 24; i++) await user.click(prev())
     expect(await screen.findByRole('heading', { level: 1, name: 'Ottobre 2024' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Mese successivo' }))
+    await user.click(next())
     expect(await screen.findByRole('heading', { level: 1, name: 'Novembre 2024' })).toBeTruthy()
+  })
+
+  // Spec accessibility, scenario "Nomi dei controlli"
+  it('le frecce hanno un nome con il verbo e il mese di arrivo, anche tra anni', async () => {
+    const user = await setup()
+    expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a ottobre 2026', 'Vai a dicembre 2026'])
+    await user.click(next())
+    expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a novembre 2026', 'Vai a gennaio 2027'])
   })
 
   it('"Mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
     const user = await setup()
-    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Torna al mese corrente' })).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
-    await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
-    await user.click(screen.getByRole('button', { name: 'Mese corrente' }))
+    await user.click(prev())
+    await user.click(prev())
+    await user.click(screen.getByRole('button', { name: 'Torna al mese corrente' }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Novembre 2026')
-    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Torna al mese corrente' })).toBeNull()
     // il pulsante sparisce: il focus non va perso
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Mese precedente' }))
+    expect(document.activeElement).toBe(prev())
   })
 
   it('Essenziali entro l\'ideale: speso, quanto resta, nessuna icona', async () => {
@@ -240,8 +281,8 @@ describe('MonthScreen', () => {
     await setup()
 
     await screen.findByRole('list', { name: 'Movimenti' })
-    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3))
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3))
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Venerdì 20',
       'Martedì 10',
       'Martedì 3',
@@ -255,7 +296,7 @@ describe('MonthScreen', () => {
     await add('2026-11-03', 2000, 'restaurants')
     await setup()
 
-    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1))
+    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1))
     const day = screen.getByRole('list', { name: 'Martedì 3' })
     expect(within(day).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'Ristoranti−20,00 €',
@@ -289,7 +330,7 @@ describe('MonthScreen', () => {
     await add('2026-10-01', 100000, 'salary', 'income')
     await add('2026-10-05', 2500, 'restaurants')
     const user = await setup()
-    await user.click(screen.getByRole('button', { name: 'Mese precedente' }))
+    await user.click(prev())
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
 
     const pleasure = await screen.findByRole('region', { name: 'Spese di piacere' })
@@ -298,7 +339,7 @@ describe('MonthScreen', () => {
     expect(bucket('Spese di piacere').textContent).toContain('Spese di piacere25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Mese successivo' }))
+    await user.click(next())
     expect(await screen.findByText('Nessuna spesa a Novembre 2026.')).toBeTruthy()
   })
 
@@ -365,7 +406,7 @@ describe('MonthScreen', () => {
     await add('2026-12-01', 100000, 'salary', 'income')
     await setup()
     // fireEvent: nessuna attesa dopo il click, i dati del nuovo mese non sono ancora arrivati
-    fireEvent.click(screen.getByRole('button', { name: 'Mese successivo' }))
+    fireEvent.click(next())
 
     expect(screen.queryByText(/Aggiungi le entrate del mese/)).toBeNull()
     expect(screen.queryByText('Nessun movimento in questo mese.')).toBeNull()

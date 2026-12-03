@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import IconProvider from '@/components/IconProvider'
 import SettingsScreen from '@/features/settings/SettingsScreen'
+import { axeViolations } from '@/lib/axe'
 
 afterEach(cleanup)
 
@@ -15,6 +16,11 @@ function setup() {
 }
 
 describe('SettingsScreen', () => {
+  it('nessuna violazione axe', async () => {
+    setup()
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('ha un solo h1 e la regione main', () => {
     setup()
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Impostazioni'])
@@ -53,7 +59,7 @@ describe('SettingsScreen', () => {
 
   it('la freccia Indietro torna indietro', async () => {
     const { user, onBack } = setup()
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     expect(onBack).toHaveBeenCalled()
   })
 })

@@ -64,6 +64,15 @@ Requisiti, installati con Homebrew su macOS:
 
 In alternativa basta Android Studio, che include JDK e SDK: in quel caso `JAVA_HOME` è `/Applications/Android Studio.app/Contents/jbr/Contents/Home` e `ANDROID_HOME` è `~/Library/Android/sdk`.
 
+## Icona e splash screen
+
+I sorgenti grafici sono in `assets/`: `icon-vector.svg` (il simbolo), `icon-foreground.png` e `icon-only.png` (1024×1024). Le risorse Android sono fatte a mano, senza generatori:
+
+- Icona adattiva (Android 8+): lo sfondo è il colore `ic_launcher_background` (`#5C3A21`, il primario), il primo piano è il vettore `drawable/ic_launcher_foreground.xml`, con i tracciati copiati da `icon-vector.svg`. Il vettore resta nitido a ogni densità, e un solo file sostituisce i PNG per densità.
+- Icona per Android 7 (`mipmap-*/ic_launcher.png` e `ic_launcher_round.png`): PNG ricavati da `icon-only.png`, quadrato e tondo.
+- Splash: il tema `AppTheme.NoActionBarLaunch` usa gli attributi di `core-splashscreen`, con lo sfondo bianco dell'app e al centro `drawable/splash_icon.xml` (un cerchio primario con il simbolo). Da Android 12 lo splash lo disegna il sistema, prima la libreria, con gli stessi attributi. Le immagini `splash.png` di Capacitor sono state tolte.
+- Scartato `@capacitor/assets`: rimpicciolisce il primo piano con un inset del 16,7% partendo da PNG piccoli, quindi l'icona esce sgranata, e richiede uno sfondo in PNG anche quando è un colore pieno.
+
 ## Struttura del codice
 
 Il codice è organizzato per feature. Ogni feature ha una cartella in `src/features/` con le sue schermate, la logica che usa solo lei e i test accanto ai file:
@@ -94,9 +103,11 @@ Il codice usato da più feature resta fuori da `features/`:
 
 Definite in `src/config/categories.ts`, con `id` stabili e `name` modificabili. Gli `id` non si cambiano mai, così i movimenti salvati restano validi quando si rinomina una categoria. Le categorie delle entrate sono in `INCOME_CATEGORIES` nello stesso file.
 
-Nel form del movimento le categorie sono chip (i *filter chip* di Material 3) su più righe, alti almeno 44 px. Un elenco di radio in colonna occupava più di metà schermo con le 13 categorie di spesa. I chip le mostrano tutte in poco spazio, si scelgono con un tocco e restano radio nascosti alla vista, quindi tastiera e screen reader funzionano come prima. Le spese sono divise in due gruppi con il nome del bucket, così chi registra vede dove va la spesa. Il chip scelto ha sfondo primario e `CheckIcon`, come in Material: il colore non è l'unico segnale. Un `<select>` sarebbe più compatto, ma nasconde le opzioni e chiede un tocco in più.
+Nel form del movimento la categoria si sceglie con un `<select>` nativo, con l'etichetta visibile "Categoria" e l'opzione iniziale "Scegli una categoria". Su Android apre la lista di scelta di sistema. Le spese sono divise in due `optgroup` con il nome del bucket, così chi registra vede dove va la spesa.
 
-Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: due segmenti a tutta larghezza, ciascuno largo metà riga, quindi facili da toccare. Come i chip, sono radio nascosti alla vista, e il segmento scelto ha sfondo primario e `CheckIcon`: nel form "scelto" ha un solo aspetto. Le tab non vanno bene, perché in Material passano da una vista all'altra e non scelgono un valore. Lo switch nemmeno, perché è fatto per acceso/spento e non per due valori con un nome.
+Prima le categorie erano chip (i *filter chip* di Material 3): tutte visibili e scelte con un tocco. La prova con TalkBack li ha scartati: ogni chip è un elemento a sé, e per arrivare a data, nota e Salva bisognava scorrere tutte le 13 categorie di spesa. Il select per TalkBack è un solo elemento. Costa un tocco in più e nasconde le opzioni finché non si apre, e si accetta in cambio di un form usabile con lo screen reader.
+
+Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: due segmenti a tutta larghezza, ciascuno largo metà riga, quindi facili da toccare. Sono radio nascosti alla vista, e il segmento scelto ha sfondo primario e `CheckIcon`, come in Material: il colore non è l'unico segnale. Con due soli valori TalkBack passa da due elementi, quindi non serve un select. Le tab non vanno bene, perché in Material passano da una vista all'altra e non scelgono un valore. Lo switch nemmeno, perché è fatto per acceso/spento e non per due valori con un nome.
 
 ## Calcolo ideale e stato dei bucket
 
@@ -126,7 +137,7 @@ Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: du
 - Titoli in Space Mono, testi in Work Sans.
 - Con una sola tinta non si può affidare lo stato al colore. Lo sforamento di un bucket usa sempre un testo e un'icona, oltre alla barra.
 - Layout pensato per il telefono: una colonna, bersagli di tocco di almeno 44 px.
-- Un solo raggio per gli angoli: 0,25rem (`rounded`), per campi, pulsanti, FAB, chip, segmented button, dialog, toast e barre. Angoli più tondi o a pillola davano a ogni componente una forma diversa, e un elemento a tutta larghezza diventava un "pillolone". Unica eccezione lo switch, che resta tondo: lo stato si legge dalla posizione del cerchio, e con angoli squadrati sembrerebbe una casella. Anche il FAB ha 0,25rem e non gli angoli da 16 dp di Material: sull'aspetto vale il design system, come dicono le linee guida di interfaccia.
+- Un solo raggio per gli angoli: 0,25rem (`rounded`), per campi, pulsanti, FAB, segmented button, dialog, toast e barre. Angoli più tondi o a pillola davano a ogni componente una forma diversa, e un elemento a tutta larghezza diventava un "pillolone". Unica eccezione lo switch, che resta tondo: lo stato si legge dalla posizione del cerchio, e con angoli squadrati sembrerebbe una casella. Anche il FAB ha 0,25rem e non gli angoli da 16 dp di Material: sull'aspetto vale il design system, come dicono le linee guida di interfaccia.
 
 ## Linee guida di interfaccia
 

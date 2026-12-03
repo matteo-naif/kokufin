@@ -74,4 +74,4 @@ Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del m
 
 #### Scenario: Freccia accessibile
 - **WHEN** viene mostrata la freccia indietro
-- **THEN** ha il nome accessibile "Indietro", l'icona è nascosta allo screen reader e l'area di tocco è di almeno 44 × 44 px
+- **THEN** ha il nome accessibile "Torna indietro", l'icona è nascosta allo screen reader e l'area di tocco è di almeno 44 × 44 px

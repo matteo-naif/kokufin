@@ -32,6 +32,13 @@
 }
 
 @layer base {
+  /* Il focus non resta sotto le tab fisse in alto (2.75rem più il bordo) né sotto il FAB in basso
+     (3.5rem più 1rem di margine): il browser scorre l'elemento a fuoco fuori da queste fasce (WCAG 2.4.11) */
+  html {
+    scroll-padding-top: 3.5rem;
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
   body {
     @apply bg-bg font-sans text-text;
   }

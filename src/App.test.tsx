@@ -47,7 +47,7 @@ describe('App: navigazione', () => {
   it('apre le impostazioni a #/settings e torna al mese con Indietro', async () => {
     const user = await start()
     await screen.findByText(/Aggiungi le entrate del mese/) // mese caricato, DB vuoto
-    await user.click(screen.getByRole('button', { name: 'Impostazioni' }))
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
 
     expect(location.hash).toBe('#/settings')
     expect(await screen.findByRole('heading', { level: 1, name: 'Impostazioni' })).toBeTruthy()
@@ -62,7 +62,7 @@ describe('App: navigazione', () => {
     expect(h1()).toBe('Nuovo movimento')
 
     const length = history.length
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     await waitFor(() => expect(h1()).toBe('Novembre 2026'))
     expect(location.hash).toBe('#/')
     // tornati indietro, non una nuova voce: Indietro non riapre il form
@@ -81,9 +81,9 @@ describe('App: navigazione', () => {
 
   it('mantiene mese e tab tornando dalle impostazioni', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Mese precedente' }))
+    await user.click(await screen.findByRole('button', { name: 'Vai a ottobre 2026' }))
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
-    await user.click(screen.getByRole('button', { name: 'Impostazioni' }))
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
     await screen.findByRole('heading', { level: 1, name: 'Impostazioni' })
 
     await back('Ottobre 2026')
@@ -112,7 +112,7 @@ describe('App: navigazione', () => {
 
   it('dalle impostazioni apre Preferenze e Backup; Indietro risale all\'indice e poi al mese', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Impostazioni' }))
+    await user.click(await screen.findByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Preferenze' }))
     expect(location.hash).toBe('#/settings/preferences')
     expect(await screen.findByRole('heading', { level: 1, name: 'Preferenze' })).toBeTruthy()
@@ -128,9 +128,9 @@ describe('App: navigazione', () => {
 
   it('Salva in Preferenze torna al mese, con mese e tab di prima, togliendo le impostazioni dalla cronologia', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Mese precedente' }))
+    await user.click(await screen.findByRole('button', { name: 'Vai a ottobre 2026' }))
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
-    await user.click(screen.getByRole('button', { name: 'Impostazioni' }))
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Preferenze' }))
     await user.click(await screen.findByRole('button', { name: 'Salva' }))
 
@@ -144,15 +144,15 @@ describe('App: navigazione', () => {
 
   it('la freccia Indietro risale da Backup all\'indice e poi al mese, come il tasto Indietro', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Impostazioni' }))
+    await user.click(await screen.findByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Backup' }))
     await screen.findByRole('heading', { level: 1, name: 'Backup' })
 
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     await waitFor(() => expect(h1()).toBe('Impostazioni'))
     expect(location.hash).toBe('#/settings')
 
-    await user.click(screen.getByRole('button', { name: 'Indietro' }))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     await waitFor(() => expect(h1()).toBe('Novembre 2026'))
     expect(location.hash).toBe('#/')
   })
@@ -164,7 +164,7 @@ describe('App: navigazione', () => {
     ['#/transactions/new', 'Novembre 2026', '#/'],
   ])('aperta direttamente %s, la freccia Indietro mostra la vista madre', async (hash, parentH1, parentHash) => {
     const user = await start(hash)
-    await user.click(await screen.findByRole('button', { name: 'Indietro' }))
+    await user.click(await screen.findByRole('button', { name: 'Torna indietro' }))
 
     await waitFor(() => expect(h1()).toBe(parentH1))
     expect(location.hash).toBe(parentHash)

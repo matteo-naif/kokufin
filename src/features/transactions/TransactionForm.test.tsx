@@ -9,6 +9,7 @@ import Toaster from '@/components/Toaster'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/config/categories'
 import { db, type Transaction } from '@/data/db'
 import TransactionForm from '@/features/transactions/TransactionForm'
+import { axeViolations } from '@/lib/axe'
 import { today } from '@/lib/dates'
 import { playSound } from '@/lib/sound'
 
@@ -51,13 +52,39 @@ function setup(transaction?: Transaction) {
   return { user: userEvent.setup(), onDone, onBack }
 }
 
+/** Nomi delle categorie tra le opzioni, senza "Scegli una categoria". */
+function categoryOptions(container: HTMLElement) {
+  return within(container)
+    .getAllByRole('option')
+    .filter((o) => (o as HTMLOptionElement).value)
+    .map((o) => o.textContent)
+}
+
 describe('TransactionForm', () => {
+  it('nessuna violazione axe nel nuovo movimento, anche con gli errori e con tipo Entrata', async () => {
+    const { user } = setup()
+    expect(await axeViolations()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Salva' }))
+    await screen.findAllByRole('alert')
+    expect(await axeViolations()).toEqual([])
+    await user.click(screen.getByRole('radio', { name: 'Entrata' }))
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('nessuna violazione axe in modifica e nella conferma di eliminazione', async () => {
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+    const { user } = setup((await db.transactions.get(id))!)
+    expect(await axeViolations()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Elimina' }))
+    expect(await axeViolations()).toEqual([])
+  })
+
   // Spec navigation, requisito "Freccia indietro"
   it('ha la freccia Indietro accanto al titolo, che esce senza salvare; non c\'è il pulsante Annulla', async () => {
     const { user, onDone, onBack } = setup()
     expect(screen.queryByRole('button', { name: 'Annulla' })).toBeNull()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-    const back = screen.getByRole('button', { name: 'Indietro' })
+    const back = screen.getByRole('button', { name: 'Torna indietro' })
     expect(back.className).toContain('size-11')
     expect(back.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
     await user.click(back)
@@ -70,7 +97,7 @@ describe('TransactionForm', () => {
   it('salva una spesa con la data di oggi', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-    await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))
+    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).toHaveBeenCalled()
@@ -85,7 +112,7 @@ describe('TransactionForm', () => {
     const { user, onDone } = setup()
     const input = screen.getByLabelText('Importo (€)')
     if (amount) await user.type(input, amount)
-    await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))
+    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).not.toHaveBeenCalled()
@@ -104,7 +131,7 @@ describe('TransactionForm', () => {
     const fields = [
       screen.getByLabelText('Importo (€)'),
       screen.getByRole('group', { name: 'Tipo' }),
-      screen.getByRole('group', { name: 'Categoria' }),
+      screen.getByLabelText('Categoria'),
       screen.getByLabelText('Data'),
       screen.getByLabelText('Nota (facoltativa)'),
     ]
@@ -123,30 +150,52 @@ describe('TransactionForm', () => {
     expect(document.activeElement).not.toBe(screen.getByLabelText('Importo (€)'))
   })
 
-  it('blocca il salvataggio senza categoria e sposta il focus sulla prima', async () => {
+  it('blocca il salvataggio senza categoria e sposta il focus sul campo', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '10')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').textContent).toBe('Scegli una categoria.')
-    const group = screen.getByRole('group', { name: 'Categoria' })
-    expect(document.activeElement).toBe(within(group).getAllByRole('radio')[0])
+    const error = screen.getByRole('alert')
+    expect(error.textContent).toBe('Scegli una categoria.')
+    const select = screen.getByLabelText('Categoria')
+    expect(select.getAttribute('aria-describedby')).toBe(error.id)
+    expect(document.activeElement).toBe(select)
+  })
+
+  // Spec transactions, scenario "Scelta del tipo": la scelta non dipende solo dal colore
+  it('il segmento scelto ha l\'icona di spunta, l\'altro no', async () => {
+    const { user } = setup()
+    const checked = (name: string) => screen.getByRole('radio', { name }).closest('label')!.querySelector('svg') !== null
+    expect([checked('Spesa'), checked('Entrata')]).toEqual([true, false])
+    await user.click(screen.getByRole('radio', { name: 'Entrata' }))
+    expect([checked('Spesa'), checked('Entrata')]).toEqual([false, true])
+  })
+
+  // Spec transactions, scenario "Scelta della categoria"
+  it('la categoria è un select che parte da "Scegli una categoria"; cambiare tipo azzera la scelta', async () => {
+    const { user } = setup()
+    const select = screen.getByLabelText('Categoria') as HTMLSelectElement
+    expect(select.tagName).toBe('SELECT')
+    expect(select.selectedOptions[0].textContent).toBe('Scegli una categoria')
+
+    await user.selectOptions(select, 'Ristoranti')
+    expect(select.value).toBe('restaurants')
+    await user.click(screen.getByRole('radio', { name: 'Entrata' }))
+    expect(select.value).toBe('')
   })
 
   it('con tipo Entrata mostra solo le categorie delle entrate', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('radio', { name: 'Entrata' }))
 
-    const group = screen.getByRole('group', { name: 'Categoria' })
-    const names = within(group).getAllByRole('radio').map((r) => r.closest('label')!.textContent)
+    const names = categoryOptions(screen.getByLabelText('Categoria'))
     expect(names).toEqual(INCOME_CATEGORIES.map((c) => c.name))
   })
 
   it('con tipo Spesa mostra solo le categorie di spesa', () => {
     setup()
-    const group = screen.getByRole('group', { name: 'Categoria' })
-    expect(within(group).getAllByRole('radio')).toHaveLength(EXPENSE_CATEGORIES.length)
+    expect(categoryOptions(screen.getByLabelText('Categoria'))).toHaveLength(EXPENSE_CATEGORIES.length)
   })
 
   it('raggruppa le categorie di spesa per bucket', () => {
@@ -155,8 +204,7 @@ describe('TransactionForm', () => {
       ['essentials', 'Spese essenziali'],
       ['pleasure', 'Spese di piacere'],
     ]) {
-      const group = screen.getByRole('group', { name })
-      const names = within(group).getAllByRole('radio').map((r) => r.closest('label')!.textContent)
+      const names = categoryOptions(screen.getByRole('group', { name }))
       expect(names).toEqual(EXPENSE_CATEGORIES.filter((c) => c.bucket === bucket).map((c) => c.name))
     }
   })
@@ -208,7 +256,7 @@ describe('TransactionForm', () => {
   it('un doppio tocco su Salva aggiunge un solo movimento', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-    await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))
+    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
     await user.dblClick(screen.getByRole('button', { name: 'Salva' }))
 
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
@@ -230,7 +278,7 @@ describe('TransactionForm', () => {
   describe('suoni', () => {
     async function fillAndSave(user: ReturnType<typeof userEvent.setup>) {
       await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-      await user.click(screen.getByRole('radio', { name: 'Ristoranti' }))
+      await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
       await user.click(screen.getByRole('button', { name: 'Salva' }))
     }
 

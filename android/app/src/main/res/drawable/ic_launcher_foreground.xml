@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primo piano dell'icona adattiva: il simbolo di assets/icon-vector.svg.
+     Il quadrato marrone del file sorgente non serve, perché ha il colore dello sfondo.
+     Il riquadro di 485 unità occupa 484 px su 1024, centrato, come in assets/icon-foreground.png. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.10526"
+        android:scaleY="0.10526"
+        android:translateX="28.477"
+        android:translateY="28.477">
+        <path
+            android:fillColor="#F3EDE4"
+            android:pathData="M65.5621 215.739C49.9411 231.36 49.9411 256.687 65.5621 272.308L214.762 421.507C230.383 437.128 255.709 437.128 271.33 421.507L420.53 272.308C436.151 256.687 436.151 231.36 420.53 215.739L271.33 66.5396C255.709 50.9187 230.383 50.9187 214.762 66.5396L65.5621 215.739Z" />
+        <path
+            android:fillColor="#B07C52"
+            android:pathData="M133.462 285.418C117.841 301.039 117.841 326.365 133.462 341.986L214.072 422.597C229.693 438.218 255.02 438.218 270.641 422.597L351.251 341.986C366.872 326.365 366.872 301.039 351.251 285.418L270.641 204.808C255.02 189.187 229.693 189.187 214.072 204.808L133.462 285.418Z" />
+    </group>
+</vector>
