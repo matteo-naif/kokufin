@@ -64,6 +64,15 @@ Requisiti, installati con Homebrew su macOS:
 
 In alternativa basta Android Studio, che include JDK e SDK: in quel caso `JAVA_HOME` è `/Applications/Android Studio.app/Contents/jbr/Contents/Home` e `ANDROID_HOME` è `~/Library/Android/sdk`.
 
+## Icona e splash screen
+
+I sorgenti grafici sono in `assets/`: `icon-vector.svg` (il simbolo), `icon-foreground.png` e `icon-only.png` (1024×1024). Le risorse Android sono fatte a mano, senza generatori:
+
+- Icona adattiva (Android 8+): lo sfondo è il colore `ic_launcher_background` (`#5C3A21`, il primario), il primo piano è il vettore `drawable/ic_launcher_foreground.xml`, con i tracciati copiati da `icon-vector.svg`. Il vettore resta nitido a ogni densità, e un solo file sostituisce i PNG per densità.
+- Icona per Android 7 (`mipmap-*/ic_launcher.png` e `ic_launcher_round.png`): PNG ricavati da `icon-only.png`, quadrato e tondo.
+- Splash: il tema `AppTheme.NoActionBarLaunch` usa gli attributi di `core-splashscreen`, con lo sfondo bianco dell'app e al centro `drawable/splash_icon.xml` (un cerchio primario con il simbolo). Da Android 12 lo splash lo disegna il sistema, prima la libreria, con gli stessi attributi. Le immagini `splash.png` di Capacitor sono state tolte.
+- Scartato `@capacitor/assets`: rimpicciolisce il primo piano con un inset del 16,7% partendo da PNG piccoli, quindi l'icona esce sgranata, e richiede uno sfondo in PNG anche quando è un colore pieno.
+
 ## Struttura del codice
 
 Il codice è organizzato per feature. Ogni feature ha una cartella in `src/features/` con le sue schermate, la logica che usa solo lei e i test accanto ai file:
