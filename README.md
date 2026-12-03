@@ -117,9 +117,9 @@ Le categorie sono definite in [src/config/categories.ts](src/config/categories.t
 
 Il progetto è descritto con [OpenSpec](https://github.com/Fission-AI/OpenSpec), in italiano:
 
-- [openspec/changes/mvp/proposal.md](openspec/changes/mvp/proposal.md): perché esiste l'app, cosa fa e cosa resta fuori dalla prima versione.
-- [openspec/changes/mvp/design.md](openspec/changes/mvp/design.md): scelte tecniche, modello dati, design system, regole per i grafici e per l'accessibilità, regole di sviluppo.
-- [openspec/changes/mvp/specs/](openspec/changes/mvp/specs/): il comportamento atteso di ogni funzione, con scenari verificabili.
-- [openspec/changes/mvp/tasks.md](openspec/changes/mvp/tasks.md): lo stato dei lavori.
+- [openspec/changes/archive/2026-12-03-mvp/proposal.md](openspec/changes/archive/2026-12-03-mvp/proposal.md): perché esiste l'app, cosa fa e cosa resta fuori dalla prima versione.
+- [openspec/design.md](openspec/design.md): scelte tecniche, modello dati, design system, regole per i grafici e per l'accessibilità, regole di sviluppo.
+- [openspec/specs/](openspec/specs/): il comportamento atteso di ogni funzione, con scenari verificabili.
+- [openspec/changes/archive/2026-12-03-mvp/tasks.md](openspec/changes/archive/2026-12-03-mvp/tasks.md): i lavori della prima versione, tutti completati.
 
 Prima di modificare il codice leggi `design.md` e [CLAUDE.md](CLAUDE.md), che riassume le convenzioni: identificatori in inglese, testi per l'utente in italiano, import con l'alias `@/`, flusso di lavoro con git flow.

@@ -4,7 +4,7 @@
 @import '@fontsource/work-sans/600.css';
 @import 'tailwindcss';
 
-/* Token del design system: vedi openspec/changes/mvp/design.md */
+/* Token del design system: vedi openspec/design.md */
 @theme {
   --font-heading: 'Space Mono', monospace;
   --font-sans: 'Work Sans', sans-serif;
