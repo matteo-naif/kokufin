@@ -29,13 +29,18 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **WHEN** la riduzione delle animazioni è attiva e l'utente fa uno swipe oltre la soglia
 - **THEN** il mese cambia senza scorrimento
 
+#### Scenario: Freccia durante lo scorrimento dello swipe
+- **WHEN** l'utente fa uno swipe a sinistra da novembre 2026 e, mentre il contenuto sta ancora scorrendo, tocca la freccia del mese precedente
+- **THEN** valgono entrambi i gesti: lo swipe porta a dicembre e la freccia torna indietro di un mese, quindi la schermata mostra novembre 2026
+- **AND** la freccia non viene mai annullata dallo swipe in corso
+
 #### Scenario: Swipe solo con il dito
 - **WHEN** l'utente trascina con il mouse
 - **THEN** il mese non cambia: il trascinamento del mouse serve a selezionare il testo. Le frecce restano l'alternativa a un solo tocco per tutti (WCAG 2.5.1)
 
 #### Scenario: Ritorno al mese corrente
 - **WHEN** il mese mostrato non è quello corrente
-- **THEN** accanto alle frecce compare il pulsante "Mese corrente", letto dallo screen reader come "Torna al mese corrente", che riporta al mese corrente
+- **THEN** accanto alle frecce compare il pulsante "Vai al mese corrente", che riporta al mese corrente. Il verbo è nel testo visibile, come nel nome delle frecce ("Vai a ottobre 2026"), e lo screen reader legge lo stesso testo
 
 #### Scenario: Bucket entro l'ideale
 - **WHEN** lo speso di Essenziali è 200 € e l'ideale 300 €
@@ -51,11 +56,11 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 
 #### Scenario: Risparmio calcolato
 - **WHEN** il mese ha 1800 € di entrate, 200 € di spese Essenziali e 23 € di spese Piacere
-- **THEN** accanto a "Risparmi" c'è "1577,00 €", e sotto la barra non c'è nessuna riga
+- **THEN** accanto a "Risparmi" c'è "1.577,00 €", e sotto la barra non c'è nessuna riga
 
 #### Scenario: Entrate del mese
 - **WHEN** il mese ha 1000 € di entrate
-- **THEN** sopra le barre c'è la riga "Entrate" con "1000,00 €" a destra
+- **THEN** sopra le barre c'è la riga "Entrate" con "1.000,00 €" a destra
 
 #### Scenario: Residuo limitato dai soldi rimasti
 - **WHEN** il mese ha 1000 € di entrate, 850 € di spese Essenziali, 0 € di spese Piacere e ideale Piacere al 20%
@@ -97,7 +102,7 @@ Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'
 - **THEN** si attiva il tab successivo o precedente, secondo il pattern ARIA dei tab
 
 ### Requirement: Elenco movimenti
-Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese, dal più recente, raggruppati per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la nota se c'è e l'importo. La nota è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
+Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese, dal più recente, raggruppati per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la descrizione se c'è, l'importo e una freccia che dice che la riga si apre. La descrizione è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
 
 #### Scenario: Ordine dell'elenco
 - **WHEN** il mese ha più movimenti
@@ -112,5 +117,26 @@ Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese,
 - **THEN** l'importo delle entrate è verde con "+" e quello delle uscite ha il colore del testo con "−"
 
 #### Scenario: Nota lunga
-- **WHEN** un movimento ha una nota più lunga di due righe, anche con una parola senza spazi
-- **THEN** la riga mostra le prime due righe della nota e non si allarga oltre lo schermo
+- **WHEN** un movimento ha una descrizione più lunga di due righe, anche con una parola senza spazi
+- **THEN** la riga mostra le prime due righe della descrizione e non si allarga oltre lo schermo
+
+#### Scenario: Riga che si apre
+- **WHEN** il mese ha almeno un movimento
+- **THEN** ogni riga ha una freccia verso destra all'estremità destra, dopo l'importo
+- **AND** la freccia è decorativa: lo screen reader legge solo categoria, descrizione e importo
+- **AND** toccando la riga si apre la modifica del movimento
+
+### Requirement: Separatore delle migliaia
+Il sistema SHALL scrivere ogni importo in euro con il punto come separatore delle migliaia e la virgola per i decimali, da 1.000 € in su, in tutta l'app: elenco movimenti, riga delle entrate, bucket, righe sotto le barre e vista Categorie.
+
+#### Scenario: Importo di quattro cifre
+- **WHEN** un movimento vale 1234,50 €
+- **THEN** l'elenco mostra "1.234,50 €"
+
+#### Scenario: Importo sotto mille
+- **WHEN** un movimento vale 999,99 €
+- **THEN** l'elenco mostra "999,99 €", senza separatore
+
+#### Scenario: Importo negativo
+- **WHEN** il risparmio del mese è −1500 €
+- **THEN** accanto a "Risparmi" c'è "−1.500,00 €", con il segno meno tipografico
