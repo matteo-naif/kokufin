@@ -1,0 +1,54 @@
+# transactions Specification
+
+## Purpose
+
+Permette di registrare, modificare ed eliminare le entrate e le spese, ognuna con importo, data e categoria. È la base da cui l'app calcola totali e statistiche.
+
+## Requirements
+
+### Requirement: Registrare un movimento
+Il sistema SHALL permettere di registrare entrate e spese con importo, categoria, data e nota facoltativa, in al massimo tre tocchi dalla schermata del mese.
+
+#### Scenario: Spesa con i valori di default
+- **WHEN** l'utente tocca "+", inserisce l'importo e sceglie una categoria
+- **THEN** il movimento è salvato con la data di oggi e compare nel mese corrente
+
+#### Scenario: Conferma del salvataggio
+- **WHEN** l'utente salva un movimento nuovo o modificato
+- **THEN** l'app torna alla schermata del mese e mostra il toast di successo "Movimento salvato", annunciato dallo screen reader
+
+#### Scenario: Importo non valido
+- **WHEN** l'importo è vuoto, zero o negativo
+- **THEN** il salvataggio è bloccato e il campo mostra un messaggio di errore
+
+#### Scenario: Entrata
+- **WHEN** l'utente imposta il tipo su "Entrata"
+- **THEN** l'elenco delle categorie mostra solo quelle delle entrate
+
+#### Scenario: Ordine dei campi
+- **WHEN** l'utente apre il form di un movimento
+- **THEN** i campi sono, dall'alto: importo, tipo, categoria, data, nota
+- **AND** il tipo sta subito prima della categoria, perché decide quali categorie compaiono e cambiarlo azzera la scelta
+
+#### Scenario: Focus sull'importo
+- **WHEN** l'utente apre il form di un nuovo movimento
+- **THEN** il focus è già sul campo importo, così può scriverlo senza toccarlo
+- **AND** in modifica il focus non si sposta da solo
+
+#### Scenario: Scelta del tipo
+- **WHEN** l'utente apre il form di un movimento
+- **THEN** il tipo si sceglie con un segmented button a tutta larghezza con i segmenti "Spesa" ed "Entrata", selezionabili con un tocco
+- **AND** il segmento scelto ha sfondo primario e un'icona di spunta, così la scelta non dipende solo dal colore
+
+#### Scenario: Scelta della categoria
+- **WHEN** l'utente apre il form di un nuovo movimento con tipo "Spesa"
+- **THEN** la categoria si sceglie da un menu a tendina nativo con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
+- **AND** con TalkBack il menu è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
+
+### Requirement: Modificare ed eliminare
+Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco del mese.
+
+#### Scenario: Eliminazione
+- **WHEN** l'utente elimina un movimento e conferma
+- **THEN** il movimento scompare e i totali del mese si aggiornano
+- **AND** compare il toast di successo "Movimento eliminato", annunciato dallo screen reader
