@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
+import ErrorMessage from '@/components/ErrorMessage'
 import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
 import { inputClass, primaryButtonClass } from '@/components/styles'
@@ -99,11 +100,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
         <p id="pct-total" className="font-semibold">
           Totale: {total}%
         </p>
-        {errors.root && (
-          <p id="pct-error" role="alert">
-            {errors.root.message}
-          </p>
-        )}
+        {errors.root && <ErrorMessage id="pct-error">{errors.root.message}</ErrorMessage>}
       </fieldset>
 
       {/* Interruttore: checkbox nativo con role="switch" e aria-checked, lo screen reader legge acceso/spento.

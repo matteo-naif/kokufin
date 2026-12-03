@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { type ChangeEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import ErrorMessage from '@/components/ErrorMessage'
 import ScreenHeader from '@/components/ScreenHeader'
 import { secondaryButtonClass } from '@/components/styles'
 import { type Backup, createBackup, parseBackup, restoreBackup } from '@/features/backup/backup'
@@ -109,9 +110,9 @@ export default function BackupScreen({ onRestored, onBack }: Props) {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={chooseFile} />
       </div>
       {invalid && (
-        <p id="backup-error" role="alert">
+        <ErrorMessage id="backup-error">
           Il file scelto non è un backup di Kokufin valido. I dati non sono stati modificati.
-        </p>
+        </ErrorMessage>
       )}
       <ConfirmDialog
         open={pending !== null}

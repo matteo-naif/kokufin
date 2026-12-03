@@ -7,7 +7,7 @@ Permette di registrare, modificare ed eliminare le entrate e le spese, ognuna co
 ## Requirements
 
 ### Requirement: Registrare un movimento
-Il sistema SHALL permettere di registrare entrate e spese con importo, categoria, data e nota facoltativa, in al massimo tre tocchi dalla schermata del mese.
+Il sistema SHALL permettere di registrare entrate e spese con importo, descrizione facoltativa, categoria e data, in al massimo tre tocchi dalla schermata del mese.
 
 #### Scenario: Spesa con i valori di default
 - **WHEN** l'utente tocca "+", inserisce l'importo e sceglie una categoria
@@ -21,13 +21,24 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, categoria
 - **WHEN** l'importo è vuoto, zero o negativo
 - **THEN** il salvataggio è bloccato e il campo mostra un messaggio di errore
 
+#### Scenario: Descrizione facoltativa
+- **WHEN** l'utente apre il form di un movimento
+- **THEN** il campo sotto l'importo ha l'etichetta "Descrizione (facoltativa)"
+- **AND** un movimento senza descrizione si salva lo stesso, e quella di un movimento esistente compare nel campo in modifica
+
+#### Scenario: Punto o virgola nell'importo
+- **WHEN** l'utente scrive "12.5" nel campo importo
+- **THEN** il campo mostra subito "12,5" e il movimento è salvato con importo 12,50 €
+- **AND** con la virgola ("12,5") il risultato è lo stesso
+
 #### Scenario: Entrata
 - **WHEN** l'utente imposta il tipo su "Entrata"
 - **THEN** l'elenco delle categorie mostra solo quelle delle entrate
 
 #### Scenario: Ordine dei campi
 - **WHEN** l'utente apre il form di un movimento
-- **THEN** i campi sono, dall'alto: importo, tipo, categoria, data, nota
+- **THEN** i campi sono, dall'alto: importo, descrizione, tipo, categoria, data
+- **AND** la descrizione sta subito dopo l'importo: sono i due dati che si scrivono a tastiera, uno dopo l'altro
 - **AND** il tipo sta subito prima della categoria, perché decide quali categorie compaiono e cambiarlo azzera la scelta
 
 #### Scenario: Focus sull'importo

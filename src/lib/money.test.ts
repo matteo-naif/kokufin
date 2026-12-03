@@ -31,8 +31,15 @@ describe('centsToInput', () => {
 
 describe('formatCents', () => {
   it('formatta in euro all\'italiana', () => {
-    expect(formatCents(123456)).toBe('1234,56 €')
+    expect(formatCents(123456)).toBe('1.234,56 €')
     expect(formatCents(5)).toBe('0,05 €')
+  })
+
+  // Spec monthly-overview, "Separatore delle migliaia": anche con quattro cifre intere
+  it('separa le migliaia con il punto da 1.000 € in su', () => {
+    expect(formatCents(123450)).toBe('1.234,50\u00a0€')
+    expect(formatCents(99999)).toBe('999,99\u00a0€')
+    expect(formatCents(-150000)).toBe('\u22121.500,00\u00a0€')
   })
 
   it('i negativi usano il segno meno tipografico (U+2212), come l\'elenco movimenti', () => {

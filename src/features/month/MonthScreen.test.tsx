@@ -103,7 +103,7 @@ describe('MonthScreen', () => {
       const el = document.activeElement!
       order.push(el.getAttribute('aria-label') ?? el.textContent)
     }
-    expect(order).toEqual(['Apri le impostazioni', 'Vai a ottobre 2026', 'Vai a dicembre 2026', 'Movimenti', expect.stringMatching(/^Stipendio\+1000,00/), 'Aggiungi movimento'])
+    expect(order).toEqual(['Apri le impostazioni', 'Vai a ottobre 2026', 'Vai a dicembre 2026', 'Movimenti', expect.stringMatching(/^Stipendio\+1\.000,00/), 'Aggiungi movimento'])
   })
 
   it('nessuna violazione axe senza entrate e senza movimenti', async () => {
@@ -122,11 +122,11 @@ describe('MonthScreen', () => {
     await add('2026-10-10', 300000, 'salary', 'income')
     await add('2026-11-10', 100000, 'salary', 'income')
     const user = await setup()
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('1000,00'))
+    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('1.000,00'))
 
     await user.click(prev())
     expect(await screen.findByRole('heading', { level: 1, name: 'Ottobre 2026' })).toBeTruthy()
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('3000,00'))
+    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('3.000,00'))
 
     for (let i = 0; i < 24; i++) await user.click(prev())
     expect(await screen.findByRole('heading', { level: 1, name: 'Ottobre 2024' })).toBeTruthy()
@@ -143,16 +143,16 @@ describe('MonthScreen', () => {
     expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a novembre 2026', 'Vai a gennaio 2027'])
   })
 
-  it('"Mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
+  it('"Vai al mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
     const user = await setup()
-    expect(screen.queryByRole('button', { name: 'Torna al mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vai al mese corrente' })).toBeNull()
 
     await user.click(prev())
     await user.click(prev())
-    await user.click(screen.getByRole('button', { name: 'Torna al mese corrente' }))
+    await user.click(screen.getByRole('button', { name: 'Vai al mese corrente' }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Novembre 2026')
-    expect(screen.queryByRole('button', { name: 'Torna al mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vai al mese corrente' })).toBeNull()
     // il pulsante sparisce: il focus non va perso
     expect(document.activeElement).toBe(prev())
   })
@@ -183,7 +183,7 @@ describe('MonthScreen', () => {
     await add('2026-11-25', 2300, 'gifts')
     await setup()
 
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toBe('Risparmi1577,00\u00a0€'))
+    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toBe('Risparmi1.577,00\u00a0€'))
     expect(bucket('Risparmi').querySelector('svg')).toBeNull()
   })
 
@@ -200,7 +200,7 @@ describe('MonthScreen', () => {
     await add('2026-11-01', 100000, 'salary', 'income')
     await setup()
 
-    await vi.waitFor(() => expect(screen.getByText('Entrate').parentElement!.textContent).toBe('Entrate1000,00\u00a0€'))
+    await vi.waitFor(() => expect(screen.getByText('Entrate').parentElement!.textContent).toBe('Entrate1.000,00\u00a0€'))
   })
 
   it('il residuo è limitato dai soldi rimasti nel mese', async () => {
@@ -309,7 +309,7 @@ describe('MonthScreen', () => {
     await add('2026-11-03', 1000, 'groceries')
     await setup()
 
-    const income = await screen.findByText(/^\+1000,00/)
+    const income = await screen.findByText(/^\+1\.000,00/)
     const expense = await screen.findByText(/^−10,00/)
     expect(income.className).toContain('text-success')
     expect(expense.className).not.toContain('text-success')
@@ -383,6 +383,17 @@ describe('MonthScreen', () => {
     expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ id }))
   })
 
+  // Spec monthly-overview, scenario "Riga che si apre"
+  it('ogni riga dell\'elenco ha una freccia dopo l\'importo, senza cambiare il nome della riga', async () => {
+    await db.transactions.add({ date: '2026-11-03', amountCents: 1000, kind: 'expense', categoryId: 'groceries', note: 'mercato' })
+    await setup()
+    const row = await screen.findByRole('button', { name: /Spesa alimentare/ })
+    const icon = row.lastElementChild!
+    expect(icon.tagName).toBe('svg')
+    expect(icon.getAttribute('aria-hidden')).toBe('true')
+    expect(row.textContent).toBe('Spesa alimentaremercato−10,00\u00a0€')
+  })
+
   // Spec sounds, requisito "Suoni dei pulsanti"
   it('"+" riproduce il suono di aggiunta solo con i suoni attivi', async () => {
     const onOpen = vi.fn()
@@ -422,6 +433,15 @@ describe('MonthScreen', () => {
 
     drag(150)
     await vi.waitFor(() => expect(title()).toBe('Novembre 2026'))
+  })
+
+  it('una freccia toccata durante lo scorrimento dello swipe non viene annullata', async () => {
+    await setup()
+    drag(-150) // verso dicembre: il mese cambia dopo lo scorrimento in uscita
+    fireEvent.click(prev()) // prima della fine dello scorrimento: verso ottobre
+    await new Promise((r) => setTimeout(r, 500))
+    // valgono entrambi i gesti: +1 −1
+    expect(title()).toBe('Novembre 2026')
   })
 
   it('con la riduzione delle animazioni lo swipe cambia mese subito, senza scorrimento', async () => {
