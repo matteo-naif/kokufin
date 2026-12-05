@@ -40,6 +40,14 @@ Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietr
 - **WHEN** l'utente salva o elimina un movimento, salva le preferenze o conferma il ripristino di un backup
 - **THEN** l'app torna alla schermata del mese, con lo stesso mese e la stessa tab di prima, togliendo dalla cronologia le viste aperte dopo il mese, così un Indietro successivo non le riapre
 
+#### Scenario: Indietro con un dialog aperto
+- **WHEN** è aperto un dialog, per esempio "Vai al mese" o una conferma di eliminazione, e l'utente preme il tasto Indietro di Android
+- **THEN** si chiude solo il dialog, come con "Annulla": l'app non si chiude e la vista sotto il dialog non cambia
+
+#### Scenario: Focus nelle conferme
+- **WHEN** si apre una conferma, per esempio di eliminazione
+- **THEN** il focus va una sola volta su "Annulla", senza passare dal pulsante dell'azione
+
 ### Requirement: Pulsante Aggiungi in basso
 Il sistema SHALL mostrare nella schermata del mese, e solo lì, un FAB esteso (Material Design 3) fisso in basso a destra, con l'icona "+" e l'etichetta "Aggiungi", che apre il nuovo movimento. Sta in basso perché è l'azione più frequente e deve essere raggiungibile con il pollice. Quando l'utente scorre verso il basso oltre i primi 100 px il FAB si stringe al solo "+"; quando scorre verso l'alto o torna entro i primi 100 px torna esteso. Il FAB non si nasconde mai. Le impostazioni restano nell'intestazione, perché si usano di rado. Gli angoli del FAB hanno il raggio unico del design system (0,25rem), non i 16 dp di Material: tutti i componenti di Kokufin hanno la stessa forma.
 

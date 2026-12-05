@@ -38,7 +38,7 @@
 ## 7. Verifica d'insieme
 
 - [x] 7.1 Eseguire `npm run lint`, `npm test` e `npm run build` senza errori
-- [ ] 7.2 Sul telefono (`npm run apk`): apertura dal titolo, cambio anno, scelta di un mese; tasto Indietro con il dialog aperto (si chiude, l'app resta aperta) e con la conferma di eliminazione nel form (si chiude solo la conferma); griglia leggibile a 320 px con il carattere al 200%; nomi brevi dei mesi corretti; TalkBack legge "Novembre 2026, scegli il mese" e annuncia l'anno del dialog solo quando cambia; ordine di lettura dell'intestazione: titolo, frecce, "Mese corrente", impostazioni; "Mese corrente" sulla stessa riga delle frecce; conferma di eliminazione con il focus su "Annulla" (la doppia lettura del titolo dei dialog si verifica nel change `talkback-dialog`)
+- [x] 7.2 Sul telefono (`npm run apk`): apertura dal titolo, cambio anno, scelta di un mese; tasto Indietro con il dialog aperto (si chiude, l'app resta aperta) e con la conferma di eliminazione nel form (si chiude solo la conferma); griglia leggibile a 320 px con il carattere al 200%; nomi brevi dei mesi corretti; TalkBack legge "Novembre 2026, scegli il mese" e annuncia l'anno del dialog solo quando cambia; ordine di lettura dell'intestazione: titolo, frecce, "Mese corrente", impostazioni; "Mese corrente" sulla stessa riga delle frecce; conferma di eliminazione con il focus su "Annulla" (la doppia lettura del titolo dei dialog si verifica nel change `talkback-dialog`)
 - [x] 7.3 Misurare con uno strumento il contrasto del mese evidenziato (testo bianco su `#5C3A21`) e dei bordi dei mesi su bianco (almeno 3:1)
 
 ## Workflow follow-up

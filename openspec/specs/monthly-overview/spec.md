@@ -14,7 +14,7 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **THEN** vede il mese corrente
 
 #### Scenario: Cambio mese
-- **WHEN** l'utente usa le frecce
+- **WHEN** l'utente usa le frecce, sceglie un mese con il dialog "Vai al mese" o fa uno swipe
 - **THEN** la schermata mostra i dati del mese scelto, senza limiti sul passato
 
 #### Scenario: Swipe per cambiare mese
@@ -34,13 +34,17 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 - **THEN** valgono entrambi i gesti: lo swipe porta a dicembre e la freccia torna indietro di un mese, quindi la schermata mostra novembre 2026
 - **AND** la freccia non viene mai annullata dallo swipe in corso
 
+#### Scenario: Secondo swipe durante lo scorrimento
+- **WHEN** l'utente fa uno swipe a sinistra da novembre 2026 e, mentre il contenuto sta ancora scorrendo, ne fa un altro
+- **THEN** il secondo swipe è ignorato e la schermata mostra dicembre 2026
+
 #### Scenario: Swipe solo con il dito
 - **WHEN** l'utente trascina con il mouse
 - **THEN** il mese non cambia: il trascinamento del mouse serve a selezionare il testo. Le frecce restano l'alternativa a un solo tocco per tutti (WCAG 2.5.1)
 
 #### Scenario: Ritorno al mese corrente
 - **WHEN** il mese mostrato non è quello corrente
-- **THEN** accanto alle frecce compare il pulsante "Vai al mese corrente", che riporta al mese corrente. Il verbo è nel testo visibile, come nel nome delle frecce ("Vai a ottobre 2026"), e lo screen reader legge lo stesso testo
+- **THEN** accanto alle frecce compare il pulsante "Mese corrente", che riporta al mese corrente. Il testo è corto perché stia sulla stessa riga delle frecce, e lo screen reader legge lo stesso testo
 
 #### Scenario: Bucket entro l'ideale
 - **WHEN** lo speso di Essenziali è 200 € e l'ideale 300 €
@@ -91,7 +95,7 @@ Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'
 
 #### Scenario: Cambio tab
 - **WHEN** l'utente passa da "Movimenti" a "Categorie"
-- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, frecce, barre e "+" restano visibili
+- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, barre e "+" restano visibili
 
 #### Scenario: Tab fisse in alto
 - **WHEN** l'utente scorre un elenco più lungo dello schermo
@@ -140,3 +144,58 @@ Il sistema SHALL scrivere ogni importo in euro con il punto come separatore dell
 #### Scenario: Importo negativo
 - **WHEN** il risparmio del mese è −1500 €
 - **THEN** accanto a "Risparmi" c'è "−1.500,00 €", con il segno meno tipografico
+
+### Requirement: Vai al mese
+Il sistema SHALL permettere di scegliere un mese qualsiasi dal titolo della schermata del mese. Il titolo è un pulsante con una freccia in giù accanto al nome del mese. Sotto il titolo restano le frecce del mese precedente e successivo. Il tocco apre il dialog "Vai al mese": l'anno con le frecce per l'anno precedente e il successivo, e sotto i 12 mesi in tre colonne. Non ci sono limiti né sul passato né sul futuro.
+
+#### Scenario: Apertura del dialog
+- **WHEN** la schermata mostra novembre 2026 e l'utente tocca il titolo "Novembre 2026"
+- **THEN** si apre il dialog "Vai al mese" con l'anno 2026 e i mesi da gennaio a dicembre, e novembre è evidenziato come mese mostrato
+
+#### Scenario: Scelta di un mese
+- **WHEN** nel dialog l'utente tocca marzo
+- **THEN** il dialog si chiude e la schermata mostra marzo dell'anno indicato nel dialog
+
+#### Scenario: Cambio anno
+- **WHEN** nel dialog aperto su 2026 l'utente tocca la freccia dell'anno precedente e poi giugno
+- **THEN** il dialog mostra 2025 senza cambiare il mese della schermata, e dopo il tocco su giugno la schermata mostra giugno 2025
+
+#### Scenario: Mese evidenziato solo nel suo anno
+- **WHEN** la schermata mostra novembre 2026 e nel dialog l'utente passa al 2025
+- **THEN** nessun mese del 2025 è evidenziato
+
+#### Scenario: Chiusura senza scelta
+- **WHEN** il dialog è aperto e l'utente tocca "Annulla", preme Esc o il tasto Indietro
+- **THEN** il dialog si chiude e il mese della schermata non cambia, anche se nel dialog era stato cambiato l'anno
+
+#### Scenario: Riapertura
+- **WHEN** l'utente cambia anno nel dialog, chiude senza scegliere e lo riapre
+- **THEN** il dialog mostra di nuovo l'anno del mese mostrato
+
+#### Scenario: Swipe nel dialog
+- **WHEN** il dialog è aperto e l'utente trascina il dito in orizzontale sul dialog
+- **THEN** il mese della schermata non cambia
+
+#### Scenario: Titolo per lo screen reader
+- **WHEN** lo screen reader raggiunge il titolo
+- **THEN** legge un pulsante il cui nome comincia con il testo visibile e dice cosa fa, per esempio "Novembre 2026, scegli il mese"; dopo un cambio di mese con frecce, swipe, dialog o "Mese corrente" annuncia il nuovo mese
+
+#### Scenario: Controlli del mese in gruppo
+- **WHEN** l'utente percorre l'intestazione con lo screen reader o con il Tab
+- **THEN** incontra prima i controlli del mese, nel gruppo di navigazione "Mese": il titolo, le frecce del mese precedente e successivo e, se c'è, "Mese corrente"; solo dopo il pulsante delle impostazioni. Frecce e "Mese corrente" stanno sotto il titolo, l'ingranaggio in una colonna a destra
+
+#### Scenario: Un solo spostamento del focus all'apertura
+- **WHEN** il dialog si apre
+- **THEN** il focus si sposta una sola volta, direttamente sul mese evidenziato, e il dialog non annuncia l'anno finché non cambia con le frecce
+
+#### Scenario: Focus nel dialog
+- **WHEN** il dialog si apre
+- **THEN** il focus va sul mese evidenziato, o sul primo mese se l'anno mostrato non lo contiene; resta nel dialog finché è aperto; alla chiusura, con o senza scelta, torna sul titolo
+
+#### Scenario: Nomi dei controlli del dialog
+- **WHEN** lo screen reader legge il dialog
+- **THEN** il dialog ha il nome "Vai al mese"; ogni mese ha il nome completo con l'anno, per esempio "Marzo 2025", e il mese mostrato è segnalato come corrente; le frecce dell'anno hanno un nome con il verbo, per esempio "Mostra il 2025"; il cambio di anno viene annunciato
+
+#### Scenario: Dialog con il carattere ingrandito
+- **WHEN** la dimensione del carattere è al 200% o la larghezza è 320 px
+- **THEN** il dialog resta leggibile senza scorrimento orizzontale e ogni mese e freccia ha un'area di tocco di almeno 44 × 44 px
