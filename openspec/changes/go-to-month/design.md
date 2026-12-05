@@ -65,6 +65,10 @@ Terza prova sul telefono, decisione dell'utente: le frecce del mese tornano come
 - Quando "Vai al mese corrente" sparisce, il focus va di nuovo sulla freccia del mese precedente, che gli sta accanto.
 - Le frecce restano l'alternativa allo swipe con un solo tocco (WCAG 2.5.1); il dialog serve per i mesi lontani.
 
+### "Mese corrente" senza verbo
+
+Decisione dell'utente: il pulsante "Vai al mese corrente" diventa "Mese corrente". Con il testo lungo andava a capo sotto le frecce; quello corto sta sulla stessa riga. Si perde il verbo nel testo visibile, che prima faceva da parallelo con "Vai a ottobre 2026". Nome visibile e accessibile restano uguali (WCAG 2.5.3). Il `flex-wrap` resta per il carattere grande.
+
 ### Un solo spostamento del focus all'apertura
 
 Sempre dalla prova sul telefono: all'apertura TalkBack leggeva più volte "Vai al mese, 2026, Annulla". Le cause erano due. `showModal()` mette il focus sul primo pulsante, poi `focus()` lo spostava sul mese, e TalkBack rilegge il dialog a ogni spostamento. In più l'anno in `aria-live` veniva annunciato appena il dialog compariva. Correzione: prima di `showModal()` si mette l'attributo `autofocus` sul mese da focalizzare, così il browser sposta il focus una volta sola. L'anno visibile non è più una regione live: c'è una regione live `sr-only`, vuota all'apertura, che riceve l'anno solo dalle frecce. `ConfirmDialog` aveva lo stesso schema, con il focus che passava per un attimo su "Elimina": stessa correzione con `autofocus` su "Annulla". Gli stub di `showModal` nei test ora spostano il focus come il browser, così il test che conta gli spostamenti fallisce con il codice vecchio.

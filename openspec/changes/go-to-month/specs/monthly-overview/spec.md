@@ -35,11 +35,11 @@ Il sistema SHALL permettere di scegliere un mese qualsiasi dal titolo della sche
 
 #### Scenario: Titolo per lo screen reader
 - **WHEN** lo screen reader raggiunge il titolo
-- **THEN** legge un pulsante il cui nome comincia con il testo visibile e dice cosa fa, per esempio "Novembre 2026, scegli il mese"; dopo un cambio di mese con frecce, swipe, dialog o "Vai al mese corrente" annuncia il nuovo mese
+- **THEN** legge un pulsante il cui nome comincia con il testo visibile e dice cosa fa, per esempio "Novembre 2026, scegli il mese"; dopo un cambio di mese con frecce, swipe, dialog o "Mese corrente" annuncia il nuovo mese
 
 #### Scenario: Controlli del mese in gruppo
 - **WHEN** l'utente percorre l'intestazione con lo screen reader o con il Tab
-- **THEN** incontra prima i controlli del mese, nel gruppo di navigazione "Mese": il titolo, le frecce del mese precedente e successivo e, se c'è, "Vai al mese corrente"; solo dopo il pulsante delle impostazioni. Frecce e "Vai al mese corrente" stanno sotto il titolo, l'ingranaggio in una colonna a destra
+- **THEN** incontra prima i controlli del mese, nel gruppo di navigazione "Mese": il titolo, le frecce del mese precedente e successivo e, se c'è, "Mese corrente"; solo dopo il pulsante delle impostazioni. Frecce e "Mese corrente" stanno sotto il titolo, l'ingranaggio in una colonna a destra
 
 #### Scenario: Un solo spostamento del focus all'apertura
 - **WHEN** il dialog si apre
@@ -97,7 +97,7 @@ Il sistema SHALL mostrare, per il mese selezionato, una riga con le entrate del 
 
 #### Scenario: Ritorno al mese corrente
 - **WHEN** il mese mostrato non è quello corrente
-- **THEN** accanto alle frecce compare il pulsante "Vai al mese corrente", che riporta al mese corrente. Il verbo è nel testo visibile, come nel nome delle frecce ("Vai a ottobre 2026"), e lo screen reader legge lo stesso testo
+- **THEN** accanto alle frecce compare il pulsante "Mese corrente", che riporta al mese corrente. Il testo è corto perché stia sulla stessa riga delle frecce, e lo screen reader legge lo stesso testo
 
 #### Scenario: Bucket entro l'ideale
 - **WHEN** lo speso di Essenziali è 200 € e l'ideale 300 €

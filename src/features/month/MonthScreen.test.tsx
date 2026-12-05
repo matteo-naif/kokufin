@@ -91,7 +91,7 @@ function drag(dx: number, dy = 0, pointerType = 'touch') {
 
 const title = () => screen.getByRole('heading', { level: 1 }).textContent
 const titleButton = () => within(screen.getByRole('heading', { level: 1 })).getByRole('button')
-// Frecce del mese: il nome cambia con il mese di arrivo. /^Vai a / esclude "Vai al mese corrente"
+// Frecce del mese: il nome cambia con il mese di arrivo
 const prev = () => screen.getAllByRole('button', { name: /^Vai a / })[0]
 const next = () => screen.getAllByRole('button', { name: /^Vai a / })[1]
 
@@ -184,15 +184,15 @@ describe('MonthScreen', () => {
     expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a novembre 2026', 'Vai a gennaio 2027'])
   })
 
-  it('"Vai al mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
+  it('"Mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
     const user = await setup()
-    expect(screen.queryByRole('button', { name: 'Vai al mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
 
     await pick(user, 'Settembre 2026')
-    await user.click(screen.getByRole('button', { name: 'Vai al mese corrente' }))
+    await user.click(screen.getByRole('button', { name: 'Mese corrente' }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Novembre 2026')
-    expect(screen.queryByRole('button', { name: 'Vai al mese corrente' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
     // il pulsante sparisce: il focus non va perso
     expect(document.activeElement).toBe(prev())
   })
@@ -564,7 +564,7 @@ describe('MonthScreen', () => {
       expect(title()).toBe('Novembre 2026')
     })
 
-    it('frecce e "Vai al mese corrente" stanno nel gruppo del mese, prima delle impostazioni', async () => {
+    it('frecce e "Mese corrente" stanno nel gruppo del mese, prima delle impostazioni', async () => {
       const user = await setup()
       await pick(user, 'Ottobre 2026')
       const nav = screen.getByRole('navigation', { name: 'Mese' })
@@ -572,7 +572,7 @@ describe('MonthScreen', () => {
         'Ottobre 2026, scegli il mese',
         'Vai a settembre 2026',
         'Vai a novembre 2026',
-        'Vai al mese corrente',
+        'Mese corrente',
       ])
       const settings = screen.getByRole('button', { name: 'Apri le impostazioni' })
       expect(nav.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

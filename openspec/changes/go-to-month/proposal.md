@@ -10,7 +10,7 @@ Oggi per vedere un mese lontano bisogna toccare la freccia o fare uno swipe una 
 - Il tocco apre il dialog "Vai al mese": in alto l'anno, con le frecce per l'anno precedente e il successivo, sotto i 12 mesi in una griglia da tre colonne. Il mese mostrato è evidenziato.
 - Il tocco su un mese chiude il dialog e mostra quel mese. "Annulla", il tasto Indietro o Esc chiudono senza cambiare mese.
 - Non ci sono limiti né sul passato né sul futuro.
-- Le frecce del mese precedente e successivo restano, sotto il titolo con "Vai al mese corrente". Titolo, frecce e "Vai al mese corrente" formano il gruppo del mese, prima dell'ingranaggio.
+- Le frecce del mese precedente e successivo restano, sotto il titolo con "Mese corrente". Titolo, frecce e "Mese corrente" formano il gruppo del mese, prima dell'ingranaggio.
 - Il tasto Indietro di Android, con un dialog aperto, chiude il dialog. Vale anche per le conferme che esistono già (eliminazione del movimento, ripristino del backup).
 
 ## Capabilities

@@ -81,7 +81,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                 <CaretDownIcon className="shrink-0" />
               </button>
             </h1>
-            {/* flex-wrap: "Vai al mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
+            {/* flex-wrap: "Mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
             <div className="flex flex-wrap gap-2">
               <button
                 ref={prevRef}
@@ -110,8 +110,8 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                   }}
                   className="min-h-11 rounded border border-border px-4 font-semibold"
                 >
-                  {/* Verbo nel testo visibile, come nel nome delle frecce: nome visibile e accessibile coincidono */}
-                  Vai al mese corrente
+                  {/* Testo corto, senza verbo: accanto alle frecce sta su una riga. Nome visibile e accessibile coincidono */}
+                  Mese corrente
                 </button>
               )}
             </div>
