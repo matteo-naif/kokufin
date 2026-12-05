@@ -9,7 +9,7 @@
 Queste regole derivano dalla skill `andrej-karpathy-skills` (https://github.com/multica-ai/andrej-karpathy-skills), pensata per ridurre gli errori più comuni degli LLM nella scrittura di codice. Valgono per ogni modifica al codice di Kokufin. Privilegiano la cautela sulla velocità: per interventi banali (un refuso, una riga ovvia) basta il buon senso.
 
 1. **Pensare prima di programmare.** Dichiarare le assunzioni. Se ci sono più interpretazioni, presentarle invece di sceglierne una in silenzio. Se esiste una soluzione più semplice, dirlo. Se qualcosa non è chiaro, fermarsi e chiedere.
-2. **Semplicità prima di tutto.** Scrivere il codice minimo che soddisfa la spec. Niente funzionalità, astrazioni o configurabilità non richieste, e niente gestione di errori per scenari impossibili. Ciò che è elencato in "Fuori dalla v1" (vedi `changes/archive/2026-12-03-mvp/proposal.md`) non si costruisce, nemmeno in forma preparatoria. Se 200 righe possono diventare 50, si riscrivono.
+2. **Semplicità prima di tutto.** Scrivere il codice minimo che soddisfa la spec. Niente funzionalità, astrazioni o configurabilità non richieste, e niente gestione di errori per scenari impossibili. Se 200 righe possono diventare 50, si riscrivono.
 3. **Modifiche chirurgiche.** Toccare solo ciò che serve alla richiesta. Non migliorare né riformattare il codice vicino, non rifattorizzare ciò che funziona, rispettare lo stile esistente. Il codice morto preesistente si segnala, non si elimina. Gli import e le funzioni resi inutili dalla propria modifica si rimuovono. Ogni riga modificata deve risalire alla richiesta.
 4. **Esecuzione guidata da obiettivi verificabili.** Prima di scrivere codice si definisce come si verifica il risultato. Gli scenari WHEN/THEN delle spec sono i criteri di successo: ogni scenario diventa un test o un controllo manuale descritto. Per un bug si scrive prima un test che lo riproduce. Per un compito in più passi si scrive un piano breve con una verifica per passo.
 
@@ -34,7 +34,7 @@ Queste regole derivano dalla skill `andrej-karpathy-skills` (https://github.com/
 
 ### Tasto Indietro
 
-Senza plugin il tasto Indietro di Android chiude l'activity, quindi l'app, da qualunque vista: Capacitor da solo non segue la cronologia della WebView. Il plugin ufficiale `@capacitor/app` intercetta il tasto. Senza listener torna indietro nella WebView, ma quando la cronologia è vuota non fa nulla e l'app non si chiude più. Per questo `main.tsx` registra un listener `backButton`: con cronologia esegue `history.back()`, così wouter riceve l'evento come per il tasto del browser; senza cronologia (la schermata del mese) chiude l'app con `exitApp()`. Nel browser l'evento non scatta.
+Senza plugin il tasto Indietro di Android chiude l'activity, quindi l'app, da qualunque vista: Capacitor da solo non segue la cronologia della WebView. Il plugin ufficiale `@capacitor/app` intercetta il tasto. Senza listener torna indietro nella WebView, ma quando la cronologia è vuota non fa nulla e l'app non si chiude più. Per questo `main.tsx` registra un listener `backButton`: con cronologia esegue `history.back()`, così wouter riceve l'evento come per il tasto del browser; senza cronologia (la schermata del mese) chiude l'app con `exitApp()`. Se c'è un `<dialog>` aperto, prima di tutto lo chiude con `close()`, come "Annulla", e si ferma lì: su Android Indietro chiude prima ciò che sta sopra. La logica è in `src/lib/backButton.ts`, così si può testare. Nel browser l'evento non scatta.
 
 ### Esporta
 
@@ -86,7 +86,7 @@ Il codice usato da più feature resta fuori da `features/`:
 
 - `src/components/`: componenti di interfaccia generici, anche se oggi li usa una sola feature.
 - `src/data/`: database (`db.ts`): modelli, tabelle e query.
-- `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date e mesi (`dates.ts`), riproduzione dei suoni (`sound.ts`).
+- `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date e mesi (`dates.ts`), riproduzione dei suoni (`sound.ts`), tasto Indietro di Android (`backButton.ts`).
 - `src/config/`: categorie e bucket.
 
 `App.tsx` collega le feature alle rotte.
@@ -152,7 +152,7 @@ Il tipo (Spesa o Entrata) si sceglie con un *segmented button* di Material 3: du
 - Si importano i nomi con il suffisso `Icon` (per esempio `GearIcon`): quelli senza suffisso sono deprecati.
 - Peso `bold`, dimensione `1.25rem`, colore del testo (`currentColor`). Questi valori e `aria-hidden` sono fissati una volta sola da `IconProvider` (`src/components/IconProvider.tsx`), usato in `App`: le singole icone non li ripetono.
 - L'icona non porta mai da sola un significato: il nome accessibile lo dà il pulsante (`aria-label`) o il testo accanto, come per gli stati dei bucket.
-- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi movimento), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `WarningIcon` (sforamento dell'ideale di un bucket), `WarningCircleIcon` (errori di validazione accanto ai campi). Le righe dell'elenco movimenti usano `CaretRightIcon` come *trailing icon* di Material, per dire che la riga si apre.
+- Icone in uso: `GearIcon` (impostazioni), `PlusIcon` (aggiungi movimento), `CaretLeftIcon` e `CaretRightIcon` (mese precedente e successivo, anno precedente e successivo nel dialog "Vai al mese", voci dell'indice impostazioni), `ArrowLeftIcon` (indietro), `CaretDownIcon` (titolo del mese, che apre "Vai al mese"), `WarningIcon` (sforamento dell'ideale di un bucket), `WarningCircleIcon` (errori di validazione accanto ai campi). Le righe dell'elenco movimenti usano `CaretRightIcon` come *trailing icon* di Material, per dire che la riga si apre.
 
 ## Regole per i grafici
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,6 +16,18 @@ beforeAll(() => {
   vi.setSystemTime(new Date(2026, 10, 25))
 })
 afterAll(() => vi.useRealTimers())
+
+// jsdom non implementa <dialog>: stub che sposta il focus come il browser
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+})
 
 beforeEach(async () => {
   await db.transactions.clear()
@@ -35,6 +47,12 @@ async function start(hash = '#/') {
 
 function h1() {
   return screen.getByRole('heading', { level: 1 }).textContent
+}
+
+/** Dal mese corrente (novembre 2026) a ottobre 2026 con il dialog "Vai al mese". */
+async function goToOctober(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Novembre 2026, scegli il mese' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Vai al mese' })).getByRole('button', { name: 'Ottobre 2026' }))
 }
 
 /** Tasto Indietro: history.back() è asincrono, si aspetta la vista attesa. */
@@ -81,7 +99,7 @@ describe('App: navigazione', () => {
 
   it('mantiene mese e tab tornando dalle impostazioni', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Vai a ottobre 2026' }))
+    await goToOctober(user)
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
     await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
     await screen.findByRole('heading', { level: 1, name: 'Impostazioni' })
@@ -128,7 +146,7 @@ describe('App: navigazione', () => {
 
   it('Salva in Preferenze torna al mese, con mese e tab di prima, togliendo le impostazioni dalla cronologia', async () => {
     const user = await start()
-    await user.click(await screen.findByRole('button', { name: 'Vai a ottobre 2026' }))
+    await goToOctober(user)
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
     await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Preferenze' }))
