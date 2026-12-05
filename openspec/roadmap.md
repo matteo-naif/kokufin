@@ -4,7 +4,7 @@ Change OpenSpec previsti, in ordine. Ogni change ha il suo branch git flow (`fea
 
 ## 0.6.0
 
-Richieste raccolte il 2026-12-03 e divise in cinque change, più uno aggiunto il 2026-12-05.
+Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il 2026-12-05.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
@@ -14,6 +14,15 @@ Richieste raccolte il 2026-12-03 e divise in cinque change, più uno aggiunto il
 | `dark-theme` | Tema scuro | Da fare |
 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
+| `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
+
+## Note per `demo-release`
+
+Obiettivo: chi vede il repository su GitHub deve poter provare l'app senza generare l'APK da sé. Tutto in un solo change e in un solo branch (`feature/demo-release`).
+
+- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.6.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
+- **Dati di esempio.** Nella sezione Backup delle impostazioni, una funzione "Importa dati di esempio" carica movimenti dimostrativi su più mesi, con entrate e spese in tutti e tre i bucket, così barre e categorie si vedono subito. Da decidere nel change: se sostituisce i dati esistenti o si aggiunge, e la conferma prima dell'import.
+- **README.** La sezione "Installare l'app" rimanda all'ultima release e spiega come caricare i dati di esempio.
 
 ## Note per `talkback-dialog`
 
