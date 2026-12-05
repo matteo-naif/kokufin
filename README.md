@@ -21,7 +21,7 @@ I risparmi non si registrano: si calcolano come *entrate − spese essenziali �
 Cosa fa l'app:
 
 - **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare.
-- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce o con uno swipe orizzontale.
+- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
 - **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
@@ -104,7 +104,7 @@ src/
     settings/      impostazioni
   components/    componenti di interfaccia generici
   data/          database (Dexie): modelli e query
-  lib/           funzioni per importi, date e suoni
+  lib/           funzioni per importi, date, suoni e tasto Indietro
   config/        categorie e bucket
 public/sounds/   suoni dei pulsanti (Kenney, CC0)
 android/         progetto Android generato da Capacitor

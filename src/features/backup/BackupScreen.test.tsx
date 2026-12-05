@@ -21,6 +21,8 @@ vi.mock('@/features/backup/saveFile', () => ({ SaveFile: { save: native.save } }
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
+    // Come il browser: focus sull'elemento con autofocus, altrimenti sul primo pulsante
+    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
   }
   HTMLDialogElement.prototype.close = function () {
     this.open = false

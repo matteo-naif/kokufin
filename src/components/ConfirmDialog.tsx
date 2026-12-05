@@ -42,8 +42,12 @@ export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, on
       if (dialogRef.current!.open) dialogRef.current!.close()
       return
     }
-    if (!dialogRef.current!.open) dialogRef.current!.showModal() // StrictMode esegue l'effetto due volte
-    cancelRef.current!.focus()
+    if (dialogRef.current!.open) return // StrictMode esegue l'effetto due volte
+    // Focus su "Annulla" con autofocus: ci pensa showModal, con un solo spostamento del focus.
+    // Un focus() dopo showModal passerebbe prima dal primo pulsante, l'azione distruttiva,
+    // e TalkBack rileggerebbe il dialog a ogni spostamento
+    cancelRef.current!.setAttribute('autofocus', '')
+    dialogRef.current!.showModal()
   }, [open])
 
   return (
