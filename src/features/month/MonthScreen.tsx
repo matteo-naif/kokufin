@@ -7,6 +7,7 @@ import {
   WarningIcon,
 } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
+import CategoryIcon from '@/components/CategoryIcon'
 import Tabs from '@/components/Tabs'
 import { BUCKETS, CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
@@ -203,6 +204,8 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                   onClick={() => onOpen(t)}
                                   className="flex min-h-11 w-full items-center gap-4 py-2 text-left"
                                 >
+                                  {/* Leading icon di Material */}
+                                  <CategoryIcon id={t.categoryId} />
                                   {/* min-w-0: senza, una parola lunga nella descrizione allarga la riga oltre lo schermo */}
                                   <span className="flex min-w-0 flex-1 flex-col">
                                     <span>{CATEGORY_NAME.get(t.categoryId)}</span>

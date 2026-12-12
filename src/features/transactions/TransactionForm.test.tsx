@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
+import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
@@ -54,12 +55,33 @@ function setup(transaction?: Transaction) {
   return { user: userEvent.setup(), onDone, onBack }
 }
 
-/** Nomi delle categorie tra le opzioni, senza "Scegli una categoria". */
+const categoryField = () => screen.getByRole('combobox', { name: 'Categoria' })
+
+/** Apre la lista delle categorie e la restituisce. */
+async function openCategories(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(categoryField())
+  return screen.findByRole('listbox')
+}
+
+/** Sceglie una categoria dalla lista, come con il dito. */
+async function chooseCategory(user: ReturnType<typeof userEvent.setup>, name: string) {
+  const list = await openCategories(user)
+  await user.click(within(list).getByRole('option', { name }))
+}
+
+/** Nomi delle categorie tra le opzioni di un contenitore. */
 function categoryOptions(container: HTMLElement) {
   return within(container)
     .getAllByRole('option')
-    .filter((o) => (o as HTMLOptionElement).value)
     .map((o) => o.textContent)
+}
+
+/** Tracciati dell'icona, per confrontarla con quella attesa. */
+function iconPaths(Icon: typeof ForkKnifeIcon) {
+  const { container } = render(<Icon />, { wrapper: IconProvider })
+  const html = container.querySelector('svg')!.innerHTML
+  container.remove()
+  return html
 }
 
 describe('TransactionForm', () => {
@@ -99,7 +121,7 @@ describe('TransactionForm', () => {
   it('salva una spesa con la data di oggi', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
+    await chooseCategory(user, 'Ristoranti')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).toHaveBeenCalled()
@@ -114,7 +136,7 @@ describe('TransactionForm', () => {
     const { user, onDone } = setup()
     const input = screen.getByLabelText('Importo (€)')
     if (amount) await user.type(input, amount)
-    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
+    await chooseCategory(user, 'Ristoranti')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onDone).not.toHaveBeenCalled()
@@ -155,7 +177,7 @@ describe('TransactionForm', () => {
     const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
     await user.type(input, '12.5')
     expect(input.value).toBe('12,5')
-    await user.selectOptions(screen.getByLabelText('Categoria'), 'groceries')
+    await chooseCategory(user, 'Spesa alimentare')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
     await vi.waitFor(async () => expect((await db.transactions.toArray())[0]?.amountCents).toBe(1250))
   })
@@ -178,9 +200,10 @@ describe('TransactionForm', () => {
     expect(onDone).not.toHaveBeenCalled()
     const error = screen.getByRole('alert')
     expect(error.textContent).toBe('Scegli una categoria.')
-    const select = screen.getByLabelText('Categoria')
-    expect(select.getAttribute('aria-describedby')).toBe(error.id)
-    expect(document.activeElement).toBe(select)
+    const field = categoryField()
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(field.getAttribute('aria-describedby')).toBe(error.id)
+    expect(document.activeElement).toBe(field)
   })
 
   // Spec transactions, scenario "Scelta del tipo": la scelta non dipende solo dal colore
@@ -193,40 +216,69 @@ describe('TransactionForm', () => {
   })
 
   // Spec transactions, scenario "Scelta della categoria"
-  it('la categoria è un select che parte da "Scegli una categoria"; cambiare tipo azzera la scelta', async () => {
+  it('la categoria è un menu che parte da "Scegli una categoria"; cambiare tipo azzera la scelta', async () => {
     const { user } = setup()
-    const select = screen.getByLabelText('Categoria') as HTMLSelectElement
-    expect(select.tagName).toBe('SELECT')
-    expect(select.selectedOptions[0].textContent).toBe('Scegli una categoria')
+    expect(categoryField().textContent).toBe('Scegli una categoria')
 
-    await user.selectOptions(select, 'Ristoranti')
-    expect(select.value).toBe('restaurants')
+    await chooseCategory(user, 'Ristoranti')
+    expect(categoryField().textContent).toBe('Ristoranti')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(document.activeElement).toBe(categoryField())
     await user.click(screen.getByRole('radio', { name: 'Entrata' }))
-    expect(select.value).toBe('')
+    expect(categoryField().textContent).toBe('Scegli una categoria')
   })
 
   it('con tipo Entrata mostra solo le categorie delle entrate', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('radio', { name: 'Entrata' }))
-
-    const names = categoryOptions(screen.getByLabelText('Categoria'))
-    expect(names).toEqual(INCOME_CATEGORIES.map((c) => c.name))
+    expect(categoryOptions(await openCategories(user))).toEqual(INCOME_CATEGORIES.map((c) => c.name))
   })
 
-  it('con tipo Spesa mostra solo le categorie di spesa', () => {
-    setup()
-    expect(categoryOptions(screen.getByLabelText('Categoria'))).toHaveLength(EXPENSE_CATEGORIES.length)
+  it('con tipo Spesa mostra solo le categorie di spesa', async () => {
+    const { user } = setup()
+    expect(categoryOptions(await openCategories(user))).toEqual(EXPENSE_CATEGORIES.map((c) => c.name))
   })
 
-  it('raggruppa le categorie di spesa per bucket', () => {
-    setup()
+  it('raggruppa le categorie di spesa per bucket, con il titolo del gruppo leggibile dallo screen reader', async () => {
+    const { user } = setup()
+    const list = await openCategories(user)
     for (const [bucket, name] of [
       ['essentials', 'Spese essenziali'],
       ['pleasure', 'Spese di piacere'],
     ]) {
-      const names = categoryOptions(screen.getByRole('group', { name }))
-      expect(names).toEqual(EXPENSE_CATEGORIES.filter((c) => c.bucket === bucket).map((c) => c.name))
+      const group = within(list).getByRole('group', { name })
+      expect(categoryOptions(group)).toEqual(EXPENSE_CATEGORIES.filter((c) => c.bucket === bucket).map((c) => c.name))
+      // TalkBack non legge il nome del gruppo: il titolo non deve essere nascosto (design, esito del prototipo)
+      expect(within(group).getByText(name).closest('[aria-hidden="true"]')).toBeNull()
     }
+  })
+
+  // Spec transactions, scenario "Icona della categoria scelta"
+  it('ogni voce ha l\'icona della categoria; la scelta la mostra nel campo e senza scelta non c\'è', async () => {
+    const { user } = setup()
+    expect(categoryField().querySelectorAll('svg')).toHaveLength(1) // solo il chevron
+
+    const list = await openCategories(user)
+    const option = within(list).getByRole('option', { name: 'Ristoranti' })
+    expect(option.querySelector('svg')!.innerHTML).toBe(iconPaths(ForkKnifeIcon))
+    await user.click(option)
+
+    const [icon] = categoryField().querySelectorAll('svg')
+    expect(icon.getAttribute('aria-hidden')).toBe('true')
+    expect(icon.innerHTML).toBe(iconPaths(ForkKnifeIcon))
+  })
+
+  it('in modifica mostra già la categoria salvata con la sua icona', async () => {
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 150000, kind: 'income', categoryId: 'salary' })
+    setup((await db.transactions.get(id))!)
+    expect(categoryField().textContent).toBe('Stipendio')
+    expect(categoryField().querySelector('svg')!.innerHTML).toBe(iconPaths(BriefcaseIcon))
+  })
+
+  it('nessuna violazione axe con la lista delle categorie aperta', async () => {
+    const { user } = setup()
+    await openCategories(user)
+    expect(await axeViolations()).toEqual([])
   })
 
   it('modifica un movimento esistente', async () => {
@@ -276,7 +328,7 @@ describe('TransactionForm', () => {
   it('un doppio tocco su Salva aggiunge un solo movimento', async () => {
     const { user, onDone } = setup()
     await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-    await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
+    await chooseCategory(user, 'Ristoranti')
     await user.dblClick(screen.getByRole('button', { name: 'Salva' }))
 
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
@@ -298,7 +350,7 @@ describe('TransactionForm', () => {
   describe('suoni', () => {
     async function fillAndSave(user: ReturnType<typeof userEvent.setup>) {
       await user.type(screen.getByLabelText('Importo (€)'), '12,50')
-      await user.selectOptions(screen.getByLabelText('Categoria'), 'Ristoranti')
+      await chooseCategory(user, 'Ristoranti')
       await user.click(screen.getByRole('button', { name: 'Salva' }))
     }
 

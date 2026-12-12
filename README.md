@@ -20,7 +20,7 @@ I risparmi non si registrano: si calcolano come *entrate − spese essenziali �
 
 Cosa fa l'app:
 
-- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare.
+- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
 - **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
 - **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
@@ -44,6 +44,7 @@ Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazio
 
 - [Vite](https://vite.dev/), [React](https://react.dev/) e TypeScript per l'app.
 - [Tailwind CSS](https://tailwindcss.com/) per lo stile.
+- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci.
 - [Dexie](https://dexie.org/) per salvare i dati in IndexedDB, nel browser o nella WebView.
 - [Capacitor](https://capacitorjs.com/) per impacchettare l'app web in un APK Android.
 - [Vitest](https://vitest.dev/) e Testing Library per i test, [oxlint](https://oxc.rs/) per il lint.
