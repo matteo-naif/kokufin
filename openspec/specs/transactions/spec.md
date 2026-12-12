@@ -53,8 +53,17 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, descrizio
 
 #### Scenario: Scelta della categoria
 - **WHEN** l'utente apre il form di un nuovo movimento con tipo "Spesa"
-- **THEN** la categoria si sceglie da un menu a tendina nativo con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
-- **AND** con TalkBack il menu è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
+- **THEN** la categoria si sceglie da un menu a tendina con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
+- **AND** ogni voce ha l'icona della categoria prima del nome, è alta almeno 44 px e la voce scelta ha un segno di spunta
+- **AND** con TalkBack il campo chiuso è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
+- **AND** con la lista aperta TalkBack legge il nome di ogni gruppo prima delle sue voci, e la scelta chiude la lista e riporta il focus sul campo
+- **AND** il tasto Indietro di Android con la lista aperta chiude la lista e resta nel form
+
+#### Scenario: Icona della categoria scelta
+- **WHEN** l'utente sceglie la categoria "Ristoranti", o apre in modifica un movimento con quella categoria
+- **THEN** l'icona della categoria compare dentro il campo, a sinistra del nome
+- **AND** cambiando categoria l'icona cambia, e con "Scegli una categoria" non c'è icona
+- **AND** l'icona è decorativa: lo screen reader legge etichetta e categoria scelta
 
 ### Requirement: Modificare ed eliminare
 Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco del mese.

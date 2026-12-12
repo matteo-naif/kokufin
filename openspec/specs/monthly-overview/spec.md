@@ -106,7 +106,7 @@ Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'
 - **THEN** si attiva il tab successivo o precedente, secondo il pattern ARIA dei tab
 
 ### Requirement: Elenco movimenti
-Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese, dal più recente, raggruppati per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra la categoria, la descrizione se c'è, l'importo e una freccia che dice che la riga si apre. La descrizione è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
+Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese, dal più recente, raggruppati per giorno. Ogni giorno ha un'intestazione con giorno della settimana e numero (per esempio "Martedì 3"), senza mese né anno: il mese è già nel titolo. Ogni riga mostra a sinistra l'icona della categoria, poi la categoria, la descrizione se c'è, l'importo e una freccia che dice che la riga si apre. La descrizione è in corpo più piccolo e si ferma a due righe: intera si legge nella modifica. L'importo delle entrate è verde con il segno "+"; quello delle uscite ha il colore del testo con il segno meno tipografico (−, U+2212), senza rosso, perché una spesa non è un avviso.
 
 #### Scenario: Ordine dell'elenco
 - **WHEN** il mese ha più movimenti
@@ -129,6 +129,11 @@ Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese,
 - **THEN** ogni riga ha una freccia verso destra all'estremità destra, dopo l'importo
 - **AND** la freccia è decorativa: lo screen reader legge solo categoria, descrizione e importo
 - **AND** toccando la riga si apre la modifica del movimento
+
+#### Scenario: Icona della categoria
+- **WHEN** il mese ha una spesa "Ristoranti" e un'entrata "Stipendio"
+- **THEN** ogni riga ha a sinistra, prima del nome, l'icona della propria categoria, diversa per le due righe
+- **AND** l'icona è decorativa: lo screen reader legge solo categoria, descrizione e importo
 
 ### Requirement: Separatore delle migliaia
 Il sistema SHALL scrivere ogni importo in euro con il punto come separatore delle migliaia e la virgola per i decimali, da 1.000 € in su, in tutta l'app: elenco movimenti, riga delle entrate, bucket, righe sotto le barre e vista Categorie.
