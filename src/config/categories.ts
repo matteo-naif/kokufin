@@ -1,3 +1,23 @@
+import {
+  AirplaneIcon,
+  ArrowsClockwiseIcon,
+  ArrowUUpLeftIcon,
+  BriefcaseIcon,
+  BusIcon,
+  CoinsIcon,
+  FirstAidKitIcon,
+  ForkKnifeIcon,
+  GiftIcon,
+  HouseIcon,
+  LightningIcon,
+  ShieldCheckIcon,
+  ShoppingCartIcon,
+  TicketIcon,
+  TShirtIcon,
+  WifiHighIcon,
+  type Icon,
+} from '@phosphor-icons/react'
+
 // Gli id non si cambiano mai: i movimenti salvati li usano come riferimento.
 // I name si possono modificare liberamente.
 
@@ -19,6 +39,7 @@ export const SPENDING_BUCKETS = BUCKETS.filter((b): b is { id: SpendingBucket; n
 export interface Category {
   id: string
   name: string
+  icon: Icon // fissa per ogni categoria, come l'id: non va nei dati salvati
 }
 
 interface ExpenseCategory extends Category {
@@ -26,26 +47,28 @@ interface ExpenseCategory extends Category {
 }
 
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
-  { id: 'housing', name: 'Casa (affitto/mutuo)', bucket: 'essentials' },
-  { id: 'utilities', name: 'Bollette', bucket: 'essentials' },
-  { id: 'groceries', name: 'Spesa alimentare', bucket: 'essentials' },
-  { id: 'transport', name: 'Trasporti', bucket: 'essentials' },
-  { id: 'health', name: 'Salute', bucket: 'essentials' },
-  { id: 'phone-internet', name: 'Telefono e internet', bucket: 'essentials' },
-  { id: 'insurance', name: 'Assicurazioni', bucket: 'essentials' },
+  { id: 'housing', name: 'Casa (affitto/mutuo)', bucket: 'essentials', icon: HouseIcon },
+  { id: 'utilities', name: 'Bollette', bucket: 'essentials', icon: LightningIcon },
+  { id: 'groceries', name: 'Spesa alimentare', bucket: 'essentials', icon: ShoppingCartIcon },
+  { id: 'transport', name: 'Trasporti', bucket: 'essentials', icon: BusIcon },
+  { id: 'health', name: 'Salute', bucket: 'essentials', icon: FirstAidKitIcon },
+  { id: 'phone-internet', name: 'Telefono e internet', bucket: 'essentials', icon: WifiHighIcon },
+  { id: 'insurance', name: 'Assicurazioni', bucket: 'essentials', icon: ShieldCheckIcon },
 
-  { id: 'restaurants', name: 'Ristoranti', bucket: 'pleasure' },
-  { id: 'entertainment', name: 'Svago', bucket: 'pleasure' },
-  { id: 'travel', name: 'Viaggi', bucket: 'pleasure' },
-  { id: 'clothing', name: 'Abbigliamento', bucket: 'pleasure' },
-  { id: 'subscriptions', name: 'Abbonamenti', bucket: 'pleasure' },
-  { id: 'gifts', name: 'Regali', bucket: 'pleasure' },
+  { id: 'restaurants', name: 'Ristoranti', bucket: 'pleasure', icon: ForkKnifeIcon },
+  { id: 'entertainment', name: 'Svago', bucket: 'pleasure', icon: TicketIcon },
+  { id: 'travel', name: 'Viaggi', bucket: 'pleasure', icon: AirplaneIcon },
+  { id: 'clothing', name: 'Abbigliamento', bucket: 'pleasure', icon: TShirtIcon },
+  { id: 'subscriptions', name: 'Abbonamenti', bucket: 'pleasure', icon: ArrowsClockwiseIcon },
+  { id: 'gifts', name: 'Regali', bucket: 'pleasure', icon: GiftIcon },
 ]
 
 export const INCOME_CATEGORIES: Category[] = [
-  { id: 'salary', name: 'Stipendio' },
-  { id: 'extra', name: 'Entrate extra' },
-  { id: 'refunds', name: 'Rimborsi' },
+  { id: 'salary', name: 'Stipendio', icon: BriefcaseIcon },
+  { id: 'extra', name: 'Entrate extra', icon: CoinsIcon },
+  { id: 'refunds', name: 'Rimborsi', icon: ArrowUUpLeftIcon },
 ]
 
 export const CATEGORY_NAME = new Map([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((c) => [c.id, c.name]))
+
+export const CATEGORY_ICON = new Map([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((c) => [c.id, c.icon]))

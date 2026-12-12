@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
+import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -432,6 +433,26 @@ describe('MonthScreen', () => {
     expect(icon.tagName).toBe('svg')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
     expect(row.textContent).toBe('Spesa alimentaremercato−10,00\u00a0€')
+  })
+
+  // Spec monthly-overview, scenario "Icona della categoria"
+  it('ogni riga dell\'elenco ha a sinistra l\'icona della sua categoria, senza cambiare il nome della riga', async () => {
+    await add('2026-11-03', 2500, 'restaurants')
+    await add('2026-11-02', 150000, 'salary', 'income')
+    await setup()
+    const rows = [
+      { row: await screen.findByRole('button', { name: /^Ristoranti/ }), Icon: ForkKnifeIcon, text: 'Ristoranti−25,00\u00a0€' },
+      { row: screen.getByRole('button', { name: /^Stipendio/ }), Icon: BriefcaseIcon, text: 'Stipendio+1.500,00\u00a0€' },
+    ]
+    for (const { row, Icon, text } of rows) {
+      const icon = row.firstElementChild!
+      expect(icon.tagName).toBe('svg')
+      expect(icon.getAttribute('aria-hidden')).toBe('true')
+      // Stessi tracciati dell'icona della categoria
+      const { container } = render(<Icon />, { wrapper: IconProvider })
+      expect(icon.innerHTML).toBe(container.querySelector('svg')!.innerHTML)
+      expect(row.textContent).toBe(text)
+    }
   })
 
   // Spec sounds, requisito "Suoni dei pulsanti"
