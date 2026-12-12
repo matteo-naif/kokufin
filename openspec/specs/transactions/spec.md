@@ -7,7 +7,7 @@ Permette di registrare, modificare ed eliminare le entrate e le spese, ognuna co
 ## Requirements
 
 ### Requirement: Registrare un movimento
-Il sistema SHALL permettere di registrare entrate e spese con importo, categoria, data e nota facoltativa, in al massimo tre tocchi dalla schermata del mese.
+Il sistema SHALL permettere di registrare entrate e spese con importo, descrizione facoltativa, categoria e data, in al massimo tre tocchi dalla schermata del mese.
 
 #### Scenario: Spesa con i valori di default
 - **WHEN** l'utente tocca "+", inserisce l'importo e sceglie una categoria
@@ -21,13 +21,24 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, categoria
 - **WHEN** l'importo è vuoto, zero o negativo
 - **THEN** il salvataggio è bloccato e il campo mostra un messaggio di errore
 
+#### Scenario: Descrizione facoltativa
+- **WHEN** l'utente apre il form di un movimento
+- **THEN** il campo sotto l'importo ha l'etichetta "Descrizione (facoltativa)"
+- **AND** un movimento senza descrizione si salva lo stesso, e quella di un movimento esistente compare nel campo in modifica
+
+#### Scenario: Punto o virgola nell'importo
+- **WHEN** l'utente scrive "12.5" nel campo importo
+- **THEN** il campo mostra subito "12,5" e il movimento è salvato con importo 12,50 €
+- **AND** con la virgola ("12,5") il risultato è lo stesso
+
 #### Scenario: Entrata
 - **WHEN** l'utente imposta il tipo su "Entrata"
 - **THEN** l'elenco delle categorie mostra solo quelle delle entrate
 
 #### Scenario: Ordine dei campi
 - **WHEN** l'utente apre il form di un movimento
-- **THEN** i campi sono, dall'alto: importo, tipo, categoria, data, nota
+- **THEN** i campi sono, dall'alto: importo, descrizione, tipo, categoria, data
+- **AND** la descrizione sta subito dopo l'importo: sono i due dati che si scrivono a tastiera, uno dopo l'altro
 - **AND** il tipo sta subito prima della categoria, perché decide quali categorie compaiono e cambiarlo azzera la scelta
 
 #### Scenario: Focus sull'importo
@@ -42,8 +53,17 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, categoria
 
 #### Scenario: Scelta della categoria
 - **WHEN** l'utente apre il form di un nuovo movimento con tipo "Spesa"
-- **THEN** la categoria si sceglie da un menu a tendina nativo con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
-- **AND** con TalkBack il menu è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
+- **THEN** la categoria si sceglie da un menu a tendina con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
+- **AND** ogni voce ha l'icona della categoria prima del nome, è alta almeno 44 px e la voce scelta ha un segno di spunta
+- **AND** con TalkBack il campo chiuso è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
+- **AND** con la lista aperta TalkBack legge il nome di ogni gruppo prima delle sue voci, e la scelta chiude la lista e riporta il focus sul campo
+- **AND** il tasto Indietro di Android con la lista aperta chiude la lista e resta nel form
+
+#### Scenario: Icona della categoria scelta
+- **WHEN** l'utente sceglie la categoria "Ristoranti", o apre in modifica un movimento con quella categoria
+- **THEN** l'icona della categoria compare dentro il campo, a sinistra del nome
+- **AND** cambiando categoria l'icona cambia, e con "Scegli una categoria" non c'è icona
+- **AND** l'icona è decorativa: lo screen reader legge etichetta e categoria scelta
 
 ### Requirement: Modificare ed eliminare
 Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco del mese.

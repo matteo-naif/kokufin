@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import ErrorMessage from '@/components/ErrorMessage'
 
 interface ControlProps {
   id: string
@@ -23,11 +24,7 @@ export default function Field({ id, label, error, children }: Props) {
         {label}
       </label>
       {children({ id, ...(error && { 'aria-invalid': true, 'aria-describedby': errorId }) })}
-      {error && (
-        <p id={errorId} role="alert" className="text-text">
-          {error}
-        </p>
-      )}
+      {error && <ErrorMessage id={errorId}>{error}</ErrorMessage>}
     </div>
   )
 }

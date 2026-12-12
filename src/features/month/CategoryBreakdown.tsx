@@ -1,3 +1,4 @@
+import CategoryIcon from '@/components/CategoryIcon'
 import { CATEGORY_NAME, SPENDING_BUCKETS } from '@/config/categories'
 import type { Transaction } from '@/data/db'
 import { categoryTotals, monthTotals } from '@/features/month/summary'
@@ -43,7 +44,11 @@ export default function CategoryBreakdown({ txs, month }: Props) {
               {s.rows.map((r) => (
                 <li key={r.categoryId} className="flex flex-col gap-1">
                   <div className="flex flex-wrap justify-between gap-x-4">
-                    <span>{CATEGORY_NAME.get(r.categoryId)}</span>
+                    {/* Icona nel colore del nome, decorativa: aiuta a trovare la categoria, il nome resta scritto */}
+                    <span className="inline-flex items-center gap-2">
+                      <CategoryIcon id={r.categoryId} />
+                      {CATEGORY_NAME.get(r.categoryId)}
+                    </span>
                     <span className="whitespace-nowrap">{formatCents(r.cents)}</span>
                   </div>
                   {/* Barra decorativa: scala fissa, 100% = spese totali del mese */}

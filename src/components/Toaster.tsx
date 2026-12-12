@@ -10,6 +10,8 @@ export default function Toaster() {
     <SonnerToaster
       position="bottom-center"
       customAriaLabel="Notifiche"
+      // Un toast che copre un pulsante si toglie con uno swipe. Per bottom-center sonner accetterebbe solo il basso
+      swipeDirections={['left', 'right', 'bottom']}
       toastOptions={{
         unstyled: true,
         classNames: {

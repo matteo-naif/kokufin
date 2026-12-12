@@ -7,7 +7,7 @@ Mostra in quali categorie sono andate le spese del mese, in barre orizzontali di
 ## Requirements
 
 ### Requirement: Ripartizione per categoria
-Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese per categoria in barre orizzontali, divisa in due sezioni con un titolo ciascuna: prima Essenziali, poi Piacere, sempre in quest'ordine. Le regole sono le "Regole per i grafici" di `design.md`. La vista ha una sola scala: il 100% sono le spese totali del mese (Essenziali più Piacere), così le barre sono confrontabili anche tra una sezione e l'altra. Ogni riga riporta il nome della categoria e l'importo, senza percentuali: la proporzione la dà la lunghezza della barra.
+Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese per categoria in barre orizzontali, divisa in due sezioni con un titolo ciascuna: prima Essenziali, poi Piacere, sempre in quest'ordine. Le regole sono le "Regole per i grafici" di `design.md`. La vista ha una sola scala: il 100% sono le spese totali del mese (Essenziali più Piacere), così le barre sono confrontabili anche tra una sezione e l'altra. Ogni riga riporta l'icona e il nome della categoria e l'importo, senza percentuali: la proporzione la dà la lunghezza della barra.
 
 #### Scenario: Due sezioni in una vista
 - **WHEN** il mese ha spese
@@ -24,6 +24,12 @@ Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese 
 #### Scenario: Etichette dirette
 - **WHEN** il grafico è mostrato
 - **THEN** nome e importo sono scritti su ogni riga, e non ci sono percentuali, legenda, asse dei valori, griglia né tooltip
+
+#### Scenario: Icona della categoria
+- **WHEN** il grafico è mostrato
+- **THEN** ogni riga ha l'icona della categoria prima del nome, sulla stessa riga, nel colore del nome
+- **AND** l'icona è decorativa: lo screen reader legge solo nome e importo
+- **AND** le barre partono tutte dalla stessa linea di base, allineate a sinistra, anche con l'icona sopra
 
 #### Scenario: Colore
 - **WHEN** il grafico è mostrato

@@ -15,7 +15,8 @@ export function centsToInput(cents: number): string {
   return (cents / 100).toFixed(2).replace('.', ',')
 }
 
-const EUR =new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: false })
+// 'always': in italiano il default raggruppa solo da cinque cifre intere (1234,50 € resterebbe attaccato)
+const EUR =new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' })
 
 export function formatCents(cents: number): string {
   // Segno meno tipografico (U+2212), lo stesso dell'elenco movimenti

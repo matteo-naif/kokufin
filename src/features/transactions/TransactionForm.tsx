@@ -1,13 +1,13 @@
 import { CheckIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
-import { type Category, EXPENSE_CATEGORIES, INCOME_CATEGORIES, SPENDING_BUCKETS } from '@/config/categories'
 import { db, getSettings, type Transaction } from '@/data/db'
+import CategorySelect from '@/features/transactions/CategorySelect'
 import { today } from '@/lib/dates'
 import { centsToInput, parseAmount } from '@/lib/money'
 import { playSound } from '@/lib/sound'
@@ -51,12 +51,6 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
   const deleteRef = useRef<HTMLButtonElement>(null)
 
   const kind = useWatch({ control, name: 'kind' })
-  const options = (categories: Category[]) =>
-    categories.map((c) => (
-      <option key={c.id} value={c.id}>
-        {c.name}
-      </option>
-    ))
 
   async function save({ kind, amount, categoryId, date, note }: FormValues) {
     const data = { date, amountCents: parseAmount(amount)!, kind, categoryId, ...(note.trim() && { note: note.trim() }) }
@@ -91,11 +85,20 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
               // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus={!transaction}
               {...register('amount', {
+                // Il punto diventa subito virgola: il valore si legge sempre all'italiana
+                onChange: (e) => {
+                  if (e.target.value.includes('.')) setValue('amount', e.target.value.replaceAll('.', ','))
+                },
                 validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
               })}
               className={inputClass}
             />
           )}
+        </Field>
+
+        {/* Subito dopo l'importo: i due dati da tastiera, uno dopo l'altro. Il dato salvato resta `note` */}
+        <Field id="note" label="Descrizione (facoltativa)">
+          {(control) => <input {...control} {...register('note')} className={inputClass} />}
         </Field>
 
         {/* Segmented button di Material 3: radio nascosti alla vista, la scelta è segnata da colore e spunta */}
@@ -121,22 +124,18 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
           </div>
         </fieldset>
 
-        {/* Select nativo: per TalkBack è un solo elemento, e Android apre la sua lista di scelta.
+        {/* Select di Base UI, con le icone nelle voci: per TalkBack il campo chiuso è un solo elemento.
             Le spese sono divise per bucket, così si vede dove va la spesa */}
         <Field id="category" label="Categoria" error={errors.categoryId?.message}>
-          {(control) => (
-            <select {...control} {...register('categoryId', { required: 'Scegli una categoria.' })} className={inputClass}>
-              <option value="" disabled>
-                Scegli una categoria
-              </option>
-              {kind === 'expense'
-                ? SPENDING_BUCKETS.map((b) => (
-                    <optgroup key={b.id} label={b.name}>
-                      {options(EXPENSE_CATEGORIES.filter((c) => c.bucket === b.id))}
-                    </optgroup>
-                  ))
-                : options(INCOME_CATEGORIES)}
-            </select>
+          {(fieldControl) => (
+            <Controller
+              control={control}
+              name="categoryId"
+              rules={{ required: 'Scegli una categoria.' }}
+              render={({ field }) => (
+                <CategorySelect control={fieldControl} kind={kind} value={field.value} onChange={field.onChange} ref={field.ref} />
+              )}
+            />
           )}
         </Field>
 
@@ -150,10 +149,6 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
               className={inputClass}
             />
           )}
-        </Field>
-
-        <Field id="note" label="Nota (facoltativa)">
-          {(control) => <input {...control} {...register('note')} className={inputClass} />}
         </Field>
 
         <div className="flex flex-wrap gap-3">

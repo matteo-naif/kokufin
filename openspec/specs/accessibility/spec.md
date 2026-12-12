@@ -48,8 +48,8 @@ Il sistema SHALL essere completamente utilizzabile con tocco, tastiera e screen 
 - **THEN** la sua area è di almeno 44 × 44 px
 
 #### Scenario: Nomi dei controlli
-- **WHEN** un controllo non ha testo visibile (frecce del mese, pulsante "+")
-- **THEN** ha un nome accessibile esplicito che inizia con un verbo e dice cosa fa, per esempio "Vai a ottobre 2026", "Aggiungi movimento", "Apri le impostazioni"
+- **WHEN** un controllo non ha testo visibile (frecce del mese, frecce dell'anno nel dialog "Vai al mese", pulsante "+", ingranaggio)
+- **THEN** ha un nome accessibile esplicito che inizia con un verbo e dice cosa fa, per esempio "Vai a ottobre 2026", "Mostra il 2025", "Aggiungi movimento", "Apri le impostazioni"
 
 #### Scenario: Conferma di eliminazione
 - **WHEN** compare la conferma di eliminazione

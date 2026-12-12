@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { AirplaneIcon, ForkKnifeIcon, HouseIcon, TicketIcon } from '@phosphor-icons/react'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import IconProvider from '@/components/IconProvider'
 import type { Transaction } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
 
@@ -61,6 +63,24 @@ describe('CategoryBreakdown', () => {
     render(<CategoryBreakdown txs={NOVEMBER} month="2026-11" />)
     expect(rows('Spese di piacere')[1].textContent).toBe('Viaggi40,00\u00a0€')
     for (const li of [...rows('Spese essenziali'), ...rows('Spese di piacere')]) expect(li.querySelector('[aria-hidden="true"]')).toBeTruthy()
+  })
+
+  // Spec category-breakdown, scenario "Icona della categoria"
+  it('ogni riga ha l\'icona della categoria prima del nome, nascosta allo screen reader', () => {
+    render(<CategoryBreakdown txs={NOVEMBER} month="2026-11" />, { wrapper: IconProvider })
+    const expected = { 'Spese essenziali': [HouseIcon], 'Spese di piacere': [ForkKnifeIcon, AirplaneIcon, TicketIcon] }
+    for (const [name, icons] of Object.entries(expected)) {
+      rows(name).forEach((li, i) => {
+        const icon = li.querySelector('span')!.firstElementChild!
+        expect(icon.tagName).toBe('svg')
+        expect(icon.getAttribute('aria-hidden')).toBe('true')
+        const Icon = icons[i]
+        const { container } = render(<Icon />, { wrapper: IconProvider })
+        expect(icon.innerHTML).toBe(container.querySelector('svg')!.innerHTML)
+      })
+    }
+    // Il testo letto resta nome e importo
+    expect(rows('Spese di piacere')[1].textContent).toBe('Viaggi40,00\u00a0€')
   })
 
   it('solo la categoria più alta del mese è #5C3A21, le altre #B07C52', () => {
