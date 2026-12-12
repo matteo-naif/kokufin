@@ -4,17 +4,26 @@ Change OpenSpec previsti, in ordine. Ogni change ha il suo branch git flow (`fea
 
 ## 0.6.0
 
-Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il 2026-12-05.
+Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il 2026-12-05 e uno il 2026-12-12.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
 | `ux-polish` | Separatore delle migliaia, "Mese corrente", virgola al posto del punto nell'importo, chevron sulle righe, "Descrizione" dopo l'importo, errori in un riquadro, toast chiudibile con swipe, frecce bloccate dopo lo swipe | Fatto |
 | `go-to-month` | Dialog "Vai al mese", aperto dal titolo del mese: anno e griglia dei mesi | Fatto |
 | `category-icons` | Un'icona per ogni categoria | Da fare |
+| `date-field` | Campo Data del form con lo stesso aspetto del select delle categorie | Da fare |
 | `dark-theme` | Tema scuro | Da fare |
 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
 | `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
+
+## Note per `date-field`
+
+Nato durante `category-icons`. Il campo Categoria del form diventa un select Base UI: campo con il valore a sinistra (icona e nome) e un chevron in fondo a destra. Il campo Data resta un `<input type="date">` nativo, con l'icona del calendario e la resa di Chrome per Android, quindi i due campi, uno sotto l'altro, non sembrano dello stesso form.
+
+- Obiettivo: stesso aspetto per i due campi (altezza, padding, font, bordo, icona a destra), senza perdere il selettore di data di Android e l'accessibilità del campo nativo.
+- Da valutare nel change: stile del campo nativo (per esempio un'icona Phosphor `CalendarBlankIcon` al posto di quella del browser) oppure un campo che apre un selettore fatto a mano. Base UI non ha un selettore di date.
+- Si prova sul telefono, con TalkBack e con il carattere ingrandito, come per il select.
 
 ## Note per `demo-release`
 
