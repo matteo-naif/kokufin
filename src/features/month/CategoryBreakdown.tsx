@@ -1,4 +1,5 @@
-import { CATEGORY_ICON, CATEGORY_NAME, SPENDING_BUCKETS } from '@/config/categories'
+import CategoryIcon from '@/components/CategoryIcon'
+import { CATEGORY_NAME, SPENDING_BUCKETS } from '@/config/categories'
 import type { Transaction } from '@/data/db'
 import { categoryTotals, monthTotals } from '@/features/month/summary'
 import { monthLabel } from '@/lib/dates'
@@ -40,28 +41,25 @@ export default function CategoryBreakdown({ txs, month }: Props) {
           ) : (
             // Spazio tra le righe (gap-4) maggiore di quello tra testo e barra (gap-1): prossimità
             <ul aria-label={`Ripartizione di ${s.name}`} className="flex flex-col gap-4">
-              {s.rows.map((r) => {
-                const Icon = CATEGORY_ICON.get(r.categoryId)!
-                return (
-                  <li key={r.categoryId} className="flex flex-col gap-1">
-                    <div className="flex flex-wrap justify-between gap-x-4">
-                      {/* Icona nel colore del nome, decorativa: aiuta a trovare la categoria, il nome resta scritto */}
-                      <span className="inline-flex items-center gap-2">
-                        <Icon className="shrink-0" />
-                        {CATEGORY_NAME.get(r.categoryId)}
-                      </span>
-                      <span className="whitespace-nowrap">{formatCents(r.cents)}</span>
-                    </div>
-                    {/* Barra decorativa: scala fissa, 100% = spese totali del mese */}
-                    <div aria-hidden="true">
-                      <div
-                        className={`h-3 ${r.categoryId === top ? 'bg-chart-strong' : 'bg-chart-soft'}`}
-                        style={{ width: `${(r.cents / spent) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                )
-              })}
+              {s.rows.map((r) => (
+                <li key={r.categoryId} className="flex flex-col gap-1">
+                  <div className="flex flex-wrap justify-between gap-x-4">
+                    {/* Icona nel colore del nome, decorativa: aiuta a trovare la categoria, il nome resta scritto */}
+                    <span className="inline-flex items-center gap-2">
+                      <CategoryIcon id={r.categoryId} />
+                      {CATEGORY_NAME.get(r.categoryId)}
+                    </span>
+                    <span className="whitespace-nowrap">{formatCents(r.cents)}</span>
+                  </div>
+                  {/* Barra decorativa: scala fissa, 100% = spese totali del mese */}
+                  <div aria-hidden="true">
+                    <div
+                      className={`h-3 ${r.categoryId === top ? 'bg-chart-strong' : 'bg-chart-soft'}`}
+                      style={{ width: `${(r.cents / spent) * 100}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
             </ul>
           )}
         </section>

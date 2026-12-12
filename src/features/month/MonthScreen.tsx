@@ -6,9 +6,10 @@ import {
   PlusIcon,
   WarningIcon,
 } from '@phosphor-icons/react'
-import { createElement, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CategoryIcon from '@/components/CategoryIcon'
 import Tabs from '@/components/Tabs'
-import { BUCKETS, CATEGORY_ICON, CATEGORY_NAME } from '@/config/categories'
+import { BUCKETS, CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
@@ -203,6 +204,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                   onClick={() => onOpen(t)}
                                   className="flex min-h-11 w-full items-center gap-4 py-2 text-left"
                                 >
+                                  {/* Leading icon di Material */}
                                   <CategoryIcon id={t.categoryId} />
                                   {/* min-w-0: senza, una parola lunga nella descrizione allarga la riga oltre lo schermo */}
                                   <span className="flex min-w-0 flex-1 flex-col">
@@ -338,9 +340,4 @@ function dayLabel(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   const label = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric' }).format(new Date(y, m - 1, d))
   return label[0].toUpperCase() + label.slice(1)
-}
-
-/** Leading icon di Material: icona della categoria, decorativa (aria-hidden da IconProvider). */
-function CategoryIcon({ id }: { id: string }) {
-  return createElement(CATEGORY_ICON.get(id)!, { className: 'shrink-0' })
 }

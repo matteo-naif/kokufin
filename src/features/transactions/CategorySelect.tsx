@@ -1,8 +1,9 @@
 import { Select } from '@base-ui/react/select'
 import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react'
-import { createElement, type Ref, useRef } from 'react'
+import { type Ref, useRef } from 'react'
+import CategoryIcon from '@/components/CategoryIcon'
 import { inputClass } from '@/components/styles'
-import { type Category, CATEGORY_ICON, CATEGORY_NAME, EXPENSE_CATEGORIES, INCOME_CATEGORIES, SPENDING_BUCKETS } from '@/config/categories'
+import { type Category, CATEGORY_NAME, EXPENSE_CATEGORIES, INCOME_CATEGORIES, SPENDING_BUCKETS } from '@/config/categories'
 import type { Transaction } from '@/data/db'
 
 interface Props {
@@ -82,9 +83,4 @@ function Items({ categories }: { categories: Category[] }) {
       </Select.ItemIndicator>
     </Select.Item>
   ))
-}
-
-/** Icona decorativa della categoria: aria-hidden da IconProvider. */
-function CategoryIcon({ id }: { id: string }) {
-  return createElement(CATEGORY_ICON.get(id)!, { className: 'shrink-0' })
 }

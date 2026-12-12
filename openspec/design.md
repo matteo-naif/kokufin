@@ -104,7 +104,7 @@ Il codice usato da più feature resta fuori da `features/`:
 
 Definite in `src/config/categories.ts`, con `id` stabili e `name` modificabili. Gli `id` non si cambiano mai, così i movimenti salvati restano validi quando si rinomina una categoria. Le categorie delle entrate sono in `INCOME_CATEGORIES` nello stesso file.
 
-Ogni categoria ha un'icona Phosphor fissa, nel campo `icon` accanto a `id` e `name`; `CATEGORY_ICON` la ricava dall'`id`, come `CATEGORY_NAME` il nome. L'icona non va nei dati salvati né nel backup. Compare a sinistra delle righe dell'elenco movimenti, prima del nome nella vista Categorie e nel menu del form. È sempre decorativa: il nome della categoria resta scritto.
+Ogni categoria ha un'icona Phosphor fissa, nel campo `icon` accanto a `id` e `name`; `CATEGORY_ICON` la ricava dall'`id`, come `CATEGORY_NAME` il nome. Tutte le viste la mostrano con `CategoryIcon` (`src/components/CategoryIcon.tsx`), che con un `id` sconosciuto non mostra nulla. L'icona non va nei dati salvati né nel backup. Compare a sinistra delle righe dell'elenco movimenti, prima del nome nella vista Categorie e nel menu del form. È sempre decorativa: il nome della categoria resta scritto.
 
 Nel form del movimento la categoria si sceglie con un menu a tendina di Base UI (`CategorySelect`), con l'etichetta visibile "Categoria" e il testo iniziale "Scegli una categoria". Le spese sono divise in due gruppi con il nome del bucket, così chi registra vede dove va la spesa. Ogni voce ha icona, nome e una spunta sulla voce scelta, ed è alta almeno 44 px; il campo chiuso mostra icona e nome della categoria scelta, con il chevron in fondo a destra. La lista si apre sotto il campo.
 
