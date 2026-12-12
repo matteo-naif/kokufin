@@ -4,13 +4,20 @@ Change OpenSpec previsti, in ordine. Ogni change ha il suo branch git flow (`fea
 
 ## 0.6.0
 
-Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il 2026-12-05 e uno il 2026-12-12.
+Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il 2026-12-05 e uno il 2026-12-12. Nella release 0.6.0 sono entrati i primi tre; gli altri passano alla 0.7.0.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
 | `ux-polish` | Separatore delle migliaia, "Mese corrente", virgola al posto del punto nell'importo, chevron sulle righe, "Descrizione" dopo l'importo, errori in un riquadro, toast chiudibile con swipe, frecce bloccate dopo lo swipe | Fatto |
 | `go-to-month` | Dialog "Vai al mese", aperto dal titolo del mese: anno e griglia dei mesi | Fatto |
-| `category-icons` | Un'icona per ogni categoria | Da fare |
+| `category-icons` | Un'icona per ogni categoria | Fatto |
+
+## 0.7.0
+
+Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12.
+
+| Change | Contenuto | Stato |
+| --- | --- | --- |
 | `date-field` | Campo Data del form con lo stesso aspetto del select delle categorie | Da fare |
 | `dark-theme` | Tema scuro | Da fare |
 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
@@ -29,7 +36,7 @@ Nato durante `category-icons`. Il campo Categoria del form diventa un select Bas
 
 Obiettivo: chi vede il repository su GitHub deve poter provare l'app senza generare l'APK da sé. Tutto in un solo change e in un solo branch (`feature/demo-release`).
 
-- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.6.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
+- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.7.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
 - **Dati di esempio.** Nella sezione Backup delle impostazioni, una funzione "Importa dati di esempio" carica movimenti dimostrativi su più mesi, con entrate e spese in tutti e tre i bucket, così barre e categorie si vedono subito. Da decidere nel change: se sostituisce i dati esistenti o si aggiunge, e la conferma prima dell'import.
 - **README.** La sezione "Installare l'app" rimanda all'ultima release e spiega come caricare i dati di esempio.
 
