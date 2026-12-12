@@ -14,7 +14,7 @@ Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il
 
 ## 0.7.0
 
-Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12.
+Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-transaction-row` e `destructive-actions`, aggiunti lo stesso giorno.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
@@ -23,6 +23,34 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12.
 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
 | `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
+| `compact-transaction-row` | Riga dell'elenco movimenti più compatta: la descrizione, se c'è, prende il posto del nome della categoria accanto all'icona | Da fare |
+| `destructive-actions` | Azioni distruttive in rosso: "Elimina" nel form del movimento e conferma di `ConfirmDialog` ("Elimina", "Ripristina") | Da fare |
+
+## Note per `compact-transaction-row`
+
+Nato dopo `category-icons`: ogni riga dell'elenco movimenti dice la categoria due volte, con l'icona e con il nome scritto. Con la descrizione la riga occupa due o tre righe di testo.
+
+Decisioni prese con l'utente il 2026-12-12:
+
+- Una sola colonna di testo tra icona e importo: la descrizione se c'è, altrimenti il nome della categoria. In codice `t.note || CATEGORY_NAME.get(t.categoryId)`: `||` e non `??`, così anche una descrizione vuota (da un backup scritto a mano) ripiega sulla categoria.
+- Corpo normale, al massimo due righe (`line-clamp-2`, `wrap-break-word`); intera si legge nella modifica.
+- La descrizione resta facoltativa, il form non cambia. Renderla obbligatoria non evita il ripiego: i movimenti già salvati e i backup vecchi possono non averla.
+- Quando si vede la descrizione, il nome della categoria resta in uno `span` `sr-only` prima di essa: TalkBack legge categoria, descrizione e importo come oggi. Niente `aria-label` sul `button`, che dovrebbe ripetere a mano il testo visibile (WCAG 2.5.3).
+- Restano la freccia a destra e la vista Categorie com'è.
+
+Da aggiornare: requisito "Elenco movimenti" di `monthly-overview` (con due scenari, riga con e senza descrizione), `openspec/design.md` (sezione "Categorie" e regola 3 dei grafici, che dicono che il nome della categoria resta sempre scritto), `README.md`. Prova sul telefono con dati veri: le righe con descrizione si riconoscono dall'icona?
+
+## Note per `destructive-actions`
+
+Oggi "Elimina" nel form del movimento è un bottone secondario (bordo `#857768`, testo scuro) e la conferma nel `ConfirmDialog` è marrone primario, con lo stesso aspetto di "Salva": il pericolo non si vede.
+
+Decisioni prese con l'utente il 2026-12-12, con il rosso Errore della palette (`#991B1B`, 8,31:1 su bianco, uguale con testo bianco):
+
+- **Form del movimento.** "Elimina" resta un bottone con bordo, con bordo e testo `#991B1B` e `TrashIcon` (Phosphor) prima dell'etichetta. Non pieno: l'azione principale della schermata resta "Salva".
+- **`ConfirmDialog`.** Il bottone di conferma diventa pieno, `#991B1B` con testo bianco. Il focus resta su "Annulla". Vale per tutte le conferme, senza un parametro: oggi il dialog serve solo ad azioni distruttive ("Elimina" del movimento, "Ripristina" del backup, e poi `reset-data`). Il parametro si aggiunge quando servirà una conferma non distruttiva.
+- Il colore non è l'unico segnale: etichetta, icona e dialog di conferma dicono già l'azione (WCAG 1.4.1).
+
+Da aggiornare: `openspec/design.md`, dove la palette riserva il rosso agli errori di validazione e la sezione "Icone" elenca le icone in uso (aggiungere `TrashIcon`). Le azioni distruttive diventano il secondo uso del rosso, coerente con il motivo per cui le spese non sono rosse: il rosso va solo ai pericoli veri. Nelle spec, i requisiti di `transactions` ("Modificare ed eliminare") e `backup` che descrivono i bottoni, se ne parlano. Se il bottone diventa una classe condivisa, va in `src/components/styles.ts` accanto a `primaryButtonClass` e `secondaryButtonClass`.
 
 ## Note per `date-field`
 
