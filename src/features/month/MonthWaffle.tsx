@@ -55,7 +55,7 @@ export default function MonthWaffle({ txs, pct, closed, onAddIncome }: Props) {
   if (income === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <div data-empty-grid aria-hidden="true" className={`${gridClass} max-w-80`}>
+        <div data-empty-grid aria-hidden="true" className={gridClass}>
           {Array.from({ length: 100 }, (_, i) => (
             <div key={i} data-square className={`${squareClass} border-dashed border-waffle-empty-border`} />
           ))}
@@ -85,7 +85,7 @@ export default function MonthWaffle({ txs, pct, closed, onAddIncome }: Props) {
         <p className="text-text-secondary">1 casella = {formatCents(layout.squareValueCents)}</p>
       </div>
 
-      <ul aria-label="Zone delle entrate" className="flex max-w-80 flex-col gap-4">
+      <ul aria-label="Zone delle entrate" className="flex flex-col gap-4">
         {layout.zones.map(({ bucket, start, size }) => {
           const name = NAME.get(bucket)!
           let amount: string
@@ -178,7 +178,7 @@ function WaffleSegment({ segment: s }: { segment: Segment }) {
 function OverIncome({ units, cents }: { units: number; cents: number }) {
   const count = Math.min(Math.ceil(units - EPS), OVER_INCOME_MAX)
   return (
-    <div data-over-income className="flex max-w-80 flex-col gap-2">
+    <div data-over-income className="flex flex-col gap-2">
       <p className="font-semibold">Oltre le entrate</p>
       <div aria-hidden="true" className={gridClass}>
         {Array.from({ length: count }, (_, i) => (

@@ -86,6 +86,12 @@ describe('MonthWaffle, screenshot', () => {
     await expect(shot(month(2000, 1300, 500), { dark: true })).toMatchScreenshot('tema-scuro')
   })
 
+  // Bug: sui telefoni larghi la griglia restava a 20 rem, più stretta delle righe di testo
+  it('cascata a 412 px: la griglia è larga quanto il testo', async () => {
+    await page.viewport(412, 1200)
+    await expect(shot(month(2000, 1300, 500))).toMatchScreenshot('cascata-412')
+  })
+
   it('cascata a 320 px', async () => {
     await page.viewport(320, 1200)
     await expect(shot(month(2000, 1300, 500))).toMatchScreenshot('cascata-320')

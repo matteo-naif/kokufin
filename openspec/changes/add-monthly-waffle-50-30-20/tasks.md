@@ -40,7 +40,7 @@
 ## 8. Screenshot dei casi limite
 
 - [x] 8.1 Installare `@vitest/browser-playwright` e Playwright (Chromium) come dipendenze di sviluppo; configurare un progetto Vitest browser per `*.browser.test.tsx` e lo script `npm run test:screenshots`, lasciando `npm test` su jsdom; verificare che `npm test` dia lo stesso numero di test di prima e che `npm run test:screenshots` parta senza test
-- [ ] 8.2 Scrivere `src/features/month/MonthWaffle.browser.test.tsx` con `toMatchScreenshot` a 360 px di larghezza per: inizio mese, mese chiuso in regola, cascata Necessità → Desideri → Risparmio, ritorno all'inizio della griglia, oltre le entrate con 5 e con 20 caselle, spesa minore di una casella, entrate a zero, percentuali 35 / 25 / 40, tema scuro (classe `.dark` sulla radice) con sforamento di Necessità, e la cascata a 320 px. Generare i riferimenti, controllarli a vista uno per uno con l'utente e salvarli nel repository; verificare che una seconda esecuzione passi
+- [x] 8.2 Scrivere `src/features/month/MonthWaffle.browser.test.tsx` con `toMatchScreenshot` a 360 px di larghezza per: inizio mese, mese chiuso in regola, cascata Necessità → Desideri → Risparmio, ritorno all'inizio della griglia, oltre le entrate con 5 e con 20 caselle, spesa minore di una casella, entrate a zero, percentuali 35 / 25 / 40, tema scuro (classe `.dark` sulla radice) con sforamento di Necessità, la cascata a 320 px e a 412 px (griglia larga quanto il testo). Generare i riferimenti, controllarli a vista uno per uno con l'utente e salvarli nel repository; verificare che una seconda esecuzione passi
 - [x] 8.3 Misurare con uno strumento il contrasto del bordo delle caselle vuote e delle righe diagonali nei due temi; annotare i valori in `openspec/design.md`
 
 ## 9. Documentazione
@@ -51,7 +51,7 @@
 ## 10. Verifica d'insieme
 
 - [x] 10.1 Eseguire `npm test`, `npm run test:screenshots`, `npm run lint`, `npm run build` e `openspec validate add-monthly-waffle-50-30-20 --strict`; verificare che passino tutti
-- [ ] 10.2 Generare l'APK con `npm run apk` e provare sul telefono con dati veri: waffle a inizio mese, uno sforamento, un mese chiuso, entrate a zero con "Aggiungi entrata", un movimento salvato in un mese chiuso. Con TalkBack: una frase per zona, caselle non lette. Con il carattere al massimo: niente testo sovrapposto. Con la riduzione delle animazioni: nessuna transizione. Verificare che lo swipe del mese funzioni anche partendo dal waffle; annotare l'esito nel design
+- [x] 10.2 Generare l'APK con `npm run apk` e provare sul telefono con dati veri: waffle a inizio mese, uno sforamento, un mese chiuso, entrate a zero con "Aggiungi entrata", un movimento salvato in un mese chiuso. Con TalkBack: una frase per zona, caselle non lette. Con il carattere al massimo: niente testo sovrapposto. Con la riduzione delle animazioni: nessuna transizione. Verificare che lo swipe del mese funzioni anche partendo dal waffle; annotare l'esito nel design
 
 ## Workflow follow-up
 

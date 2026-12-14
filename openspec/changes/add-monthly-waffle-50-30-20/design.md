@@ -150,13 +150,17 @@ In `openspec/design.md`:
 - **Palette.** Il rosso Errore ha un terzo uso, le spese oltre le entrate.
 - **"Calcolo ideale e stato dei bucket"** si riscrive per le zone.
 
+### Prova sul telefono
+
+Prova del 2026-12-14 con l'APK `kokufin-0.6.0-debug.apk`: esito positivo, nessun problema segnalato.
+
 ## Risks / Trade-offs
 
 - [Contrasto di 2,8:1 tra `#5C3A21` e `#B07C52`] → Scelta consapevole. Spazio tra le caselle, intestazioni di zona e testo di ogni stato bastano a distinguerli. Lo verifica lo scenario "Spazio tra le caselle".
 - [Bordo delle caselle vuote (`#B07C52` al 50% su bianco) sotto il 3:1 di WCAG 1.4.11] → Il rimasto è scritto nel testo di ogni zona, e le caselle sono nascoste alle tecnologie assistive. La griglia non è l'unico modo di avere l'informazione. Si misura il contrasto con uno strumento e si annota il valore in `design.md`.
 - [Due segmenti di bucket diversi nella stessa casella possono confondere] → Succede solo con parti frazionarie e sforamento insieme, al massimo in poche caselle. I testi restano esatti.
 - [Errori di virgola mobile] → Unità calcolate da interi in centesimi, tolleranza `EPS` e test con importi non divisibili (333,33 € su 3.000 €).
-- [Il waffle è più alto delle tre barre e spinge giù le tab] → Caselle 2:1, griglia larga al massimo 20 rem e prova sul telefono a 360 px. Le tab restano sticky.
+- [Il waffle è più alto delle tre barre e spinge giù le tab] → Caselle 2:1 e prova sul telefono. La griglia è larga quanto la colonna, come le righe di testo: un primo limite a 20 rem la lasciava più stretta del testo sui telefoni larghi (prova del 2026-12-14). Le tab restano sticky.
 - [Il tema scuro può attivarsi in un altro modo] → I token sono variabili CSS: basta spostare il blocco `.dark`.
 - [Chi aveva le percentuali di default mai salvate vede cambiare le zone (da 30/20/50 a 50/30/20)] → È voluto. Chi le aveva salvate non vede cambiamenti. Va scritto nelle note di rilascio.
 - [Dipendenze di sviluppo Playwright e Chromium, circa 150 MB in locale] → Solo per `test:screenshots`, che non fa parte di `npm test`.
