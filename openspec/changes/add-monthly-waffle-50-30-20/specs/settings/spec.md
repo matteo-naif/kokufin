@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Percentuali ideali
-Il sistema SHALL permettere di modificare le percentuali dei tre bucket nella pagina Preferenze, con i campi "Necessità (%)", "Desideri (%)" e "Risparmio (%)". Le percentuali decidono quanti quadrati ha ogni zona del waffle del mese. Il default è 50 / 30 / 20: vale finché l'utente non salva le sue percentuali, e non cambia quelle già salvate.
+Il sistema SHALL permettere di modificare le percentuali dei tre bucket nella pagina Preferenze, con i campi "Necessità (%)", "Desideri (%)" e "Risparmio (%)". Le percentuali decidono quante caselle ha ogni zona del waffle del mese. Il default è 50 / 30 / 20: vale finché l'utente non salva le sue percentuali, e non cambia quelle già salvate.
 
 #### Scenario: Somma diversa da 100
 - **WHEN** la somma delle tre percentuali non è 100
@@ -20,4 +20,4 @@ Il sistema SHALL permettere di modificare le percentuali dei tre bucket nella pa
 
 #### Scenario: Percentuali già salvate
 - **WHEN** l'utente aveva salvato 30 / 20 / 50 prima di questo aggiornamento
-- **THEN** le Preferenze mostrano ancora 30 / 20 / 50 e il waffle ha zone di 30, 20 e 50 quadrati
+- **THEN** le Preferenze mostrano ancora 30 / 20 / 50 e il waffle ha zone di 30, 20 e 50 caselle

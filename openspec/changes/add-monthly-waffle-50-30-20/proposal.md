@@ -2,23 +2,23 @@
 
 ## Why
 
-Oggi il riepilogo del mese mostra tre barre separate, una per bucket, ognuna con la sua tacca. Per capire se uno sforamento di Essenziali sta mangiando il budget di Piacere o i risparmi bisogna sommare a mente le righe sotto le barre. Un waffle 10×10, dove i 100 quadrati sono le entrate del mese, mostra in una sola figura quanto è stato speso, dove è andato e quanto resta. Mostra anche lo sforamento di una zona che finisce nella zona successiva.
+Oggi il riepilogo del mese mostra tre barre separate, una per bucket, ognuna con la sua tacca. Per capire se uno sforamento di Essenziali sta mangiando il budget di Piacere o i risparmi bisogna sommare a mente le righe sotto le barre. Un waffle 10×10, dove le 100 caselle sono le entrate del mese, mostra in una sola figura quanto è stato speso, dove è andato e quanto resta. Mostra anche lo sforamento di una zona che finisce nella zona successiva.
 
 ## What Changes
 
 - **BREAKING (interfaccia)** Il waffle prende il posto delle tre barre dei bucket sopra le tab. Resta fuori dalle tab, sempre visibile. È l'unica visualizzazione della regola nel dettaglio del mese.
-- Griglia di 100 quadrati: 1 quadrato = entrate del mese ÷ 100. Tre zone, nell'ordine Necessità, Desideri, Risparmio. Ogni zona ha tanti quadrati quanto la sua percentuale delle impostazioni. Ogni zona comincia su una riga nuova: con percentuali multiple di 10 (per esempio 50/30/20) le zone formano il quadrato 10×10.
-- Riempimento esatto, senza arrotondare: la spesa di una zona occupa spesa ÷ valore del quadrato quadrati, e l'ultimo quadrato si riempie dal basso in proporzione. Gli importi scritti vengono sempre dai dati, mai dal numero di quadrati.
-- Sforamento a cascata: i quadrati di una zona oltre il suo budget occupano i primi quadrati liberi delle zone successive, disegnati a righe diagonali. Quando le zone successive sono piene, prendono i primi quadrati liberi dall'inizio della griglia (decisione del 2026-12-14).
-- Spese oltre le entrate: sezione "Oltre le entrate" sotto la griglia, con al massimo una riga di 10 quadrati rossi e il testo "+X € oltre le entrate".
+- Griglia dle 100 caselle: 1 casella = entrate del mese ÷ 100. Tre zone, nell'ordine Necessità, Desideri, Risparmio. Ogni zona ha tante caselle quanto vale la sua percentuale delle impostazioni. Ogni zona comincia su una riga nuova: con percentuali multiple di 10 (per esempio 50/30/20) le zone formano la griglia 10×10.
+- Riempimento esatto, senza arrotondare: la spesa di una zona occupa tante caselle quanto vale spesa ÷ valore di una casella, e l'ultima casella si riempie da sinistra in proporzione. Gli importi scritti vengono sempre dai dati, mai dal numero di caselle.
+- Sforamento a cascata: le caselle di una zona oltre il suo budget occupano le prime caselle libere delle zone successive, disegnate a righe diagonali. Quando le zone successive sono piene, prendono le prime caselle libere dall'inizio della griglia (decisione del 2026-12-14).
+- Spese oltre le entrate: sezione "Oltre le entrate" sotto la griglia, con al massimo una riga di 10 caselle rosse e il testo "+X € oltre le entrate".
 - Testi di stato sotto ogni zona ("Restano X €", "X € oltre il 50%", "Zona risparmio intatta" o "intaccata di X €"). A mese chiuso la zona Risparmio dice il risparmio e se l'obiettivo è raggiunto.
 - **Mese chiuso**: un mese è chiuso dal giorno dopo il suo ultimo giorno. Salvare un movimento con la data in un mese chiuso mostra il toast "Movimento salvato. Mese aggiornato: <mese anno>".
 - Mese senza entrate: griglia vuota a bordo tratteggiato, il totale delle spese registrate e il pulsante "Aggiungi entrata", che apre il form del movimento con il tipo Entrata già scelto. Nessuna stima dal mese precedente.
-- Un'entrata aggiunta a metà mese ricalcola il valore del quadrato. I quadrati cambiano con una transizione breve, senza animazione se la riduzione delle animazioni è attiva.
+- Un'entrata aggiunta a metà mese ricalcola il valore della casella. Le caselle cambiano con una transizione breve, senza animazione se la riduzione delle animazioni è attiva.
 - **BREAKING (testi)** I bucket si chiamano "Necessità", "Desideri" e "Risparmio" in tutta l'app: waffle, gruppi del menu delle categorie, sezioni della vista Categorie, campi delle Preferenze. Gli `id` nel codice restano `essentials`, `pleasure` e `savings`.
 - Le percentuali restano modificabili nelle Preferenze. Il default diventa 50 / 30 / 20 (era 30 / 20 / 50). Chi ha già salvato le impostazioni mantiene le sue percentuali.
 - Colori del waffle come token del tema, con i valori per il tema chiaro e per il tema scuro.
-- Le zone e i quadrati non reagiscono al tocco (decisione del 2026-12-14).
+- Le zone e le caselle non reagiscono al tocco (decisione del 2026-12-14).
 
 ## Capabilities
 
@@ -36,7 +36,7 @@ Nessuna. Il waffle sostituisce le barre del riepilogo del mese, quindi i suoi re
 
 ## Impact
 
-- Codice: `src/features/month/` (nuovo `waffle.ts` con la funzione pura di assegnazione dei quadrati e nuovo componente `MonthWaffle.tsx`, `MonthScreen.tsx` senza le barre, `summary.ts`), `src/config/categories.ts` (nomi in `BUCKETS`), `src/data/db.ts` (`DEFAULT_SETTINGS`), `src/features/transactions/TransactionForm.tsx` (toast e tipo iniziale), `src/index.css` (token del waffle), `src/lib/dates.ts` (`isMonthClosed`).
+- Codice: `src/features/month/` (nuovo `waffle.ts` con la funzione pura di assegnazione delle caselle e nuovo componente `MonthWaffle.tsx`, `MonthScreen.tsx` senza le barre, `summary.ts`), `src/config/categories.ts` (nomi in `BUCKETS`), `src/data/db.ts` (`DEFAULT_SETTINGS`), `src/features/transactions/TransactionForm.tsx` (toast e tipo iniziale), `src/index.css` (token del waffle), `src/lib/dates.ts` (`isMonthClosed`).
 - Test: unit test di `waffle.ts`, test di componente e screenshot dei casi limite. Si aggiornano i test che cercano i vecchi nomi dei bucket.
 - Nuove dipendenze di sviluppo per gli screenshot: `@vitest/browser-playwright` e Playwright (Chromium), con lo script `npm run test:screenshots`. Non entrano nell'APK.
 - Nessun cambio al modello dei dati salvati né al formato del backup: `idealPct` resta con le stesse chiavi.

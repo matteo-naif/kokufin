@@ -72,7 +72,7 @@ Il sistema SHALL avvisare quando un movimento salvato, nuovo o modificato, ha la
 
 #### Scenario: Entrata inserita dopo la chiusura
 - **WHEN** oggi è il 14 dicembre 2026 e l'utente salva un'entrata datata 30 novembre 2026
-- **THEN** compare lo stesso toast, e il waffle di novembre ricalcola il valore del quadrato
+- **THEN** compare lo stesso toast, e il waffle di novembre ricalcola il valore della casella
 
 #### Scenario: Movimento nel mese aperto
 - **WHEN** l'utente salva un movimento datato nel mese corrente

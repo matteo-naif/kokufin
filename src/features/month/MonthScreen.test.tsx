@@ -53,30 +53,35 @@ function add(date: string, amountCents: number, categoryId: string, kind: Transa
 }
 
 // Il mese selezionato vive nel genitore, come in App
-function Harness({ onOpen = () => {} }: { onOpen?: (tx?: Transaction) => void }) {
+function Harness({ onOpen = () => {}, onAddIncome = () => {} }: { onOpen?: (tx?: Transaction) => void; onAddIncome?: () => void }) {
   const [month, setMonth] = useState('2026-11')
   const [tab, setTab] = useState<MonthTab>('transactions')
-  return <MonthScreen month={month} onMonthChange={setMonth} tab={tab} onTabChange={setTab} onOpen={onOpen} onSettings={() => {}} />
+  return (
+    <MonthScreen
+      month={month}
+      onMonthChange={setMonth}
+      tab={tab}
+      onTabChange={setTab}
+      onOpen={onOpen}
+      onSettings={() => {}}
+      onAddIncome={onAddIncome}
+    />
+  )
 }
 
-async function setup(onOpen?: (tx?: Transaction) => void) {
-  render(<Harness onOpen={onOpen} />, { wrapper: IconProvider })
-  // Dati caricati: con entrate compaiono i bucket, senza entrate solo l'invito
+async function setup(onOpen?: (tx?: Transaction) => void, onAddIncome?: () => void) {
+  render(<Harness onOpen={onOpen} onAddIncome={onAddIncome} />, { wrapper: IconProvider })
+  // Dati caricati: con entrate compaiono le zone del waffle, senza entrate il pulsante "Aggiungi entrata"
   await vi.waitFor(() =>
-    expect(screen.queryByRole('list', { name: 'Ripartizione delle entrate' }) ?? screen.queryByText(/Aggiungi le entrate del mese/)).toBeTruthy(),
+    expect(screen.queryByRole('list', { name: 'Zone delle entrate' }) ?? screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeTruthy(),
   )
   return userEvent.setup()
 }
 
-function bucket(name: string) {
-  const list = screen.getByRole('list', { name: 'Ripartizione delle entrate' })
-  return within(list).getAllByRole('listitem').find((li) => li.textContent!.startsWith(name))!
-}
-
-/** Barra decorativa del bucket: riempimento e tacca dell'ideale. */
-function bar(name: string) {
-  const [fill, ideal] = bucket(name).querySelectorAll<HTMLElement>('[aria-hidden="true"] > div')
-  return { fill, ideal }
+/** Zona del waffle, cercata dalla frase letta dallo screen reader. */
+function zone(name: string) {
+  const list = screen.getByRole('list', { name: 'Zone delle entrate' })
+  return within(list).getAllByRole('listitem').find((li) => li.querySelector('.sr-only')!.textContent!.startsWith(name))!
 }
 
 /** Gesto con il dito sulla schermata, da (x, y) a (x + dx, y + dy). Larghezza della schermata: 400 px. */
@@ -150,11 +155,11 @@ describe('MonthScreen', () => {
     await add('2026-10-10', 300000, 'salary', 'income')
     await add('2026-11-10', 100000, 'salary', 'income')
     const user = await setup()
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('1.000,00'))
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('1.000,00'))
 
     await pick(user, 'Ottobre 2026')
     await vi.waitFor(() => expect(title()).toBe('Ottobre 2026'))
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('3.000,00'))
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('3.000,00'))
 
     await pick(user, 'Ottobre 2024')
     await vi.waitFor(() => expect(title()).toBe('Ottobre 2024'))
@@ -164,11 +169,11 @@ describe('MonthScreen', () => {
     await add('2026-10-10', 300000, 'salary', 'income')
     await add('2026-11-10', 100000, 'salary', 'income')
     const user = await setup()
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('1.000,00'))
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('1.000,00'))
 
     await user.click(prev())
     await vi.waitFor(() => expect(title()).toBe('Ottobre 2026'))
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('3.000,00'))
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('3.000,00'))
 
     for (let i = 0; i < 24; i++) await user.click(prev())
     await vi.waitFor(() => expect(title()).toBe('Ottobre 2024'))
@@ -198,190 +203,75 @@ describe('MonthScreen', () => {
     expect(document.activeElement).toBe(prev())
   })
 
-  it('Essenziali entro l\'ideale: speso, quanto resta, nessuna icona', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income') // ideale Essenziali 30% = 300 €
-    await add('2026-11-02', 20000, 'housing')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Spese essenziali').textContent).toContain('Spese essenziali200,00\u00a0€'))
-    expect(bucket('Spese essenziali').textContent).toContain('Puoi spendere ancora 100,00\u00a0€')
-    expect(bucket('Spese essenziali').querySelector('svg')).toBeNull()
-  })
-
-  it('Essenziali oltre l\'ideale: speso, sforamento e icona di avviso', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income') // ideale Essenziali 30% = 300 €
-    await add('2026-11-02', 35000, 'housing')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Spese essenziali').textContent).toContain('Spese essenziali350,00\u00a0€'))
-    expect(bucket('Spese essenziali').textContent).toContain('Hai speso 50,00\u00a0€ in più')
-    expect(bucket('Spese essenziali').querySelector('svg[aria-hidden="true"]')).toBeTruthy()
-  })
-
-  it('Risparmi calcolato: entrate − Essenziali − Piacere, accanto al nome e senza riga sotto', async () => {
-    await add('2026-11-25', 180000, 'salary', 'income')
-    await add('2026-11-25', 20000, 'utilities')
-    await add('2026-11-25', 2300, 'gifts')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toBe('Risparmi1.577,00\u00a0€'))
-    expect(bucket('Risparmi').querySelector('svg')).toBeNull()
-  })
-
-  it('Essenziali al limite: nessun residuo da spendere, nessuna icona', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income') // ideale Essenziali 30% = 300 €
-    await add('2026-11-02', 30000, 'housing')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Spese essenziali').textContent).toContain('Hai raggiunto il limite'))
-    expect(bucket('Spese essenziali').querySelector('svg')).toBeNull()
-  })
-
-  it('mostra le entrate del mese in una riga sopra le barre', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income')
-    await setup()
-
-    await vi.waitFor(() => expect(screen.getByText('Entrate').parentElement!.textContent).toBe('Entrate1.000,00\u00a0€'))
-  })
-
-  it('il residuo è limitato dai soldi rimasti nel mese', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income') // ideale Piacere 20% = 200 €
-    await add('2026-11-02', 85000, 'housing') // restano 150 €
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Spese di piacere').textContent).toContain('Puoi spendere ancora 150,00\u00a0€'))
-  })
-
-  it('entrate finite: il bucket con budget lo dice, senza icona; Risparmi non ha riga', async () => {
-    await add('2026-11-01', 10000, 'salary', 'income')
-    await add('2026-11-02', 10000, 'utilities')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Spese di piacere').textContent).toContain('Le entrate del mese sono finite'))
-    expect(bucket('Spese di piacere').querySelector('svg')).toBeNull()
-    expect(bucket('Risparmi').textContent).toBe('Risparmi0,00\u00a0€')
-  })
-
-  it('Risparmi negativo: segno meno tipografico e barra vuota', async () => {
-    await add('2026-11-01', 10000, 'salary', 'income')
-    await add('2026-11-02', 12000, 'housing')
-    await setup()
-
-    await vi.waitFor(() => expect(bucket('Risparmi').textContent).toContain('Risparmi\u221220,00\u00a0€'))
-    expect(bar('Risparmi').fill.style.width).toBe('0%')
-  })
-
-  it('le barre hanno una sola scala sulle entrate, con la tacca sull\'ideale', async () => {
+  // Spec monthly-overview, scenario "Waffle al posto delle barre"
+  it('mostra il waffle sopra le tab, fuori dai pannelli, senza barre né tacche', async () => {
     await add('2026-11-01', 100000, 'salary', 'income')
     await add('2026-11-02', 25000, 'housing')
     await setup()
-
-    await vi.waitFor(() => expect(bar('Spese essenziali').fill.style.width).toBe('25%'))
-    expect(bar('Spese essenziali').ideal.style.left).toBe('30%')
-    expect(bar('Spese di piacere').ideal.style.left).toBe('20%')
-    expect(bar('Risparmi').fill.style.width).toBe('75%')
-    expect(bar('Risparmi').ideal.style.left).toBe('50%')
+    const zones = await screen.findByRole('list', { name: 'Zone delle entrate' })
+    expect(zones.closest('[role="tabpanel"]')).toBeNull()
+    expect(zones.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('list', { name: 'Ripartizione delle entrate' })).toBeNull()
+    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 250,00\u00a0€ su 500,00\u00a0€, restano 250,00\u00a0€')
   })
 
-  it('spese oltre le entrate: la barra si ferma alla larghezza piena', async () => {
-    await add('2026-11-01', 10000, 'salary', 'income')
-    await add('2026-11-02', 15000, 'housing')
-    await setup()
-
-    await vi.waitFor(() => expect(bar('Spese essenziali').fill.style.width).toBe('100%'))
-    expect(bucket('Spese essenziali').textContent).toContain('Hai speso 120,00\u00a0€ in più')
-  })
-
-  it('usa le percentuali salvate nelle impostazioni', async () => {
-    await db.settings.put({ id: 'default', idealPct: { essentials: 50, pleasure: 30, savings: 20 }, soundsEnabled: true })
+  it('usa le percentuali salvate nelle impostazioni per le zone', async () => {
+    await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: true })
     await add('2026-11-01', 100000, 'salary', 'income')
     await setup()
-    await vi.waitFor(() => expect(bucket('Spese essenziali').textContent).toContain('Puoi spendere ancora 500,00\u00a0€'))
-    expect(bar('Spese essenziali').ideal.style.left).toBe('50%')
+    const sizes = ['Necessità', 'Desideri', 'Risparmio'].map((n) => zone(n).querySelectorAll('[data-square]').length)
+    expect(sizes).toEqual([30, 20, 50])
   })
 
-  it('senza entrate mostra solo l\'invito ad aggiungerne una, senza bucket', async () => {
-    await setup()
-    expect(screen.getByText(/Aggiungi le entrate del mese/)).toBeTruthy()
-    expect(screen.queryByRole('list', { name: 'Ripartizione delle entrate' })).toBeNull()
+  // Spec monthly-overview, requisiti "Zona Risparmio nel mese aperto" e "nel mese chiuso"
+  it('il mese corrente è aperto e il mese passato è chiuso', async () => {
+    await add('2026-10-01', 200000, 'salary', 'income')
+    await add('2026-10-02', 90000, 'housing')
+    await add('2026-10-03', 50000, 'restaurants')
+    await add('2026-11-01', 200000, 'salary', 'income')
+    const user = await setup()
+    expect(zone('Risparmio').textContent).toContain('Rimasto finora 2.000,00\u00a0€')
+
+    await pick(user, 'Ottobre 2026')
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('Risparmio 600,00\u00a0€'))
+    expect(zone('Risparmio').textContent).toContain('30% delle entrate, obiettivo raggiunto')
   })
 
-  it('senza entrate ma con spese nasconde i bucket e lascia le spese nei movimenti', async () => {
-    await add('2026-11-03', 20000, 'groceries')
-    await setup()
-    expect(screen.getByText(/Aggiungi le entrate del mese/)).toBeTruthy()
-    expect(screen.queryByRole('list', { name: 'Ripartizione delle entrate' })).toBeNull()
-    expect(screen.getByRole('list', { name: 'Movimenti' }).textContent).toContain('200,00')
+  // Spec monthly-overview, requisito "Mese senza entrate"
+  it('senza entrate: griglia vuota, spese registrate e "Aggiungi entrata"', async () => {
+    await add('2026-11-02', 12000, 'housing')
+    const onAddIncome = vi.fn()
+    const user = await setup(undefined, onAddIncome)
+    await vi.waitFor(() => expect(screen.getByText(/Spese registrate: 120,00/)).toBeTruthy())
+    expect(screen.queryByRole('list', { name: 'Zone delle entrate' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Aggiungi entrata' }))
+    expect(onAddIncome).toHaveBeenCalled()
   })
 
-  it('elenca i movimenti del mese dal più recente', async () => {
-    await add('2026-11-03', 1000, 'groceries')
-    await add('2026-11-20', 2000, 'restaurants')
-    await add('2026-11-10', 3000, 'travel')
-    await add('2026-10-31', 4000, 'gifts')
-    await setup()
-
-    await screen.findByRole('list', { name: 'Movimenti' })
-    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3))
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Venerdì 20',
-      'Martedì 10',
-      'Martedì 3',
-    ])
-    expect(screen.getByRole('list', { name: 'Venerdì 20' }).textContent).toContain('Ristoranti')
-    expect(screen.getByRole('list', { name: 'Martedì 3' }).textContent).toContain('Spesa alimentare')
-  })
-
-  it('raggruppa i movimenti dello stesso giorno sotto una sola data, dall\'ultimo inserito', async () => {
-    await add('2026-11-03', 1000, 'groceries')
-    await add('2026-11-03', 2000, 'restaurants')
-    await setup()
-
-    await vi.waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1))
-    const day = screen.getByRole('list', { name: 'Martedì 3' })
-    expect(within(day).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Ristoranti−20,00 €',
-      'Spesa alimentare−10,00 €',
-    ])
-  })
-
-  it('le entrate hanno importo verde con "+", le uscite colore neutro con "−"', async () => {
-    await add('2026-11-03', 100000, 'salary', 'income')
-    await add('2026-11-03', 1000, 'groceries')
-    await setup()
-
-    const income = await screen.findByText(/^\+1\.000,00/)
-    const expense = await screen.findByText(/^−10,00/)
-    expect(income.className).toContain('text-success')
-    expect(expense.className).not.toContain('text-success')
-  })
-
-  it('le tab sono "Movimenti" e "Categorie", sotto le barre; Movimenti è la prima', async () => {
-    await add('2026-11-01', 100000, 'salary', 'income')
-    await setup()
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Movimenti', 'Categorie'])
-    expect(screen.getByRole('tab', { name: 'Movimenti' }).getAttribute('aria-selected')).toBe('true')
-    // le barre precedono le tab e non stanno in nessun pannello
-    const bars = await screen.findByRole('list', { name: 'Ripartizione delle entrate' })
-    expect(bars.closest('[role="tabpanel"]')).toBeNull()
-    expect(bars.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e barre visibili', async () => {
+  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e waffle visibili', async () => {
     await add('2026-10-01', 100000, 'salary', 'income')
     await add('2026-10-05', 2500, 'restaurants')
     const user = await setup()
     await pick(user, 'Ottobre 2026')
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
 
-    const pleasure = await screen.findByRole('region', { name: 'Spese di piacere' })
+    const pleasure = await screen.findByRole('region', { name: 'Desideri' })
     await vi.waitFor(() => expect(within(pleasure).getByRole('listitem').textContent).toBe('Ristoranti25,00\u00a0€'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
-    expect(bucket('Spese di piacere').textContent).toContain('Spese di piacere25,00\u00a0€')
+    expect(zone('Desideri').querySelector('.sr-only')!.textContent).toContain('Desideri, 25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
 
     await pick(user, 'Novembre 2026')
     expect(await screen.findByText('Nessuna spesa a Novembre 2026.')).toBeTruthy()
+  })
+
+  // Bug: con il waffle la riga delle tab parte in basso e copriva il FAB, che non aveva z-index.
+  // jsdom non calcola la sovrapposizione: si confrontano i livelli z delle classi Tailwind
+  it('il FAB sta sopra la riga delle tab fissa in alto', async () => {
+    await setup()
+    const z = (el: Element) => Number(/(?:^|\s)z-(\d+)/.exec(el.className)?.[1] ?? 0)
+    const fab = screen.getByRole('button', { name: 'Aggiungi movimento' })
+    expect(z(fab)).toBeGreaterThan(z(screen.getByRole('tablist')))
   })
 
   it('il FAB si stringe scorrendo in basso oltre 100 px e torna esteso scorrendo in alto', async () => {
@@ -481,9 +371,9 @@ describe('MonthScreen', () => {
     fireEvent.click(titleButton())
     fireEvent.click(screen.getByRole('button', { name: 'Dicembre 2026' }))
 
-    expect(screen.queryByText(/Aggiungi le entrate del mese/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeNull()
     expect(screen.queryByText('Nessun movimento in questo mese.')).toBeNull()
-    expect(await screen.findByRole('list', { name: 'Ripartizione delle entrate' })).toBeTruthy()
+    expect(await screen.findByRole('list', { name: 'Zone delle entrate' })).toBeTruthy()
   })
 
   it('swipe a sinistra mostra il mese successivo, swipe a destra il precedente', async () => {

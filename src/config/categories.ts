@@ -28,9 +28,9 @@ export type SpendingBucket = Exclude<Bucket, 'savings'>
 
 /** Bucket nell'ordine in cui compaiono, con il nome mostrato all'utente. */
 export const BUCKETS: { id: Bucket; name: string }[] = [
-  { id: 'essentials', name: 'Spese essenziali' },
-  { id: 'pleasure', name: 'Spese di piacere' },
-  { id: 'savings', name: 'Risparmi' },
+  { id: 'essentials', name: 'Necessità' },
+  { id: 'pleasure', name: 'Desideri' },
+  { id: 'savings', name: 'Risparmio' },
 ]
 
 /** Bucket delle spese, senza Risparmi: Risparmi non ha categorie, si calcola dalle entrate. */

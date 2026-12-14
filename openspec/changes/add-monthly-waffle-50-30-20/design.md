@@ -9,8 +9,8 @@ Motivazione e decisioni prese con l'utente: vedi `proposal.md`. Comportamenti: v
 ## Goals / Non-Goals
 
 **Goals:**
-- Una funzione pura, testabile senza React, che dai totali del mese ricava la posizione e il riempimento di ogni quadrato.
-- Una funzione pura separata per i testi di stato, calcolati in centesimi dai dati e mai dai quadrati.
+- Una funzione pura, testabile senza React, che dai totali del mese ricava la posizione e il riempimento di ogni casella.
+- Una funzione pura separata per i testi di stato, calcolati in centesimi dai dati e mai dalle caselle.
 - Il componente disegna soltanto ciò che le due funzioni restituiscono.
 
 **Non-Goals:**
@@ -21,22 +21,22 @@ Motivazione e decisioni prese con l'utente: vedi `proposal.md`. Comportamenti: v
 
 ## Decisions
 
-### Assegnazione dei quadrati: `assignSquares` in `src/features/month/waffle.ts`
+### Assegnazione delle caselle: `assignSquares` in `src/features/month/waffle.ts`
 
-La usa solo la feature `month`, quindi sta nella sua cartella. Lavora in "unità": 1 unità = 1 quadrato = entrate ÷ 100.
+La usa solo la feature `month`, quindi sta nella sua cartella. Lavora in "unità": 1 unità = 1 casella = entrate ÷ 100.
 
 ```ts
 type SpendingBucket = 'essentials' | 'pleasure'
 
 interface Segment {
   bucket: SpendingBucket
-  amount: number      // frazione del quadrato, 0 < amount ≤ 1
+  amount: number      // frazione della casella, 0 < amount ≤ 1
   invading: boolean   // true se è sforamento fuori dalla zona propria
 }
 
 interface Square {
-  zone: Bucket        // zona a cui appartiene il quadrato
-  segments: Segment[] // impilati dal basso, somma ≤ 1
+  zone: Bucket        // zona a cui appartiene la casella
+  segments: Segment[] // affiancati da sinistra, somma ≤ 1
 }
 
 interface WaffleLayout {
@@ -58,21 +58,21 @@ function assignSquares(input: {
 Algoritmo:
 
 1. **Unità.** `u[b] = spentCents[b] * 100 / incomeCents` per ogni bucket di spesa. Niente arrotondamenti.
-2. **Zone.** Quadrati contigui in ordine essentials, pleasure, savings: `start` è la somma delle percentuali precedenti e `size` la percentuale. Una zona allo 0% ha `size` 0.
+2. **Zone.** Caselle contigue in ordine essentials, pleasure, savings: `start` è la somma delle percentuali precedenti e `size` la percentuale. Una zona allo 0% ha `size` 0.
 3. **Riempimento della zona propria.** Per ogni bucket di spesa si versano `min(u[b], size)` unità a partire da `start`, con `invading: false`.
-4. **Versamento.** Una funzione interna `pour(bucket, units, from, to, invading)` scorre i quadrati da `from` a `to − 1`. In ogni quadrato con spazio libero (`1 − somma dei segmenti`) aggiunge un segmento grande quanto il minore tra lo spazio e le unità rimaste. Restituisce le unità che non ha potuto versare. Un quadrato in parte pieno riceve sopra un altro segmento, così la griglia contiene esattamente `min(u.essentials + u.pleasure, 100)` unità e nessuna frazione va persa tra quadrati parziali.
+4. **Versamento.** Una funzione interna `pour(bucket, units, from, to, invading)` scorre le caselle da `from` a `to − 1`. In ogni casella con spazio libero (`1 − somma dei segmenti`) aggiunge un segmento grande quanto il minore tra lo spazio e le unità rimaste. Restituisce le unità che non ha potuto versare. Una casella in parte piena riceve accanto un altro segmento, così la griglia contiene esattamente `min(u.essentials + u.pleasure, 100)` unità e nessuna frazione va persa tra caselle parziali.
 5. **Sforamento.** `over[b] = u[b] − min(u[b], size)`. Prima essentials, poi pleasure. Ognuno versa con `invading: true` da `start + size` della sua zona fino a 100, cioè nelle zone successive. Il resto ricomincia da 0 fino a 100. Lì trova spazio solo nelle zone precedenti, perché le successive sono già piene.
 6. **Oltre le entrate.** `overIncomeUnits = max(0, u.essentials + u.pleasure − 100)`, calcolato dai totali e non da ciò che è rimasto fuori dal versamento. I due valori coincidono, e un test lo verifica.
 7. **Tolleranza.** Somme e confronti usano `EPS = 1e-9`: un segmento sotto `EPS` non si crea e uno spazio sotto `EPS` conta come pieno. Così 333,33 € su 3.000 € non lascia briciole.
 
 Alternative scartate:
-- **Quadrati interi arrotondati.** Viola la regola "senza arrotondare" e fa sparire le spese minori di mezzo quadrato.
-- **Un quadrato parziale non si condivide.** È più semplice da disegnare, ma con sforamenti e parti frazionarie le unità possono restare senza posto anche con spese sotto le entrate. Si finirebbe in "Oltre le entrate" senza esserci davvero.
+- **Caselle intere arrotondate.** Viola la regola "senza arrotondare" e fa sparire le spese minori di mezza casella.
+- **Una casella parziale non si condivide.** È più semplice da disegnare, ma con sforamenti e parti frazionarie le unità possono restare senza posto anche con spese sotto le entrate. Si finirebbe in "Oltre le entrate" senza esserci davvero.
 - **Indici riga/colonna nell'output.** La griglia per righe dipende dal layout (ogni zona comincia su una riga nuova), quindi la calcola il componente da `zones`.
 
 ### Testi di stato: `zoneTexts` in `waffle.ts`
 
-Riceve `incomeCents`, `spentCents`, `pct` e `closed`. Restituisce per ogni zona i valori che servono ai testi, in centesimi:
+Riceve lo stesso input di `assignSquares` e restituisce per ogni zona i valori che servono ai testi, in centesimi. Calcola sia i valori del mese aperto sia quelli del mese chiuso: quale mostrare lo decide il componente con la prop `closed`.
 
 - Budget: `idealCents(pct, income)`, la funzione che c'è già in `summary.ts`.
 - Necessità e Desideri: `over = spent − budget`. Se `over > 0` c'è lo sforamento. Altrimenti `left = max(0, min(budget − spent, income − totalSpent))`.
@@ -89,18 +89,19 @@ Il toast: in `TransactionForm`, dopo il salvataggio, se `isMonthClosed(monthOf(d
 
 ### "Aggiungi entrata": stato della cronologia
 
-Il pulsante chiama `navigate('/transactions/new', { state: { kind: 'income' } })`. `TransactionForm` legge `history.state?.kind` solo per un movimento nuovo, come valore iniziale di `kind`. L'indirizzo non cambia, quindi la spec `navigation` resta com'è. Con Indietro e poi Avanti il browser ripristina lo stesso stato.
+`App` usa già `history.state` per `NavState` (`monthDepth`): uno state `{ kind }` scritto a parte lo cancellerebbe. Per questo `NavState` riceve il campo facoltativo `kind`, e `open(path, kind?)` lo aggiunge. `MonthScreen` riceve la prop `onAddIncome`, che `App` collega a `open('/transactions/new', 'income')`. La rotta del nuovo movimento passa `navState()?.kind` a `TransactionForm` come prop `initialKind`, usata solo come valore iniziale di `kind` per un movimento nuovo. Il form non legge la cronologia. L'indirizzo non cambia, quindi la spec `navigation` resta com'è. Con Indietro e poi Avanti il browser ripristina lo stesso stato. (Decisione presa durante l'implementazione: la prima versione del design faceva leggere `history.state` al form.)
 
 Alternativa scartata: `#/transactions/new?kind=income`. Aggiunge un indirizzo alla spec `navigation`, e la query dentro l'hash va letta a mano con `useHashLocation`.
 
 ### Componente `MonthWaffle.tsx`
 
 - Prende i movimenti del mese, le percentuali e `closed`, e chiama le due funzioni pure.
-- Ogni zona è un blocco: intestazione, griglia della zona (CSS grid a 10 colonne, `gap` fisso) e testo di stato. La zona comincia su una riga nuova perché ogni blocco ha la sua griglia. Con percentuali multiple di 10 i blocchi, uno sotto l'altro con lo stesso `gap`, formano il 10×10. Tra una zona e l'altra lo spazio verticale è quello del testo, quindi l'intestazione sta sopra i suoi quadrati.
-- Un quadrato è un `div` `aspect-square` con il fondo crema e il bordo. Dentro, i segmenti sono `div` in colonna dal basso (`flex-col-reverse`), con altezza `amount * 100%`. Un segmento `invading` ha lo sfondo a righe diagonali, `repeating-linear-gradient(45deg, colore zona 0 25%, stripe 25% 50%)` con i token.
-- Transizione: `transition-[height] duration-300 ease-out motion-reduce:transition-none` sui segmenti, con chiavi stabili (indice del quadrato e bucket del segmento). Quando cambia il valore del quadrato le altezze passano dal vecchio al nuovo valore.
-- Sezione "Oltre le entrate": sotto le zone, una riga di `min(ceil(overIncomeUnits), 10)` quadrati, l'ultimo parziale se `overIncomeUnits < 10`. Il testo `+${formatCents(totalSpent − income)} oltre le entrate` c'è sempre. Lo chiede la spec: lo stato non dipende dal colore.
-- Entrate a zero: il componente non chiama `assignSquares`. Disegna 100 quadrati vuoti con `border-dashed`, il testo con il totale delle spese e il pulsante "Aggiungi entrata" (`secondaryButtonClass`).
+- Ogni zona è un blocco: intestazione, griglia della zona (CSS grid a 10 colonne, `gap` fisso) e testo di stato. La zona comincia su una riga nuova perché ogni blocco ha la sua griglia. Con percentuali multiple di 10 i blocchi, uno sotto l'altro con lo stesso `gap`, formano il 10×10. Tra una zona e l'altra lo spazio verticale è quello del testo, quindi l'intestazione sta sopra le sue caselle.
+- Una casella è un `div` `aspect-[2/1]`, larga il doppio della sua altezza, con il fondo crema e il bordo. Dentro, i segmenti sono `div` in riga da sinistra (`flex`), con larghezza `amount * 100%`. Un segmento `invading` ha lo sfondo a righe diagonali, `repeating-linear-gradient(45deg, colore zona 0 2px, stripe 2px 4px)` con i token.
+- Caselle 2:1 e non quadrate (decisione del 2026-12-14, dopo la prima prova): con caselle quadrate il waffle era alto circa 700 px a 360 di larghezza. Le caselle 2:1 dimezzano l'altezza della griglia senza cambiare la struttura, e il conteggio resta onesto perché tutte le caselle hanno la stessa area. Su una casella bassa il riempimento dal basso si leggerebbe male (un quarto di 15 px sono 4 px), quindi si riempie da sinistra. Per lo stesso motivo il testo dice "casella" e non "quadrato". Scartato il layout con i testi a destra della griglia, più basso (circa 270 px) ma con una struttura diversa e il rischio di testi stretti con il carattere ingrandito.
+- Transizione: `transition-[width] duration-300 ease-out motion-reduce:transition-none` sui segmenti, con chiavi stabili (indice della casella e bucket del segmento). Quando cambia il valore della casella le larghezze passano dal vecchio al nuovo valore.
+- Sezione "Oltre le entrate": sotto le zone, una riga di `min(ceil(overIncomeUnits), 10)` caselle, l'ultima parziale se `overIncomeUnits < 10`. Il testo `+${formatCents(totalSpent − income)} oltre le entrate` c'è sempre. Lo chiede la spec: lo stato non dipende dal colore.
+- Entrate a zero: il componente non chiama `assignSquares`. Disegna 100 caselle vuote con `border-dashed`, il testo con il totale delle spese e il pulsante "Aggiungi entrata" (`secondaryButtonClass`).
 - Il mese non si ripete nel waffle: è il titolo della schermata, subito sopra.
 
 ### Accessibilità
@@ -145,17 +146,17 @@ In `openspec/design.md`:
 
 - **Regola 1.** Il waffle è un'eccezione motivata: confronta quantità con unità uguali che si contano, non angoli o aree libere. Una sola figura mostra la parte sul tutto e lo sforamento da una zona all'altra.
 - **Regola 4.** Aggiungere i colori del waffle.
-- **Regola 6.** Aggiungere bordo dei quadrati vuoti, righe diagonali e transizione del valore del quadrato, che porta un'informazione: è cambiata la scala.
+- **Regola 6.** Aggiungere bordo delle caselle vuote, righe diagonali e transizione del valore della casella, che porta un'informazione: è cambiata la scala.
 - **Palette.** Il rosso Errore ha un terzo uso, le spese oltre le entrate.
 - **"Calcolo ideale e stato dei bucket"** si riscrive per le zone.
 
 ## Risks / Trade-offs
 
-- [Contrasto di 2,8:1 tra `#5C3A21` e `#B07C52`] → Scelta consapevole. Spazio tra i quadrati, intestazioni di zona e testo di ogni stato bastano a distinguerli. Lo verifica lo scenario "Spazio tra i quadrati".
-- [Bordo dei quadrati vuoti (`#B07C52` al 50% su bianco) sotto il 3:1 di WCAG 1.4.11] → Il rimasto è scritto nel testo di ogni zona, e i quadrati sono nascosti alle tecnologie assistive. La griglia non è l'unico modo di avere l'informazione. Si misura il contrasto con uno strumento e si annota il valore in `design.md`.
-- [Due segmenti di bucket diversi nello stesso quadrato possono confondere] → Succede solo con parti frazionarie e sforamento insieme, al massimo in pochi quadrati. I testi restano esatti.
+- [Contrasto di 2,8:1 tra `#5C3A21` e `#B07C52`] → Scelta consapevole. Spazio tra le caselle, intestazioni di zona e testo di ogni stato bastano a distinguerli. Lo verifica lo scenario "Spazio tra le caselle".
+- [Bordo delle caselle vuote (`#B07C52` al 50% su bianco) sotto il 3:1 di WCAG 1.4.11] → Il rimasto è scritto nel testo di ogni zona, e le caselle sono nascoste alle tecnologie assistive. La griglia non è l'unico modo di avere l'informazione. Si misura il contrasto con uno strumento e si annota il valore in `design.md`.
+- [Due segmenti di bucket diversi nella stessa casella possono confondere] → Succede solo con parti frazionarie e sforamento insieme, al massimo in poche caselle. I testi restano esatti.
 - [Errori di virgola mobile] → Unità calcolate da interi in centesimi, tolleranza `EPS` e test con importi non divisibili (333,33 € su 3.000 €).
-- [Il waffle è più alto delle tre barre e spinge giù le tab] → Quadrati con lato massimo fissato in `rem` e prova sul telefono a 360 px. Le tab restano sticky.
+- [Il waffle è più alto delle tre barre e spinge giù le tab] → Caselle 2:1, griglia larga al massimo 20 rem e prova sul telefono a 360 px. Le tab restano sticky.
 - [Il tema scuro può attivarsi in un altro modo] → I token sono variabili CSS: basta spostare il blocco `.dark`.
 - [Chi aveva le percentuali di default mai salvate vede cambiare le zone (da 30/20/50 a 50/30/20)] → È voluto. Chi le aveva salvate non vede cambiamenti. Va scritto nelle note di rilascio.
 - [Dipendenze di sviluppo Playwright e Chromium, circa 150 MB in locale] → Solo per `test:screenshots`, che non fa parte di `npm test`.

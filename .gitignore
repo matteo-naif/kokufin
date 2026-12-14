@@ -25,3 +25,6 @@ dist-ssr
 
 # APK generato da npm run apk
 apk
+
+# Allegati temporanei della browser mode di Vitest (npm run test:screenshots)
+.vitest

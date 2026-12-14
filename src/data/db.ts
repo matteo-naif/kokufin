@@ -18,7 +18,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'default',
-  idealPct: { essentials: 30, pleasure: 20, savings: 50 },
+  idealPct: { essentials: 50, pleasure: 30, savings: 20 },
   soundsEnabled: true,
 }
 

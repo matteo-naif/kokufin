@@ -79,65 +79,65 @@ Il sistema SHALL mostrare, per il mese selezionato, la regola delle tre zone in 
 - **THEN** sopra le tab c'è il waffle e non ci sono barre dei bucket né tacche
 
 ### Requirement: Zone del waffle
-Il sistema SHALL mostrare una griglia di 100 quadrati, che valgono insieme le entrate del mese: 1 quadrato = entrate ÷ 100. La griglia ha tre zone, in ordine Necessità, Desideri, Risparmio, ognuna di tanti quadrati quanto la sua percentuale delle impostazioni. Ogni zona comincia su una riga nuova di 10 quadrati e ha un'intestazione con nome · percentuale e un importo. Sopra la griglia ci sono le entrate e "1 quadrato = X €".
+Il sistema SHALL mostrare una griglia dle 100 caselle, che valgono insieme le entrate del mese: 1 casella = entrate ÷ 100. La griglia ha tre zone, in ordine Necessità, Desideri, Risparmio, ognuna di tante caselle quanto vale la sua percentuale delle impostazioni. Le caselle sono rettangoli larghi il doppio della loro altezza. Ogni zona comincia su una riga nuova di 10 caselle e ha un'intestazione con nome · percentuale e un importo. Sopra la griglia ci sono le entrate e "1 casella = X €".
 
 #### Scenario: Inizio mese
 - **WHEN** il mese corrente ha 2.000 € di entrate, nessuna spesa e percentuali 50 / 30 / 20
-- **THEN** sopra la griglia ci sono "Entrate 2.000,00 €" e "1 quadrato = 20,00 €"
-- **AND** le zone sono Necessità (righe 1–5), Desideri (righe 6–8) e Risparmio (righe 9–10), e insieme formano un quadrato 10×10
-- **AND** tutti i 100 quadrati sono vuoti, color crema con il bordo
+- **THEN** sopra la griglia ci sono "Entrate 2.000,00 €" e "1 casella = 20,00 €"
+- **AND** le zone sono Necessità (righe 1–5), Desideri (righe 6–8) e Risparmio (righe 9–10), e insieme formano una griglia 10×10
+- **AND** tutte le 100 caselle sono vuote, color crema con il bordo, e ognuna è larga il doppio della sua altezza
 - **AND** le intestazioni sono "Necessità · 50%" con "0,00 € / 1.000,00 €", "Desideri · 30%" con "0,00 € / 600,00 €" e "Risparmio · 20%" con "Rimasto finora 2.000,00 €"
 - **AND** sotto le zone ci sono "Restano 1.000,00 €", "Restano 600,00 €" e "Zona risparmio intatta"
 
 #### Scenario: Percentuali non multiple di 10
 - **WHEN** le percentuali sono 35 / 25 / 40
-- **THEN** Necessità ha 35 quadrati su 4 righe, l'ultima con 5 quadrati; Desideri comincia su una riga nuova con 25 quadrati; Risparmio comincia su una riga nuova con 40 quadrati
+- **THEN** Necessità ha 35 caselle su 4 righe, l'ultima con 5 caselle; Desideri comincia su una riga nuova con 25 caselle; Risparmio comincia su una riga nuova con 40 caselle
 
 #### Scenario: Zona allo 0%
 - **WHEN** le percentuali sono 70 / 0 / 30
-- **THEN** la zona Desideri non ha quadrati, ma mostra intestazione "Desideri · 0%" e testo di stato
+- **THEN** la zona Desideri non ha caselle, ma mostra intestazione "Desideri · 0%" e testo di stato
 
-### Requirement: Riempimento dei quadrati
-Il sistema SHALL riempire i quadrati in proporzione esatta alla spesa, senza arrotondare: una zona occupa spesa ÷ valore del quadrato quadrati, a partire dal suo primo quadrato. L'ultimo quadrato di una zona si riempie dal basso per la parte frazionaria. I quadrati non spesi sono il rimasto: 100 − quadrati spesi. Gli importi in euro scritti vengono sempre dai movimenti, mai dal numero di quadrati.
+### Requirement: Riempimento delle caselle
+Il sistema SHALL riempire le caselle in proporzione esatta alla spesa, senza arrotondare: una zona occupa tante caselle quanto vale spesa ÷ valore di una casella, a partire dalla sua prima casella. L'ultima casella di una zona si riempie da sinistra per la parte frazionaria. Le caselle non spese sono il rimasto: 100 − caselle spese. Gli importi in euro scritti vengono sempre dai movimenti, mai dal numero di caselle.
 
-#### Scenario: Spesa minore di un quadrato
+#### Scenario: Spesa minore di una casella
 - **WHEN** il mese ha 2.000 € di entrate e una sola spesa Necessità di 5 €
-- **THEN** il primo quadrato di Necessità è pieno dal basso per un quarto della sua altezza e gli altri 99 sono vuoti
+- **THEN** la prima casella di Necessità è piena da sinistra per un quarto della sua larghezza e le altre 99 sono vuote
 - **AND** l'intestazione di Necessità dice "5,00 € / 1.000,00 €"
 
 #### Scenario: Importi dai dati
 - **WHEN** il mese ha 3.000 € di entrate e 333,33 € di spese Desideri
-- **THEN** Desideri occupa 11 quadrati pieni e il dodicesimo pieno per l'11,1%
-- **AND** l'intestazione di Desideri dice "333,33 € / 900,00 €", non un importo ricavato dai quadrati
+- **THEN** Desideri occupa 11 caselle piene e la dodicesima piena per l'11,1%
+- **AND** l'intestazione di Desideri dice "333,33 € / 900,00 €", non un importo ricavato dalle caselle
 
 #### Scenario: Partenza delle zone
 - **WHEN** il mese ha spese Necessità e Desideri entro i budget, con percentuali 50 / 30 / 20
-- **THEN** Necessità si riempie dal quadrato 1 e Desideri dal quadrato 51
+- **THEN** Necessità si riempie dalla casella 1 e Desideri dalla casella 51
 
 ### Requirement: Sforamento a cascata
-Il sistema SHALL mettere i quadrati di una zona oltre il suo budget nei primi quadrati con spazio libero delle zone successive, mai di quelle precedenti, prima lo sforamento di Necessità e poi quello di Desideri. Solo quando le zone successive sono piene, i quadrati rimasti prendono i primi quadrati con spazio libero dall'inizio della griglia. I quadrati dello sforamento sono a righe diagonali, nel colore della zona e in crema.
+Il sistema SHALL mettere le caselle di una zona oltre il suo budget nelle prime caselle con spazio libero delle zone successive, mai di quelle precedenti, prima lo sforamento di Necessità e poi quello di Desideri. Solo quando le zone successive sono piene, le caselle rimaste prendono le prime caselle con spazio libero dall'inizio della griglia. Le caselle dello sforamento sono a righe diagonali, nel colore della zona e in crema.
 
 #### Scenario: Sforamento di Necessità fino al Risparmio
 - **WHEN** il mese ha 2.000 € di entrate, 1.300 € di spese Necessità, 500 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** Necessità riempie i quadrati 1–50, Desideri i quadrati 51–75, e i 15 quadrati in più di Necessità occupano i quadrati 76–90 a righe diagonali
-- **AND** i quadrati 91–100 restano vuoti
+- **THEN** Necessità riempie le caselle 1–50, Desideri le caselle 51–75, e le 15 caselle in più di Necessità occupano le caselle 76–90 a righe diagonali
+- **AND** le caselle 91–100 restano vuote
 - **AND** sotto Necessità c'è l'icona di avviso con "300,00 € oltre il 50%"
 - **AND** sotto Desideri c'è "Restano 100,00 €"
 - **AND** la zona Risparmio dice "Rimasto finora 200,00 €" e "Zona risparmio intaccata di 200,00 €"
 
 #### Scenario: Sforamento di Necessità e Desideri
 - **WHEN** il mese ha 2.000 € di entrate, 1.100 € di spese Necessità, 700 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** i 5 quadrati in più di Necessità occupano i quadrati 81–85 e i 5 in più di Desideri i quadrati 86–90, tutti a righe diagonali
+- **THEN** le 5 caselle in più di Necessità occupano le caselle 81–85 e le 5 in più di Desideri le caselle 86–90, tutte a righe diagonali
 
 #### Scenario: Ritorno all'inizio della griglia
 - **WHEN** il mese ha 2.000 € di entrate, 200 € di spese Necessità, 1.700 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** Desideri riempie i quadrati 51–80; dei 55 quadrati in più, 20 occupano i quadrati 81–100 e 35 i quadrati 11–45, tutti a righe diagonali
-- **AND** i quadrati 46–50 restano vuoti
+- **THEN** Desideri riempie le caselle 51–80; delle 55 caselle in più, 20 occupano le caselle 81–100 e 35 le caselle 11–45, tutte a righe diagonali
+- **AND** le caselle 46–50 restano vuote
 - **AND** sotto Desideri c'è l'icona di avviso con "1.100,00 € oltre il 30%"
 
 #### Scenario: Zona al limite
 - **WHEN** le spese Necessità sono uguali al budget della zona
-- **THEN** la zona è piena, senza quadrati a righe diagonali, e sotto c'è "Restano 0,00 €" senza icona
+- **THEN** la zona è piena, senza caselle a righe diagonali, e sotto c'è "Restano 0,00 €" senza icona
 
 ### Requirement: Testi di stato di Necessità e Desideri
 Il sistema SHALL mostrare sotto Necessità e Desideri "Restano X €", con X il minore tra budget della zona − speso e entrate − tutte le spese, mai sotto zero. Se lo speso supera il budget, al suo posto mostra l'icona di avviso e "X € oltre il P%", con X = speso − budget e P la percentuale della zona. Il budget è percentuale × entrate.
@@ -151,16 +151,16 @@ Il sistema SHALL mostrare sotto Necessità e Desideri "Restano X €", con X il 
 - **THEN** sotto Necessità ci sono l'icona di avviso e "100,00 € oltre il 50%"
 
 ### Requirement: Spese oltre le entrate
-Il sistema SHALL mostrare, quando le spese superano le entrate, la sezione "Oltre le entrate" sotto la griglia. Ha un quadrato rosso per ogni quadrato di spesa oltre il 100°, fino a 10 (una riga), con l'ultimo riempito dal basso per la parte frazionaria. Ha sempre il testo "+X € oltre le entrate", con X = spese − entrate. Oltre i 10 quadrati la riga resta piena.
+Il sistema SHALL mostrare, quando le spese superano le entrate, la sezione "Oltre le entrate" sotto la griglia. Ha una casella rossa per ogni casella di spesa oltre il 100°, fino a 10 (una riga), con l'ultima riempita da sinistra per la parte frazionaria. Ha sempre il testo "+X € oltre le entrate", con X = spese − entrate. Oltre le 10 caselle la riga resta piena.
 
 #### Scenario: Oltre le entrate entro una riga
 - **WHEN** il mese ha 2.000 € di entrate, 1.500 € di spese Necessità e 600 € di spese Desideri
-- **THEN** la griglia è piena e sotto c'è la sezione "Oltre le entrate" con 5 quadrati rossi e il testo "+100,00 € oltre le entrate"
+- **THEN** la griglia è piena e sotto c'è la sezione "Oltre le entrate" con 5 caselle rosse e il testo "+100,00 € oltre le entrate"
 - **AND** la zona Risparmio dice "Rimasto finora −100,00 €"
 
 #### Scenario: Oltre le entrate per più di una riga
 - **WHEN** il mese ha 2.000 € di entrate, 1.800 € di spese Necessità e 600 € di spese Desideri
-- **THEN** la sezione "Oltre le entrate" ha una riga piena di 10 quadrati rossi e il testo "+400,00 € oltre le entrate"
+- **THEN** la sezione "Oltre le entrate" ha una riga piena di 10 caselle rosse e il testo "+400,00 € oltre le entrate"
 
 #### Scenario: Spese entro le entrate
 - **WHEN** le spese del mese non superano le entrate
@@ -201,63 +201,63 @@ Il sistema SHALL mostrare, nel mese chiuso, l'intestazione "Risparmio X €", co
 - **THEN** la zona Risparmio dice "Risparmio 396,00 €" e "19% delle entrate, sotto il 20%"
 
 ### Requirement: Mese senza entrate
-Il sistema SHALL mostrare, quando le entrate del mese sono zero, la griglia di 100 quadrati vuota con il bordo tratteggiato, senza intestazioni di zona né testi di stato, e sotto il testo "Spese registrate: X €. Aggiungi le entrate del mese per vedere la divisione." con il pulsante "Aggiungi entrata". Non usa stime dai mesi precedenti.
+Il sistema SHALL mostrare, quando le entrate del mese sono zero, la griglia dle 100 caselle vuota con il bordo tratteggiato, senza intestazioni di zona né testi di stato, e sotto il testo "Spese registrate: X €. Aggiungi le entrate del mese per vedere la divisione." con il pulsante "Aggiungi entrata". Non usa stime dai mesi precedenti.
 
 #### Scenario: Stipendio non ancora inserito
 - **WHEN** il mese ha 120 € di spese e nessuna entrata
 - **THEN** la griglia è vuota a bordo tratteggiato con il testo "Spese registrate: 120,00 €. Aggiungi le entrate del mese per vedere la divisione."
-- **AND** non compaiono "1 quadrato = X €" né la sezione "Oltre le entrate"
+- **AND** non compaiono "1 casella = X €" né la sezione "Oltre le entrate"
 
 #### Scenario: Pulsante Aggiungi entrata
 - **WHEN** l'utente tocca "Aggiungi entrata"
 - **THEN** si apre il form del nuovo movimento con il tipo "Entrata" già scelto
 
 ### Requirement: Aggiornamento delle entrate
-Il sistema SHALL ricalcolare valore del quadrato e griglia ogni volta che cambiano le entrate del mese, comprese le entrate di categoria Rimborsi. Il passaggio dei quadrati dal vecchio al nuovo riempimento è una transizione breve; con la riduzione delle animazioni attiva il cambio è immediato.
+Il sistema SHALL ricalcolare valore della casella e griglia ogni volta che cambiano le entrate del mese, comprese le entrate di categoria Rimborsi. Il passaggio delle caselle dal vecchio al nuovo riempimento è una transizione breve; con la riduzione delle animazioni attiva il cambio è immediato.
 
 #### Scenario: Entrata extra a metà mese
 - **WHEN** il mese ha 2.000 € di entrate e 500 € di spese Necessità, e l'utente aggiunge un'entrata di 500 €
-- **THEN** il waffle dice "Entrate 2.500,00 €" e "1 quadrato = 25,00 €", e Necessità passa da 25 a 20 quadrati con una transizione breve
+- **THEN** il waffle dice "Entrate 2.500,00 €" e "1 casella = 25,00 €", e Necessità passa da 25 a 20 caselle con una transizione breve
 - **AND** il budget di Necessità diventa 1.250,00 €
 
 #### Scenario: Rimborso
 - **WHEN** il mese ha 2.000 € di entrate e l'utente registra un'entrata di 50 € con categoria "Rimborsi"
-- **THEN** le entrate diventano 2.050,00 € e il quadrato vale 20,50 €; le spese restano quelle di prima
+- **THEN** le entrate diventano 2.050,00 € e la casella vale 20,50 €; le spese restano quelle di prima
 
 #### Scenario: Riduzione delle animazioni
 - **WHEN** la riduzione delle animazioni è attiva e cambiano le entrate
 - **THEN** la griglia passa al nuovo riempimento senza transizione
 
 ### Requirement: Colori del waffle
-Il sistema SHALL colorare il waffle con token del tema, non con valori nel componente. Tema chiaro: Necessità `#5C3A21`, Desideri `#B07C52`, quadrati vuoti `#F3EDE4` con bordo `#B07C52` al 50%. Tema scuro: Necessità `#F3EDE4`, Desideri `#B07C52`, quadrati vuoti con il solo bordo. Le righe diagonali alternano il colore della zona a crema (sfondo nel tema scuro). I quadrati oltre le entrate usano il rosso Errore del design system.
+Il sistema SHALL colorare il waffle con token del tema, non con valori nel componente. Tema chiaro: Necessità `#5C3A21`, Desideri `#B07C52`, caselle vuote `#F3EDE4` con bordo `#B07C52` al 50%. Tema scuro: Necessità `#F3EDE4`, Desideri `#B07C52`, caselle vuote con il solo bordo. Le righe diagonali alternano il colore della zona a crema (sfondo nel tema scuro). Le caselle oltre le entrate usano il rosso Errore del design system.
 
 #### Scenario: Tema chiaro
 - **WHEN** il waffle è mostrato nel tema chiaro con spese in tutte e due le zone e uno sforamento di Necessità
-- **THEN** i quadrati di Necessità sono `#5C3A21`, quelli di Desideri `#B07C52`, quelli vuoti `#F3EDE4` con bordo, e lo sforamento è a righe `#5C3A21` e `#F3EDE4`
+- **THEN** le caselle di Necessità sono `#5C3A21`, quelle di Desideri `#B07C52`, quelle vuote `#F3EDE4` con bordo, e lo sforamento è a righe `#5C3A21` e `#F3EDE4`
 
 #### Scenario: Tema scuro
 - **WHEN** il waffle è mostrato nel tema scuro con spese in tutte e due le zone e uno sforamento di Necessità
-- **THEN** i quadrati di Necessità sono `#F3EDE4`, quelli di Desideri `#B07C52`, quelli vuoti hanno solo il contorno, e lo sforamento è a righe `#F3EDE4` e colore dello sfondo, distinguibili dai quadrati pieni
+- **THEN** le caselle di Necessità sono `#F3EDE4`, quelle di Desideri `#B07C52`, quelle vuote hanno solo il contorno, e lo sforamento è a righe `#F3EDE4` e colore dello sfondo, distinguibili dalle caselle piene
 
-#### Scenario: Spazio tra i quadrati
+#### Scenario: Spazio tra le caselle
 - **WHEN** il waffle è mostrato in qualunque tema
-- **THEN** tra un quadrato e l'altro c'è uno spazio visibile, così due quadrati di zone diverse (2,8:1 tra `#5C3A21` e `#B07C52`) restano distinti
+- **THEN** tra una casella e l'altra c'è uno spazio visibile, così due caselle di zone diverse (2,8:1 tra `#5C3A21` e `#B07C52`) restano distinte
 
 ### Requirement: Waffle accessibile
-Il sistema SHALL rendere il waffle leggibile senza vedere i colori e con lo screen reader. Lo stato non dipende mai dal solo colore: righe diagonali per lo sforamento, icona di avviso e testo. Lo screen reader legge una frase per zona e una per "Oltre le entrate", non i singoli quadrati, che sono nascosti alle tecnologie assistive. Zone e quadrati non reagiscono al tocco.
+Il sistema SHALL rendere il waffle leggibile senza vedere i colori e con lo screen reader. Lo stato non dipende mai dal solo colore: righe diagonali per lo sforamento, icona di avviso e testo. Lo screen reader legge una frase per zona e una per "Oltre le entrate", non le singole caselle, che sono nascoste alle tecnologie assistive. Zone e caselle non reagiscono al tocco.
 
 #### Scenario: Lettura di una zona
 - **WHEN** lo screen reader raggiunge la zona Necessità con 1.100 € spesi su 1.000 € di budget al 50%
 - **THEN** legge una sola frase: "Necessità, 1.100,00 € su 1.000,00 €, 100,00 € oltre il 50%"
-- **AND** non legge i quadrati
+- **AND** non legge le caselle
 
 #### Scenario: Sforamento senza colori
 - **WHEN** il waffle è visto in scala di grigi
-- **THEN** i quadrati dello sforamento si riconoscono dalle righe diagonali, e lo sforamento è scritto nel testo con l'icona di avviso
+- **THEN** le caselle dello sforamento si riconoscono dalle righe diagonali, e lo sforamento è scritto nel testo con l'icona di avviso
 
 #### Scenario: Tocco su una zona
-- **WHEN** l'utente tocca un quadrato o l'intestazione di una zona
-- **THEN** non succede nulla: zone e quadrati non sono controlli e non ricevono il focus
+- **WHEN** l'utente tocca una casella o l'intestazione di una zona
+- **THEN** non succede nulla: zone e caselle non sono controlli e non ricevono il focus
 
 #### Scenario: Waffle stretto o con il carattere ingrandito
 - **WHEN** la larghezza è 320 px o il carattere è al 200%

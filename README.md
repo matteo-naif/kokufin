@@ -12,17 +12,17 @@ Il denaro del mese è diviso in tre parti, dette *bucket*:
 
 | Bucket | Cosa contiene | Quota ideale (predefinita) |
 |---|---|---|
-| Spese essenziali | casa, bollette, spesa alimentare, trasporti, salute… | 30% delle entrate |
-| Spese di piacere | ristoranti, svago, viaggi, abbigliamento, regali… | 20% delle entrate |
-| Risparmi | ciò che resta delle entrate dopo le spese | 50% delle entrate |
+| Necessità | casa, bollette, spesa alimentare, trasporti, salute… | 50% delle entrate |
+| Desideri | ristoranti, svago, viaggi, abbigliamento, regali… | 30% delle entrate |
+| Risparmio | ciò che resta delle entrate dopo le spese | 20% delle entrate |
 
-I risparmi non si registrano: si calcolano come *entrate − spese essenziali − spese di piacere*. Le percentuali ideali si cambiano dalle impostazioni.
+Il risparmio non si registra: si calcola come *entrate − necessità − desideri*. Le percentuali si cambiano dalle impostazioni.
 
 Cosa fa l'app:
 
 - **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
-- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
-- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Mostra il riepilogo del mese**: un waffle dle 100 caselle che valgono insieme le entrate del mese, diviso nelle tre zone. Le spese riempiono le caselle della loro zona. Ciò che supera la zona occupa le zone successive, a righe diagonali, e le spese oltre le entrate compaiono in rosso sotto la griglia. Sotto ogni zona una frase dice quanto resta o di quanto hai sforato. A mese chiuso la zona Risparmio dice quanto hai risparmiato e se hai raggiunto l'obiettivo. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
+- **Divide il dettaglio in due tab, sotto il waffle**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
@@ -66,6 +66,7 @@ Apri l'indirizzo mostrato nel terminale. L'app è pensata per il telefono: nel b
 |---|---|
 | `npm run dev` | Avvia il server di sviluppo |
 | `npm test` | Esegue i test |
+| `npm run test:screenshots` | Confronta gli screenshot del waffle in Chromium (prima volta: `npx playwright install chromium`) |
 | `npm run lint` | Controlla il codice con oxlint |
 | `npm run build` | Compila l'app web in `dist/` |
 | `npm run preview` | Serve la build di `dist/` in locale |

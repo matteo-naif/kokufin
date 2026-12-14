@@ -15,7 +15,7 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 
 #### Scenario: Informazione non affidata al colore
 - **WHEN** Necessità o Desideri superano il budget della zona
-- **THEN** lo sforamento è comunicato da un testo ("X € oltre il 50%"), da un'icona e dalle righe diagonali dei quadrati, non dal colore
+- **THEN** lo sforamento è comunicato da un testo ("X € oltre il 50%"), da un'icona e dalle righe diagonali delle caselle, non dal colore
 
 #### Scenario: Grafico per chi non lo vede
 - **WHEN** viene mostrato il grafico di ripartizione
@@ -32,7 +32,7 @@ Il sistema SHALL esporre nome, ruolo e valore di ogni componente a screen reader
 
 #### Scenario: Zone del waffle
 - **WHEN** viene mostrato il waffle del mese
-- **THEN** per ogni zona lo screen reader legge una frase con nome, speso, budget e quanto resta o lo sforamento, e per la zona Risparmio il rimasto o il risparmio; i quadrati sono nascosti alle tecnologie assistive
+- **THEN** per ogni zona lo screen reader legge una frase con nome, speso, budget e quanto resta o lo sforamento, e per la zona Risparmio il rimasto o il risparmio; le caselle sono nascoste alle tecnologie assistive
 
 #### Scenario: Struttura della pagina
 - **WHEN** viene mostrata una schermata

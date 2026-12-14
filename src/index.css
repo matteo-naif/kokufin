@@ -29,6 +29,23 @@
   --color-warning-surface: #fffbeb;
   --color-info: #1e40af;
   --color-info-surface: #eff6ff;
+
+  /* Waffle del mese. Il crema delle caselle vuote è anche il secondo colore delle righe diagonali */
+  --color-waffle-essentials: #5c3a21;
+  --color-waffle-pleasure: #b07c52;
+  --color-waffle-empty: #f3ede4;
+  --color-waffle-empty-border: rgb(176 124 82 / 0.5);
+  --color-waffle-stripe: #f3ede4;
+  --color-waffle-over: var(--color-error);
+}
+
+/* Valori scuri del waffle. Oggi nulla mette la classe .dark: la attiverà il change dark-theme.
+   Nel tema scuro le righe di Necessità alternano crema e sfondo: crema su crema non si vedrebbe */
+.dark {
+  --color-waffle-essentials: #f3ede4;
+  --color-waffle-pleasure: #b07c52;
+  --color-waffle-empty: transparent;
+  --color-waffle-stripe: var(--color-bg);
 }
 
 @layer base {
