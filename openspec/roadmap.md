@@ -14,7 +14,7 @@ Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il
 
 ## 0.7.0
 
-Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-transaction-row` e `destructive-actions`, aggiunti lo stesso giorno.
+Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-transaction-row` e `destructive-actions`, aggiunti lo stesso giorno, e `add-monthly-waffle-50-30-20`, aggiunto il 2026-12-14.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 | `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
 | `compact-transaction-row` | Riga dell'elenco movimenti più compatta: la descrizione, se c'è, prende il posto del nome della categoria accanto all'icona | Da fare |
 | `destructive-actions` | Azioni distruttive in rosso: "Elimina" nel form del movimento e conferma di `ConfirmDialog` ("Elimina", "Ripristina") | Da fare |
+| `add-monthly-waffle-50-30-20` | Waffle 10×10 al posto delle barre dei bucket nel dettaglio del mese: zone Necessità, Desideri e Risparmio, sforamento a cascata, mese chiuso | In corso |
 
 ## Note per `compact-transaction-row`
 

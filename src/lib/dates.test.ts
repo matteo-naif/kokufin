@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
+import { isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 
 describe('today', () => {
   it('usa la data locale, non UTC', () => {
@@ -24,5 +24,19 @@ describe('monthLabel', () => {
   it('mostra mese e anno in italiano con l\'iniziale maiuscola', () => {
     expect(monthLabel('2026-11')).toBe('Novembre 2026')
     expect(monthLabel('2027-01')).toBe('Gennaio 2027')
+  })
+})
+
+// Spec monthly-overview, requisito "Mese chiuso"
+describe('isMonthClosed', () => {
+  it('chiude il mese dal giorno dopo il suo ultimo giorno', () => {
+    expect(isMonthClosed('2026-11', '2026-12-14')).toBe(true)
+    expect(isMonthClosed('2026-11', '2026-12-01')).toBe(true)
+    expect(isMonthClosed('2025-12', '2026-01-01')).toBe(true)
+  })
+
+  it('lascia aperti il mese corrente, anche l\'ultimo giorno, e i mesi futuri', () => {
+    expect(isMonthClosed('2026-12', '2026-12-31')).toBe(false)
+    expect(isMonthClosed('2027-01', '2026-12-14')).toBe(false)
   })
 })

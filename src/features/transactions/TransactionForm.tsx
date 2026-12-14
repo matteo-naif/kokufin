@@ -8,12 +8,13 @@ import ScreenHeader from '@/components/ScreenHeader'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
 import { db, getSettings, type Transaction } from '@/data/db'
 import CategorySelect from '@/features/transactions/CategorySelect'
-import { today } from '@/lib/dates'
+import { isMonthClosed, monthLabel, monthOf, today } from '@/lib/dates'
 import { centsToInput, parseAmount } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
 interface Props {
   transaction?: Transaction // assente = nuovo movimento
+  initialKind?: Transaction['kind'] // tipo di partenza del nuovo movimento, di default Spesa
   onDone: () => void // dopo Salva o Elimina
   onBack: () => void
 }
@@ -31,7 +32,7 @@ const KINDS = [
   { value: 'income', label: 'Entrata' },
 ] as const
 
-export default function TransactionForm({ transaction, onDone, onBack }: Props) {
+export default function TransactionForm({ transaction, initialKind, onDone, onBack }: Props) {
   const {
     register,
     handleSubmit,
@@ -40,7 +41,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm<FormValues>({
     defaultValues: {
-      kind: transaction?.kind ?? 'expense',
+      kind: transaction?.kind ?? initialKind ?? 'expense',
       amount: transaction ? centsToInput(transaction.amountCents) : '',
       categoryId: transaction?.categoryId ?? '',
       date: transaction?.date ?? today(),
@@ -57,7 +58,11 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     if (transaction) await db.transactions.put({ id: transaction.id, ...data })
     else await db.transactions.add(data)
     void getSettings().then((s) => s.soundsEnabled && playSound('save')) // non ritarda l'azione
-    toast.success('Movimento salvato')
+    // Un mese chiuso cambia il suo risultato: l'avviso dice quale mese è stato aggiornato
+    const month = monthOf(date)
+    toast.success(
+      isMonthClosed(month) ? `Movimento salvato. Mese aggiornato: ${monthLabel(month).toLowerCase()}` : 'Movimento salvato',
+    )
     onDone()
   }
 

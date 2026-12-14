@@ -23,3 +23,8 @@ export function monthLabel(month: string): string {
   const label = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1))
   return label[0].toUpperCase() + label.slice(1)
 }
+
+/** Un mese `YYYY-MM` è chiuso dal giorno dopo il suo ultimo giorno; il mese corrente e i futuri sono aperti. */
+export function isMonthClosed(month: string, todayIso = today()): boolean {
+  return month < monthOf(todayIso)
+}

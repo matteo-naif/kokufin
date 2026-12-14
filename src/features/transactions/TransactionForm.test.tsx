@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import IconProvider from '@/components/IconProvider'
 import Toaster from '@/components/Toaster'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/config/categories'
@@ -30,7 +30,12 @@ beforeAll(() => {
   }
 })
 
+// Data fissa: il toast dipende dal mese chiuso. Solo Date: timer veri per Dexie e user-event
+beforeAll(() => vi.useFakeTimers({ toFake: ['Date'] }))
+afterAll(() => vi.useRealTimers())
+
 beforeEach(async () => {
+  vi.setSystemTime(new Date(2026, 10, 25))
   await db.transactions.clear()
   await db.settings.clear()
   vi.mocked(playSound).mockClear()
@@ -42,12 +47,12 @@ afterEach(() => {
   toast.dismiss()
 })
 
-function setup(transaction?: Transaction) {
+function setup(transaction?: Transaction, initialKind?: Transaction['kind']) {
   const onDone = vi.fn()
   const onBack = vi.fn()
   render(
     <>
-      <TransactionForm transaction={transaction} onDone={onDone} onBack={onBack} />
+      <TransactionForm transaction={transaction} initialKind={initialKind} onDone={onDone} onBack={onBack} />
       <Toaster />
     </>,
     { wrapper: IconProvider },
@@ -243,8 +248,8 @@ describe('TransactionForm', () => {
     const { user } = setup()
     const list = await openCategories(user)
     for (const [bucket, name] of [
-      ['essentials', 'Spese essenziali'],
-      ['pleasure', 'Spese di piacere'],
+      ['essentials', 'Necessità'],
+      ['pleasure', 'Desideri'],
     ]) {
       const group = within(list).getByRole('group', { name })
       expect(categoryOptions(group)).toEqual(EXPENSE_CATEGORIES.filter((c) => c.bucket === bucket).map((c) => c.name))
@@ -393,5 +398,50 @@ describe('TransactionForm', () => {
       await db.settings.get('default')
       expect(playSound).not.toHaveBeenCalled()
     })
+  })
+
+  // Spec transactions, requisito "Movimento in un mese chiuso"
+  describe('movimento in un mese chiuso', () => {
+    beforeEach(() => vi.setSystemTime(new Date(2026, 11, 14)))
+
+    it('una spesa datata in novembre, già chiuso, mostra "Mese aggiornato"', async () => {
+      const { user, onDone } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-11-28' } })
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+      expect(await screen.findByText('Movimento salvato. Mese aggiornato: novembre 2026')).toBeTruthy()
+    })
+
+    it('un\'entrata datata in novembre mostra lo stesso avviso, anche in modifica', async () => {
+      const id = await db.transactions.add({ date: '2026-11-30', amountCents: 50000, kind: 'income', categoryId: 'extra' })
+      const { user } = setup((await db.transactions.get(id))!)
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      expect(await screen.findByText('Movimento salvato. Mese aggiornato: novembre 2026')).toBeTruthy()
+    })
+
+    it('un movimento nel mese corrente mostra solo "Movimento salvato"', async () => {
+      const { user } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      expect(await screen.findByText('Movimento salvato')).toBeTruthy()
+      expect((await db.transactions.toArray())[0].date).toBe('2026-12-14')
+    })
+  })
+
+  // Spec transactions, requisito "Nuova entrata dal waffle"
+  it('con il tipo iniziale Entrata parte da "Entrata", con le sole categorie delle entrate e il focus sull\'importo', async () => {
+    const { user } = setup(undefined, 'income')
+    expect((screen.getByRole('radio', { name: 'Entrata' }) as HTMLInputElement).checked).toBe(true)
+    expect(document.activeElement).toBe(screen.getByLabelText('Importo (€)'))
+    expect(categoryOptions(await openCategories(user))).toEqual(INCOME_CATEGORIES.map((c) => c.name))
+  })
+
+  it('senza tipo iniziale, come dal FAB, parte da "Spesa"', () => {
+    setup()
+    expect((screen.getByRole('radio', { name: 'Spesa' }) as HTMLInputElement).checked).toBe(true)
   })
 })

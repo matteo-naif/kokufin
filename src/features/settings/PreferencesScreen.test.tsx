@@ -44,7 +44,7 @@ describe('PreferencesScreen', () => {
   it('nessuna violazione axe, anche con la somma sbagliata', async () => {
     const { user } = await setup()
     expect(await axeViolations()).toEqual([])
-    await replace(user, pct('Spese essenziali'), '40')
+    await replace(user, pct('Necessità'), '40')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
     await screen.findByRole('alert')
     expect(await axeViolations()).toEqual([])
@@ -61,40 +61,41 @@ describe('PreferencesScreen', () => {
     expect(screen.getByText(/Scegli quanta parte delle entrate.*suoni dei pulsanti/)).toBeTruthy()
   })
 
-  it('mostra i valori di default: 30 / 20 / 50, totale 100% e suoni attivi', async () => {
+  it('mostra i valori di default: 50 / 30 / 20, totale 100% e suoni attivi', async () => {
     await setup()
-    expect([pct('Spese essenziali').value, pct('Spese di piacere').value, pct('Risparmi').value]).toEqual(['30', '20', '50'])
+    expect([pct('Necessità').value, pct('Desideri').value, pct('Risparmio').value]).toEqual(['50', '30', '20'])
     expect(screen.getByText('Totale: 100%')).toBeTruthy()
     expect((screen.getByRole('switch', { name: 'Suoni' }) as HTMLInputElement).checked).toBe(true)
   })
 
-  it('mostra i valori salvati', async () => {
-    await db.settings.put({ id: 'default', idealPct: { essentials: 50, pleasure: 30, savings: 20 }, soundsEnabled: false })
+  // Spec settings, scenario "Percentuali già salvate": il nuovo default non cambia quelle salvate
+  it('mostra i valori salvati, anche se diversi dal default', async () => {
+    await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: false })
     await setup()
-    expect([pct('Spese essenziali').value, pct('Spese di piacere').value, pct('Risparmi').value]).toEqual(['50', '30', '20'])
+    expect([pct('Necessità').value, pct('Desideri').value, pct('Risparmio').value]).toEqual(['30', '20', '50'])
     expect((screen.getByRole('switch', { name: 'Suoni' }) as HTMLInputElement).checked).toBe(false)
   })
 
   it('con somma diversa da 100 blocca il salvataggio e mostra il totale corrente', async () => {
     const { user, onSaved } = await setup()
-    await replace(user, pct('Spese essenziali'), '40')
-    expect(screen.getByText('Totale: 110%')).toBeTruthy()
+    await replace(user, pct('Necessità'), '40')
+    expect(screen.getByText('Totale: 90%')).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
     expect(onSaved).not.toHaveBeenCalled()
     expect(await db.settings.count()).toBe(0)
     const error = screen.getByRole('alert')
-    expect(error.textContent).toMatch(/somma deve essere 100%.*110%/)
+    expect(error.textContent).toMatch(/somma deve essere 100%.*90%/)
     // errore associato al gruppo dei campi e focus sul primo campo
     expect(screen.getByRole('group', { name: 'Percentuali ideali' }).getAttribute('aria-describedby')).toContain(error.id)
-    expect(document.activeElement).toBe(pct('Spese essenziali'))
+    expect(document.activeElement).toBe(pct('Necessità'))
     expect(screen.queryByText('Impostazioni salvate')).toBeNull()
   })
 
   it.each(['', '2,5', '101'])('blocca il salvataggio con percentuale %j e mostra l\'errore sul campo', async (value) => {
     const { user, onSaved } = await setup()
-    const input = pct('Spese di piacere')
+    const input = pct('Desideri')
     await replace(user, input, value)
     await user.click(screen.getByRole('button', { name: 'Salva' }))
 
@@ -107,9 +108,9 @@ describe('PreferencesScreen', () => {
 
   it('salva percentuali e suoni disattivati, e la scelta resta salvata', async () => {
     const { user, onSaved } = await setup()
-    await replace(user, pct('Spese essenziali'), '50')
-    await replace(user, pct('Spese di piacere'), '30')
-    await replace(user, pct('Risparmi'), '20')
+    await replace(user, pct('Necessità'), '30')
+    await replace(user, pct('Desideri'), '20')
+    await replace(user, pct('Risparmio'), '50')
     await user.click(screen.getByRole('switch', { name: 'Suoni' }))
     expect((screen.getByRole('switch', { name: 'Suoni' }) as HTMLInputElement).checked).toBe(false)
     await user.click(screen.getByRole('button', { name: 'Salva' }))
@@ -118,7 +119,7 @@ describe('PreferencesScreen', () => {
     expect(await screen.findByText('Impostazioni salvate')).toBeTruthy()
     expect(await getSettings()).toEqual({
       id: 'default',
-      idealPct: { essentials: 50, pleasure: 30, savings: 20 },
+      idealPct: { essentials: 30, pleasure: 20, savings: 50 },
       soundsEnabled: false,
     })
   })
@@ -126,7 +127,7 @@ describe('PreferencesScreen', () => {
   it('la freccia Indietro torna indietro senza salvare; non c\'è il pulsante Annulla', async () => {
     const { user, onSaved, onBack } = await setup()
     expect(screen.queryByRole('button', { name: 'Annulla' })).toBeNull()
-    await replace(user, pct('Spese essenziali'), '10')
+    await replace(user, pct('Necessità'), '10')
     await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
 
     expect(onBack).toHaveBeenCalled()
