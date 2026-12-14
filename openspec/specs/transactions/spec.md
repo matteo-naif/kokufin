@@ -53,7 +53,7 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, descrizio
 
 #### Scenario: Scelta della categoria
 - **WHEN** l'utente apre il form di un nuovo movimento con tipo "Spesa"
-- **THEN** la categoria si sceglie da un menu a tendina con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Spese essenziali", "Spese di piacere")
+- **THEN** la categoria si sceglie da un menu a tendina con l'etichetta "Categoria", che parte da "Scegli una categoria" e divide le spese in due gruppi con il nome del bucket ("Necessità", "Desideri")
 - **AND** ogni voce ha l'icona della categoria prima del nome, è alta almeno 44 px e la voce scelta ha un segno di spunta
 - **AND** con TalkBack il campo chiuso è un solo elemento: per arrivare ai campi successivi non si scorrono le categorie una per una
 - **AND** con la lista aperta TalkBack legge il nome di ogni gruppo prima delle sue voci, e la scelta chiude la lista e riporta il focus sul campo
@@ -72,3 +72,29 @@ Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco 
 - **WHEN** l'utente elimina un movimento e conferma
 - **THEN** il movimento scompare e i totali del mese si aggiornano
 - **AND** compare il toast di successo "Movimento eliminato", annunciato dallo screen reader
+
+### Requirement: Movimento in un mese chiuso
+Il sistema SHALL avvisare quando un movimento salvato, nuovo o modificato, ha la data in un mese chiuso (un mese è chiuso dal giorno dopo il suo ultimo giorno). Il toast di successo dice "Movimento salvato. Mese aggiornato: <mese anno>" al posto di "Movimento salvato", e il riepilogo di quel mese include il movimento.
+
+#### Scenario: Spesa inserita dopo la chiusura
+- **WHEN** oggi è il 14 dicembre 2026 e l'utente salva una spesa datata 28 novembre 2026
+- **THEN** compare il toast di successo "Movimento salvato. Mese aggiornato: novembre 2026", annunciato dallo screen reader
+
+#### Scenario: Entrata inserita dopo la chiusura
+- **WHEN** oggi è il 14 dicembre 2026 e l'utente salva un'entrata datata 30 novembre 2026
+- **THEN** compare lo stesso toast, e il waffle di novembre ricalcola il valore della casella
+
+#### Scenario: Movimento nel mese aperto
+- **WHEN** l'utente salva un movimento datato nel mese corrente
+- **THEN** il toast dice solo "Movimento salvato"
+
+### Requirement: Nuova entrata dal waffle
+Il sistema SHALL aprire il form del nuovo movimento con il tipo "Entrata" già scelto quando l'utente tocca "Aggiungi entrata" nel waffle di un mese senza entrate. Il form resta quello di sempre: tipo, categoria e data si possono cambiare.
+
+#### Scenario: Form con il tipo Entrata
+- **WHEN** l'utente tocca "Aggiungi entrata"
+- **THEN** si apre il form del nuovo movimento con il segmento "Entrata" scelto, il menu delle categorie con le sole categorie delle entrate e il focus sul campo importo
+
+#### Scenario: Pulsante Aggiungi in basso
+- **WHEN** l'utente tocca il FAB "Aggiungi"
+- **THEN** il form si apre con il tipo "Spesa", come prima
