@@ -33,6 +33,7 @@ describe('handleBackButton', () => {
     dialog.close = vi.fn()
     const list = document.createElement('div')
     list.setAttribute('role', 'listbox')
+    list.setAttribute('data-open', '')
     const option = document.createElement('div')
     option.tabIndex = -1
     list.append(option)
@@ -48,6 +49,19 @@ describe('handleBackButton', () => {
     expect(dialog.close).not.toHaveBeenCalled()
     expect(back).not.toHaveBeenCalled()
     expect(CapacitorApp.exitApp).not.toHaveBeenCalled()
+  })
+
+  it('con la lista di un select chiusa ma ancora nel DOM torna indietro', () => {
+    // Base UI lascia la lista nel DOM con data-closed dopo averla chiusa
+    const list = document.createElement('div')
+    list.setAttribute('role', 'listbox')
+    list.setAttribute('data-closed', '')
+    document.body.append(list)
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+
+    handleBackButton(true)
+
+    expect(back).toHaveBeenCalledOnce()
   })
 
   it('senza dialog e con cronologia torna indietro', () => {

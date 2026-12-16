@@ -6,8 +6,9 @@ import { App as CapacitorApp } from '@capacitor/app'
  * Altrimenti torna indietro nella cronologia; dal mese (nessuna cronologia) chiude l'app, come in ogni app Android.
  */
 export function handleBackButton(canGoBack: boolean) {
-  // La lista di un select Base UI non è un <dialog>: si chiude con Esc, che Base UI gestisce
-  if (document.querySelector('[role="listbox"]')) {
+  // La lista di un select Base UI non è un <dialog>: si chiude con Esc, che Base UI gestisce.
+  // Dopo la prima apertura Base UI la lascia nel DOM con data-closed: conta solo quella aperta (data-open)
+  if (document.querySelector('[role="listbox"][data-open]')) {
     ;(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     return
   }
