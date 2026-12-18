@@ -71,16 +71,16 @@ function Harness({ onOpen = () => {}, onAddIncome = () => {} }: { onOpen?: (tx?:
 
 async function setup(onOpen?: (tx?: Transaction) => void, onAddIncome?: () => void) {
   render(<Harness onOpen={onOpen} onAddIncome={onAddIncome} />, { wrapper: IconProvider })
-  // Dati caricati: con entrate compaiono le zone del waffle, senza entrate il pulsante "Aggiungi entrata"
+  // Dati caricati: compaiono le righe dei bucket, anche senza entrate
   await vi.waitFor(() =>
-    expect(screen.queryByRole('list', { name: 'Zone delle entrate' }) ?? screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeTruthy(),
+    expect(screen.queryByRole('list', { name: 'Bucket del mese' })).toBeTruthy(),
   )
   return userEvent.setup()
 }
 
-/** Zona del waffle, cercata dalla frase letta dallo screen reader. */
+/** Riga di un bucket, cercata dalla frase letta dallo screen reader. */
 function zone(name: string) {
-  const list = screen.getByRole('list', { name: 'Zone delle entrate' })
+  const list = screen.getByRole('list', { name: 'Bucket del mese' })
   return within(list).getAllByRole('listitem').find((li) => li.querySelector('.sr-only')!.textContent!.startsWith(name))!
 }
 
@@ -203,52 +203,51 @@ describe('MonthScreen', () => {
     expect(document.activeElement).toBe(prev())
   })
 
-  // Spec monthly-overview, scenario "Waffle al posto delle barre"
-  it('mostra il waffle sopra le tab, fuori dai pannelli, senza barre né tacche', async () => {
+  // Spec monthly-overview, scenario "Barre al posto del waffle"
+  it('mostra le barre sopra le tab, fuori dai pannelli, senza griglia di caselle', async () => {
     await add('2026-11-01', 100000, 'salary', 'income')
     await add('2026-11-02', 25000, 'housing')
     await setup()
-    const zones = await screen.findByRole('list', { name: 'Zone delle entrate' })
-    expect(zones.closest('[role="tabpanel"]')).toBeNull()
-    expect(zones.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByRole('list', { name: 'Ripartizione delle entrate' })).toBeNull()
+    const rows = await screen.findByRole('list', { name: 'Bucket del mese' })
+    expect(rows.closest('[role="tabpanel"]')).toBeNull()
+    expect(rows.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(document.querySelector('[data-square]')).toBeNull()
     expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 250,00\u00a0€ su 500,00\u00a0€, restano 250,00\u00a0€')
   })
 
-  it('usa le percentuali salvate nelle impostazioni per le zone', async () => {
+  it('usa le percentuali salvate nelle impostazioni per i riquadri', async () => {
     await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: true })
     await add('2026-11-01', 100000, 'salary', 'income')
     await setup()
-    const sizes = ['Necessità', 'Desideri', 'Risparmio'].map((n) => zone(n).querySelectorAll('[data-square]').length)
-    expect(sizes).toEqual([30, 20, 50])
+    const widths = ['Necessità', 'Desideri', 'Risparmio'].map((n) => zone(n).querySelector<HTMLElement>('[data-box]')!.style.width)
+    expect(widths).toEqual(['30%', '20%', '50%'])
   })
 
-  // Spec monthly-overview, requisiti "Zona Risparmio nel mese aperto" e "nel mese chiuso"
-  it('il mese corrente è aperto e il mese passato è chiuso', async () => {
+  // Spec monthly-overview, requisito "Mese chiuso": stessi testi a mese aperto e a mese chiuso
+  it('il mese chiuso ha gli stessi testi del mese aperto', async () => {
     await add('2026-10-01', 200000, 'salary', 'income')
     await add('2026-10-02', 90000, 'housing')
     await add('2026-10-03', 50000, 'restaurants')
     await add('2026-11-01', 200000, 'salary', 'income')
     const user = await setup()
-    expect(zone('Risparmio').textContent).toContain('Rimasto finora 2.000,00\u00a0€')
+    expect(zone('Risparmio').textContent).toContain("+1.600,00\u00a0€ sull'obiettivo")
 
     await pick(user, 'Ottobre 2026')
-    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain('Risparmio 600,00\u00a0€'))
-    expect(zone('Risparmio').textContent).toContain('30% delle entrate, obiettivo raggiunto')
+    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain("+200,00\u00a0€ sull'obiettivo"))
   })
 
   // Spec monthly-overview, requisito "Mese senza entrate"
-  it('senza entrate: griglia vuota, spese registrate e "Aggiungi entrata"', async () => {
+  it('senza entrate: obiettivi non calcolabili e "Aggiungi entrata"', async () => {
     await add('2026-11-02', 12000, 'housing')
     const onAddIncome = vi.fn()
     const user = await setup(undefined, onAddIncome)
-    await vi.waitFor(() => expect(screen.getByText(/Spese registrate: 120,00/)).toBeTruthy())
-    expect(screen.queryByRole('list', { name: 'Zone delle entrate' })).toBeNull()
+    await vi.waitFor(() => expect(screen.getByText('Nessuna entrata: obiettivi non calcolabili')).toBeTruthy())
+    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 120,00\u00a0€')
     await user.click(screen.getByRole('button', { name: 'Aggiungi entrata' }))
     expect(onAddIncome).toHaveBeenCalled()
   })
 
-  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e waffle visibili', async () => {
+  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e barre visibili', async () => {
     await add('2026-10-01', 100000, 'salary', 'income')
     await add('2026-10-05', 2500, 'restaurants')
     const user = await setup()
@@ -373,7 +372,7 @@ describe('MonthScreen', () => {
 
     expect(screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeNull()
     expect(screen.queryByText('Nessun movimento in questo mese.')).toBeNull()
-    expect(await screen.findByRole('list', { name: 'Zone delle entrate' })).toBeTruthy()
+    expect(await screen.findByRole('list', { name: 'Bucket del mese' })).toBeTruthy()
   })
 
   it('swipe a sinistra mostra il mese successivo, swipe a destra il precedente', async () => {

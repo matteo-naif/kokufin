@@ -31,7 +31,7 @@ function App() {
  */
 interface NavState {
   monthDepth: number | null
-  /** Tipo iniziale del nuovo movimento: "Aggiungi entrata" del waffle apre il form con "Entrata". */
+  /** Tipo iniziale del nuovo movimento: "Aggiungi entrata" del riepilogo del mese apre il form con "Entrata". */
   kind?: Transaction['kind']
 }
 

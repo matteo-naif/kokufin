@@ -7,11 +7,11 @@ Mostra il riepilogo di un mese: le entrate, le barre dei bucket con il confronto
 ## Requirements
 
 ### Requirement: Viste del mese
-Il sistema SHALL mostrare sotto il waffle due tab: "Movimenti", con l'elenco movimenti, e "Categorie", con la ripartizione per categoria (`specs/category-breakdown`). Il waffle resta fuori dalle tab ed è sempre visibile: dice quanto si può ancora spendere, e serve anche guardando le categorie, per capire dove intervenire. Le tab separano due letture dello stesso dettaglio, in ordine di tempo o per categoria, come vuole Material. "Movimenti" è la tab di partenza. Il mese selezionato è lo stesso per entrambe. Scorrendo la pagina la riga delle tab resta fissa in alto (sticky), così con un elenco lungo si cambia vista senza tornare su. In Material lo swipe orizzontale sul contenuto passa da una tab all'altra; qui cambia mese, perché il mese è la navigazione più usata e le tab sono solo due, a un tocco di distanza.
+Il sistema SHALL mostrare sotto le barre dei bucket due tab: "Movimenti", con l'elenco movimenti, e "Categorie", con la ripartizione per categoria (`specs/category-breakdown`). Le barre restano fuori dalle tab e sono sempre visibili: dicono quanto si può ancora spendere, e servono anche guardando le categorie, per capire dove intervenire. Le tab separano due letture dello stesso dettaglio, in ordine di tempo o per categoria, come vuole Material. "Movimenti" è la tab di partenza. Il mese selezionato è lo stesso per entrambe. Scorrendo la pagina la riga delle tab resta fissa in alto (sticky), così con un elenco lungo si cambia vista senza tornare su. In Material lo swipe orizzontale sul contenuto passa da una tab all'altra; qui cambia mese, perché il mese è la navigazione più usata e le tab sono solo due, a un tocco di distanza.
 
 #### Scenario: Cambio tab
 - **WHEN** l'utente passa da "Movimenti" a "Categorie"
-- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, waffle e "+" restano visibili
+- **THEN** la vista mostra la ripartizione dello stesso mese, e intestazione, barre dei bucket e "+" restano visibili
 
 #### Scenario: Tab fisse in alto
 - **WHEN** l'utente scorre un elenco più lungo dello schermo
@@ -52,7 +52,7 @@ Il sistema SHALL mostrare nella tab "Movimenti" l'elenco dei movimenti del mese,
 - **AND** l'icona è decorativa: lo screen reader legge solo categoria, descrizione e importo
 
 ### Requirement: Separatore delle migliaia
-Il sistema SHALL scrivere ogni importo in euro con il punto come separatore delle migliaia e la virgola per i decimali, da 1.000 € in su, in tutta l'app: elenco movimenti, intestazione del waffle, intestazioni e testi di stato delle zone, sezione "Oltre le entrate" e vista Categorie.
+Il sistema SHALL scrivere ogni importo in euro con il punto come separatore delle migliaia e la virgola per i decimali, da 1.000 € in su, in tutta l'app: elenco movimenti, riga delle Entrate e suo avviso, testi di stato e "speso / obiettivo" dei bucket, vista Categorie.
 
 #### Scenario: Importo di quattro cifre
 - **WHEN** un movimento vale 1234,50 €
@@ -63,8 +63,12 @@ Il sistema SHALL scrivere ogni importo in euro con il punto come separatore dell
 - **THEN** l'elenco mostra "999,99 €", senza separatore
 
 #### Scenario: Importo negativo
-- **WHEN** nel mese corrente le spese superano le entrate di 1500 €
-- **THEN** l'intestazione della zona Risparmio dice "Rimasto finora −1.500,00 €", con il segno meno tipografico
+- **WHEN** il mese ha 1.000 € di entrate e 2.500 € di spese
+- **THEN** la riga del Risparmio dice "−1.500,00 € / 200,00 €", con il segno meno tipografico
+
+#### Scenario: Avviso delle Entrate oltre mille
+- **WHEN** il mese ha 1.000 € di entrate, 1.200 € di spese Necessità e 1.200 € di spese Desideri
+- **THEN** sotto le Entrate c'è "Hai speso 1.400,00 € più delle entrate"
 
 ### Requirement: Vai al mese
 Il sistema SHALL permettere di scegliere un mese qualsiasi dal titolo della schermata del mese. Il titolo è un pulsante con una freccia in giù accanto al nome del mese. Sotto il titolo restano le frecce del mese precedente e successivo. Il tocco apre il dialog "Vai al mese": l'anno con le frecce per l'anno precedente e il successivo, e sotto i 12 mesi in tre colonne. Non ci sono limiti né sul passato né sul futuro.
@@ -121,8 +125,48 @@ Il sistema SHALL permettere di scegliere un mese qualsiasi dal titolo della sche
 - **WHEN** la dimensione del carattere è al 200% o la larghezza è 320 px
 - **THEN** il dialog resta leggibile senza scorrimento orizzontale e ogni mese e freccia ha un'area di tocco di almeno 44 × 44 px
 
-### Requirement: Riepilogo del mese con il waffle
-Il sistema SHALL mostrare, per il mese selezionato, la regola delle tre zone in un'unica figura, il waffle, al posto delle tre barre dei bucket. Non ci sono altre visualizzazioni della regola nel dettaglio del mese. I bucket si chiamano "Necessità", "Desideri" e "Risparmio" ovunque compaiano. Gli importi negativi usano il segno meno tipografico (−, U+2212).
+### Requirement: Mese chiuso
+Il sistema SHALL considerare chiuso un mese dal giorno dopo il suo ultimo giorno, senza azioni dell'utente. Il mese corrente e i mesi futuri sono aperti. Un movimento salvato dopo la chiusura aggiorna il mese. Il riepilogo del mese ha gli stessi testi a mese aperto e a mese chiuso.
+
+#### Scenario: Ultimo giorno del mese
+- **WHEN** oggi è il 31 dicembre 2026 e l'utente salva una spesa datata 31 dicembre 2026
+- **THEN** dicembre 2026 è ancora aperto e il toast dice solo "Movimento salvato"
+
+#### Scenario: Movimento aggiunto dopo la chiusura
+- **WHEN** l'utente salva una spesa di 50 € datata in novembre 2026, che è chiuso
+- **THEN** le barre e i testi di novembre includono la spesa
+- **AND** compare l'avviso "Mese aggiornato" descritto in `specs/transactions`
+
+### Requirement: Mese senza entrate
+Il sistema SHALL mostrare, quando le entrate del mese sono zero, "Entrate 0,00 €" e sotto "Nessuna entrata: obiettivi non calcolabili". Necessità e Desideri mostrano solo l'importo speso, senza barra, riquadro né riga secondaria. Il Risparmio dice "Non calcolabile". Sotto c'è il pulsante "Aggiungi entrata". Non usa stime dai mesi precedenti.
+
+#### Scenario: Stipendio non ancora inserito
+- **WHEN** il mese ha 100 € di spese Necessità e nessuna entrata
+- **THEN** sotto le Entrate c'è "Nessuna entrata: obiettivi non calcolabili"
+- **AND** Necessità dice "100,00 €", Desideri "0,00 €" e Risparmio "Non calcolabile", senza barre né riquadri
+
+#### Scenario: Pulsante Aggiungi entrata
+- **WHEN** l'utente tocca "Aggiungi entrata"
+- **THEN** si apre il form del nuovo movimento con il tipo "Entrata" già scelto
+
+### Requirement: Aggiornamento delle entrate
+Il sistema SHALL ricalcolare scala, riquadri e barre ogni volta che cambiano le entrate del mese, comprese le entrate di categoria Rimborsi. Il passaggio delle barre e dei riquadri alla nuova larghezza è una transizione breve; con la riduzione delle animazioni attiva il cambio è immediato.
+
+#### Scenario: Entrata extra a metà mese
+- **WHEN** il mese ha 2.000 € di entrate e 500 € di spese Necessità al 50%, e l'utente aggiunge un'entrata di 500 €
+- **THEN** le Entrate dicono "2.500,00 €" e Necessità dice "500,00 € / 1.250,00 €"
+- **AND** la barra di Necessità passa dal 25% al 20% della larghezza con una transizione breve, e il riquadro resta al 50%
+
+#### Scenario: Rimborso
+- **WHEN** il mese ha 2.000 € di entrate e l'utente registra un'entrata di 50 € con categoria "Rimborsi"
+- **THEN** le entrate diventano 2.050,00 € e gli obiettivi si ricalcolano; le spese restano quelle di prima
+
+#### Scenario: Riduzione delle animazioni
+- **WHEN** la riduzione delle animazioni è attiva e cambiano le entrate
+- **THEN** barre e riquadri passano alla nuova larghezza senza transizione
+
+### Requirement: Riepilogo del mese con le barre
+Il sistema SHALL mostrare, per il mese selezionato, la riga delle Entrate e una riga con una barra per ognuno dei tre bucket, in ordine Necessità, Desideri, Risparmio. Non ci sono altre visualizzazioni della regola nel dettaglio del mese. I bucket si chiamano "Necessità", "Desideri" e "Risparmio" ovunque compaiano. Gli importi negativi usano il segno meno tipografico (−, U+2212).
 
 #### Scenario: Mese di default
 - **WHEN** l'utente apre l'app
@@ -161,191 +205,144 @@ Il sistema SHALL mostrare, per il mese selezionato, la regola delle tre zone in 
 - **WHEN** il mese mostrato non è quello corrente
 - **THEN** accanto alle frecce compare il pulsante "Mese corrente", che riporta al mese corrente. Il testo è corto perché stia sulla stessa riga delle frecce, e lo screen reader legge lo stesso testo
 
-#### Scenario: Waffle al posto delle barre
+#### Scenario: Barre al posto del waffle
 - **WHEN** il mese ha entrate
-- **THEN** sopra le tab c'è il waffle e non ci sono barre dei bucket né tacche
+- **THEN** sopra le tab ci sono la riga delle Entrate e le tre barre dei bucket, senza griglia di caselle né tacche
 
-### Requirement: Zone del waffle
-Il sistema SHALL mostrare una griglia dle 100 caselle, che valgono insieme le entrate del mese: 1 casella = entrate ÷ 100. La griglia ha tre zone, in ordine Necessità, Desideri, Risparmio, ognuna di tante caselle quanto vale la sua percentuale delle impostazioni. Le caselle sono rettangoli larghi il doppio della loro altezza. Ogni zona comincia su una riga nuova di 10 caselle e ha un'intestazione con nome · percentuale e un importo. Sopra la griglia ci sono le entrate e "1 casella = X €".
+### Requirement: Testi di stato dei bucket di spesa
+Il sistema SHALL mostrare a destra del nome di Necessità e Desideri "Restano Z", con Z il minore tra obiettivo − speso e entrate − tutte le spese, mai sotto zero. Se lo speso supera l'obiettivo, al suo posto mostra l'icona di avviso e "Sforato di Z", con Z = speso − obiettivo. L'obiettivo è percentuale × entrate. Sotto il testo di stato, in testo secondario, c'è "speso / obiettivo". I testi sono gli stessi a mese aperto e a mese chiuso.
 
-#### Scenario: Inizio mese
-- **WHEN** il mese corrente ha 2.000 € di entrate, nessuna spesa e percentuali 50 / 30 / 20
-- **THEN** sopra la griglia ci sono "Entrate 2.000,00 €" e "1 casella = 20,00 €"
-- **AND** le zone sono Necessità (righe 1–5), Desideri (righe 6–8) e Risparmio (righe 9–10), e insieme formano una griglia 10×10
-- **AND** tutte le 100 caselle sono vuote, color crema con il bordo, e ognuna è larga il doppio della sua altezza
-- **AND** le intestazioni sono "Necessità · 50%" con "0,00 € / 1.000,00 €", "Desideri · 30%" con "0,00 € / 600,00 €" e "Risparmio · 20%" con "Rimasto finora 2.000,00 €"
-- **AND** sotto le zone ci sono "Restano 1.000,00 €", "Restano 600,00 €" e "Zona risparmio intatta"
-
-#### Scenario: Percentuali non multiple di 10
-- **WHEN** le percentuali sono 35 / 25 / 40
-- **THEN** Necessità ha 35 caselle su 4 righe, l'ultima con 5 caselle; Desideri comincia su una riga nuova con 25 caselle; Risparmio comincia su una riga nuova con 40 caselle
-
-#### Scenario: Zona allo 0%
-- **WHEN** le percentuali sono 70 / 0 / 30
-- **THEN** la zona Desideri non ha caselle, ma mostra intestazione "Desideri · 0%" e testo di stato
-
-### Requirement: Riempimento delle caselle
-Il sistema SHALL riempire le caselle in proporzione esatta alla spesa, senza arrotondare: una zona occupa tante caselle quanto vale spesa ÷ valore di una casella, a partire dalla sua prima casella. L'ultima casella di una zona si riempie da sinistra per la parte frazionaria. Le caselle non spese sono il rimasto: 100 − caselle spese. Gli importi in euro scritti vengono sempre dai movimenti, mai dal numero di caselle.
-
-#### Scenario: Spesa minore di una casella
-- **WHEN** il mese ha 2.000 € di entrate e una sola spesa Necessità di 5 €
-- **THEN** la prima casella di Necessità è piena da sinistra per un quarto della sua larghezza e le altre 99 sono vuote
-- **AND** l'intestazione di Necessità dice "5,00 € / 1.000,00 €"
-
-#### Scenario: Importi dai dati
-- **WHEN** il mese ha 3.000 € di entrate e 333,33 € di spese Desideri
-- **THEN** Desideri occupa 11 caselle piene e la dodicesima piena per l'11,1%
-- **AND** l'intestazione di Desideri dice "333,33 € / 900,00 €", non un importo ricavato dalle caselle
-
-#### Scenario: Partenza delle zone
-- **WHEN** il mese ha spese Necessità e Desideri entro i budget, con percentuali 50 / 30 / 20
-- **THEN** Necessità si riempie dalla casella 1 e Desideri dalla casella 51
-
-### Requirement: Sforamento a cascata
-Il sistema SHALL mettere le caselle di una zona oltre il suo budget nelle prime caselle con spazio libero delle zone successive, mai di quelle precedenti, prima lo sforamento di Necessità e poi quello di Desideri. Solo quando le zone successive sono piene, le caselle rimaste prendono le prime caselle con spazio libero dall'inizio della griglia. Le caselle dello sforamento sono a righe diagonali, nel colore della zona e in crema.
-
-#### Scenario: Sforamento di Necessità fino al Risparmio
-- **WHEN** il mese ha 2.000 € di entrate, 1.300 € di spese Necessità, 500 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** Necessità riempie le caselle 1–50, Desideri le caselle 51–75, e le 15 caselle in più di Necessità occupano le caselle 76–90 a righe diagonali
-- **AND** le caselle 91–100 restano vuote
-- **AND** sotto Necessità c'è l'icona di avviso con "300,00 € oltre il 50%"
-- **AND** sotto Desideri c'è "Restano 100,00 €"
-- **AND** la zona Risparmio dice "Rimasto finora 200,00 €" e "Zona risparmio intaccata di 200,00 €"
-
-#### Scenario: Sforamento di Necessità e Desideri
-- **WHEN** il mese ha 2.000 € di entrate, 1.100 € di spese Necessità, 700 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** le 5 caselle in più di Necessità occupano le caselle 81–85 e le 5 in più di Desideri le caselle 86–90, tutte a righe diagonali
-
-#### Scenario: Ritorno all'inizio della griglia
-- **WHEN** il mese ha 2.000 € di entrate, 200 € di spese Necessità, 1.700 € di spese Desideri e percentuali 50 / 30 / 20
-- **THEN** Desideri riempie le caselle 51–80; delle 55 caselle in più, 20 occupano le caselle 81–100 e 35 le caselle 11–45, tutte a righe diagonali
-- **AND** le caselle 46–50 restano vuote
-- **AND** sotto Desideri c'è l'icona di avviso con "1.100,00 € oltre il 30%"
-
-#### Scenario: Zona al limite
-- **WHEN** le spese Necessità sono uguali al budget della zona
-- **THEN** la zona è piena, senza caselle a righe diagonali, e sotto c'è "Restano 0,00 €" senza icona
-
-### Requirement: Testi di stato di Necessità e Desideri
-Il sistema SHALL mostrare sotto Necessità e Desideri "Restano X €", con X il minore tra budget della zona − speso e entrate − tutte le spese, mai sotto zero. Se lo speso supera il budget, al suo posto mostra l'icona di avviso e "X € oltre il P%", con X = speso − budget e P la percentuale della zona. Il budget è percentuale × entrate.
+#### Scenario: Entro l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate, 100 € di spese Necessità, 100 € di spese Desideri e percentuali 50 / 30 / 20
+- **THEN** Necessità dice "Restano 400,00 €" e sotto "100,00 € / 500,00 €"
+- **AND** Desideri dice "Restano 200,00 €" e sotto "100,00 € / 300,00 €"
 
 #### Scenario: Restano limitati dai soldi rimasti
-- **WHEN** il mese ha 1.000 € di entrate, 850 € di spese Necessità, nessuna spesa Desideri e percentuali 50 / 30 / 20
-- **THEN** sotto Desideri c'è "Restano 150,00 €" e non 300,00 €, perché restano 150 € di entrate
+- **WHEN** il mese ha 1.000 € di entrate, 900 € di spese Necessità, nessuna spesa Desideri e percentuali 50 / 30 / 20
+- **THEN** Desideri dice "Restano 100,00 €" e non 300,00 €, perché restano 100 € di entrate
 
-#### Scenario: Zona oltre il budget
-- **WHEN** il mese ha 2.000 € di entrate e 1.100 € di spese Necessità, con Necessità al 50%
-- **THEN** sotto Necessità ci sono l'icona di avviso e "100,00 € oltre il 50%"
+#### Scenario: Oltre l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate e 900 € di spese Necessità, con Necessità al 50%
+- **THEN** Necessità ha l'icona di avviso e "Sforato di 400,00 €", e sotto "900,00 € / 500,00 €"
 
-### Requirement: Spese oltre le entrate
-Il sistema SHALL mostrare, quando le spese superano le entrate, la sezione "Oltre le entrate" sotto la griglia. Ha una casella rossa per ogni casella di spesa oltre il 100°, fino a 10 (una riga), con l'ultima riempita da sinistra per la parte frazionaria. Ha sempre il testo "+X € oltre le entrate", con X = spese − entrate. Oltre le 10 caselle la riga resta piena.
+#### Scenario: Speso uguale all'obiettivo
+- **WHEN** le spese Necessità sono uguali al suo obiettivo
+- **THEN** Necessità dice "Restano 0,00 €", senza icona di avviso, e la barra non è rossa
 
-#### Scenario: Oltre le entrate entro una riga
-- **WHEN** il mese ha 2.000 € di entrate, 1.500 € di spese Necessità e 600 € di spese Desideri
-- **THEN** la griglia è piena e sotto c'è la sezione "Oltre le entrate" con 5 caselle rosse e il testo "+100,00 € oltre le entrate"
-- **AND** la zona Risparmio dice "Rimasto finora −100,00 €"
+#### Scenario: Mese chiuso
+- **WHEN** un mese chiuso ha 1.000 € di entrate e 100 € di spese Necessità al 50%
+- **THEN** Necessità dice "Restano 400,00 €", come a mese aperto
 
-#### Scenario: Oltre le entrate per più di una riga
-- **WHEN** il mese ha 2.000 € di entrate, 1.800 € di spese Necessità e 600 € di spese Desideri
-- **THEN** la sezione "Oltre le entrate" ha una riga piena di 10 caselle rosse e il testo "+400,00 € oltre le entrate"
+### Requirement: Avviso delle spese oltre le entrate
+Il sistema SHALL mostrare, quando le spese superano le entrate, l'icona di avviso e "Hai speso Z più delle entrate" sotto l'importo delle Entrate, nel colore del testo principale, con Z = spese − entrate. Z è lo stesso valore, cambiato di segno, del Risparmio negativo.
+
+#### Scenario: Spese oltre le entrate
+- **WHEN** il mese ha 1.000 € di entrate, 800 € di spese Necessità e 800 € di spese Desideri
+- **THEN** sotto "1.000,00 €" delle Entrate ci sono l'icona di avviso e "Hai speso 600,00 € più delle entrate"
+- **AND** la riga del Risparmio dice "−600,00 € / 200,00 €"
 
 #### Scenario: Spese entro le entrate
 - **WHEN** le spese del mese non superano le entrate
-- **THEN** la sezione "Oltre le entrate" non compare
+- **THEN** sotto le Entrate non c'è nessun avviso
 
-### Requirement: Zona Risparmio nel mese aperto
-Il sistema SHALL mostrare, nel mese aperto, l'intestazione "Rimasto finora X €" con X = entrate − tutte le spese, anche negativo. Sotto c'è "Zona risparmio intatta" se le spese non superano i budget di Necessità e Desideri insieme. Altrimenti c'è "Zona risparmio intaccata di X €", con X = spese − i due budget, al massimo il budget del Risparmio.
+### Requirement: Scala e riquadro delle barre
+Il sistema SHALL disegnare tutte le barre su una sola scala: il 100% della larghezza vale le entrate del mese. Ogni bucket ha un riquadro con il bordo, largo quanto il suo obiettivo e allineato a sinistra. La barra parte da sinistra ed è larga quanto il suo importo. Una barra oltre le entrate si ferma al 100% e sfuma a destra. Non ci sono tacche.
 
-#### Scenario: Zona intatta
-- **WHEN** il mese corrente ha 2.000 € di entrate e 1.500 € di spese, con percentuali 50 / 30 / 20
-- **THEN** la zona Risparmio dice "Rimasto finora 500,00 €" e "Zona risparmio intatta"
+#### Scenario: Sotto l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate, 100 € di spese Necessità e percentuali 50 / 30 / 20
+- **THEN** il riquadro di Necessità è largo il 50% e la sua barra il 10%, ed entrambi partono da sinistra
 
-#### Scenario: Zona intaccata oltre le entrate
-- **WHEN** il mese corrente ha 2.000 € di entrate e 2.400 € di spese, con percentuali 50 / 30 / 20
-- **THEN** la zona Risparmio dice "Rimasto finora −400,00 €" e "Zona risparmio intaccata di 400,00 €"
+#### Scenario: Risparmio oltre l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate, nessuna spesa e Risparmio al 20%
+- **THEN** il riquadro del Risparmio è largo il 20% e la barra il 100%, oltre il riquadro, senza sfumatura
 
-### Requirement: Mese chiuso
-Il sistema SHALL considerare chiuso un mese dal giorno dopo il suo ultimo giorno, senza azioni dell'utente. Il mese corrente e i mesi futuri sono aperti. Un movimento salvato dopo la chiusura aggiorna il mese.
+#### Scenario: Stessa scala per tutte le barre
+- **WHEN** il mese ha 300 € di spese Necessità e 300 € di spese Desideri
+- **THEN** le due barre hanno la stessa lunghezza
 
-#### Scenario: Ultimo giorno del mese
-- **WHEN** oggi è il 31 dicembre 2026
-- **THEN** dicembre 2026 è ancora aperto e la zona Risparmio dice "Rimasto finora"
+#### Scenario: Barra oltre le entrate
+- **WHEN** il mese ha 1.000 € di entrate e 1.200 € di spese Necessità
+- **THEN** la barra di Necessità è larga il 100% e sfuma verso l'estremità destra
 
-#### Scenario: Movimento aggiunto dopo la chiusura
-- **WHEN** l'utente salva una spesa di 50 € datata in novembre 2026, che è chiuso
-- **THEN** il waffle e i testi di novembre includono la spesa
-- **AND** compare l'avviso "Mese aggiornato" descritto in `specs/transactions`
+#### Scenario: Barra uguale alle entrate
+- **WHEN** il mese ha 1.000 € di entrate e 1.000 € di spese Necessità
+- **THEN** la barra di Necessità è larga il 100%, senza sfumatura
 
-### Requirement: Zona Risparmio nel mese chiuso
-Il sistema SHALL mostrare, nel mese chiuso, l'intestazione "Risparmio X €", con X = entrate − tutte le spese: tutto il crema, anche in Necessità e Desideri, è risparmio. Sotto dice "P% delle entrate, obiettivo raggiunto" se il risparmio è almeno la percentuale della zona, altrimenti "P% delle entrate, sotto il Q%", con Q la percentuale della zona. P è troncata all'intero.
+#### Scenario: Obiettivo allo 0%
+- **WHEN** le percentuali sono 70 / 0 / 30 e il mese non ha spese Desideri
+- **THEN** la riga Desideri ha il nome, "Restano 0,00 €" e "0,00 € / 0,00 €", con un riquadro di larghezza zero
 
-#### Scenario: Mese chiuso in regola
-- **WHEN** oggi è il 14 dicembre 2026 e novembre 2026 ha 2.000 € di entrate, 900 € di spese Necessità, 500 € di spese Desideri e Risparmio al 20%
-- **THEN** la zona Risparmio di novembre dice "Risparmio 600,00 €" e "30% delle entrate, obiettivo raggiunto"
+### Requirement: Righe dei bucket
+Il sistema SHALL mostrare in ogni riga di bucket il nome a sinistra, senza percentuale, e a destra il testo di stato con sotto, in testo secondario, "speso / obiettivo" (per il Risparmio "risparmio / obiettivo"). Sotto c'è la barra con il suo riquadro. La riga delle Entrate ha il nome e l'importo, senza barra.
 
-#### Scenario: Mese chiuso sotto l'obiettivo
-- **WHEN** un mese chiuso ha 2.000 € di entrate, 1.604 € di spese e Risparmio al 20%
-- **THEN** la zona Risparmio dice "Risparmio 396,00 €" e "19% delle entrate, sotto il 20%"
+#### Scenario: Riga di un bucket
+- **WHEN** il mese ha 1.000 € di entrate e 100 € di spese Desideri al 30%
+- **THEN** la riga Desideri ha a sinistra "Desideri", a destra "Restano 200,00 €" e sotto "100,00 € / 300,00 €", e sotto la barra
+- **AND** non compare "30%"
 
-### Requirement: Mese senza entrate
-Il sistema SHALL mostrare, quando le entrate del mese sono zero, la griglia dle 100 caselle vuota con il bordo tratteggiato, senza intestazioni di zona né testi di stato, e sotto il testo "Spese registrate: X €. Aggiungi le entrate del mese per vedere la divisione." con il pulsante "Aggiungi entrata". Non usa stime dai mesi precedenti.
+### Requirement: Testi di stato del Risparmio
+Il sistema SHALL calcolare il Risparmio come entrate − spese Necessità − spese Desideri, anche negativo. Sopra l'obiettivo mostra "+Z sull'obiettivo", con Z = risparmio − obiettivo. Uguale all'obiettivo mostra "Obiettivo raggiunto". Sotto l'obiettivo, anche negativo, mostra l'icona di avviso e "Mancano Z", con Z = obiettivo − risparmio. I testi sono gli stessi a mese aperto e a mese chiuso.
 
-#### Scenario: Stipendio non ancora inserito
-- **WHEN** il mese ha 120 € di spese e nessuna entrata
-- **THEN** la griglia è vuota a bordo tratteggiato con il testo "Spese registrate: 120,00 €. Aggiungi le entrate del mese per vedere la divisione."
-- **AND** non compaiono "1 casella = X €" né la sezione "Oltre le entrate"
+#### Scenario: Sopra l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate, 100 € di spese Necessità, 100 € di spese Desideri e Risparmio al 20%
+- **THEN** il Risparmio dice "+600,00 € sull'obiettivo" e sotto "800,00 € / 200,00 €"
 
-#### Scenario: Pulsante Aggiungi entrata
-- **WHEN** l'utente tocca "Aggiungi entrata"
-- **THEN** si apre il form del nuovo movimento con il tipo "Entrata" già scelto
+#### Scenario: Inizio mese
+- **WHEN** il mese corrente ha 1.000 € di entrate e nessuna spesa, con Risparmio al 20%
+- **THEN** il Risparmio dice "+800,00 € sull'obiettivo", anche se il mese non è finito
 
-### Requirement: Aggiornamento delle entrate
-Il sistema SHALL ricalcolare valore della casella e griglia ogni volta che cambiano le entrate del mese, comprese le entrate di categoria Rimborsi. Il passaggio delle caselle dal vecchio al nuovo riempimento è una transizione breve; con la riduzione delle animazioni attiva il cambio è immediato.
+#### Scenario: Obiettivo raggiunto
+- **WHEN** il mese ha 1.000 € di entrate, 800 € di spese e Risparmio al 20%
+- **THEN** il Risparmio dice "Obiettivo raggiunto", senza icona di avviso
 
-#### Scenario: Entrata extra a metà mese
-- **WHEN** il mese ha 2.000 € di entrate e 500 € di spese Necessità, e l'utente aggiunge un'entrata di 500 €
-- **THEN** il waffle dice "Entrate 2.500,00 €" e "1 casella = 25,00 €", e Necessità passa da 25 a 20 caselle con una transizione breve
-- **AND** il budget di Necessità diventa 1.250,00 €
+#### Scenario: Sotto l'obiettivo
+- **WHEN** il mese ha 1.000 € di entrate, 900 € di spese Necessità e Risparmio al 20%
+- **THEN** il Risparmio ha l'icona di avviso e "Mancano 100,00 €", e sotto "100,00 € / 200,00 €"
+- **AND** la barra del Risparmio è rossa a righe diagonali
 
-#### Scenario: Rimborso
-- **WHEN** il mese ha 2.000 € di entrate e l'utente registra un'entrata di 50 € con categoria "Rimborsi"
-- **THEN** le entrate diventano 2.050,00 € e la casella vale 20,50 €; le spese restano quelle di prima
+#### Scenario: Risparmio negativo
+- **WHEN** il mese ha 1.000 € di entrate, 800 € di spese Necessità, 800 € di spese Desideri e Risparmio al 20%
+- **THEN** il Risparmio ha l'icona di avviso e "Mancano 800,00 €", e sotto "−600,00 € / 200,00 €"
+- **AND** il riquadro del Risparmio è vuoto, con il bordo rosso
 
-#### Scenario: Riduzione delle animazioni
-- **WHEN** la riduzione delle animazioni è attiva e cambiano le entrate
-- **THEN** la griglia passa al nuovo riempimento senza transizione
+### Requirement: Colori delle barre
+Il sistema SHALL colorare le barre con token del tema, non con valori nel componente. Riempimento normale `#B07C52` per i tre bucket. Bordo del riquadro `#857768`. Una barra in stato negativo (bucket oltre l'obiettivo, Risparmio positivo sotto l'obiettivo) è tutta a righe diagonali nel rosso Errore `#991B1B`, anche dentro il riquadro. Il Risparmio sotto l'obiettivo, a zero o negativo, non ha barra: il suo riquadro ha il bordo rosso continuo.
 
-### Requirement: Colori del waffle
-Il sistema SHALL colorare il waffle con token del tema, non con valori nel componente. Tema chiaro: Necessità `#5C3A21`, Desideri `#B07C52`, caselle vuote `#F3EDE4` con bordo `#B07C52` al 50%. Tema scuro: Necessità `#F3EDE4`, Desideri `#B07C52`, caselle vuote con il solo bordo. Le righe diagonali alternano il colore della zona a crema (sfondo nel tema scuro). Le caselle oltre le entrate usano il rosso Errore del design system.
+#### Scenario: Bucket entro l'obiettivo
+- **WHEN** Necessità e Desideri sono entro l'obiettivo e il Risparmio è sopra
+- **THEN** le tre barre sono `#B07C52` e i riquadri hanno il bordo `#857768`
 
-#### Scenario: Tema chiaro
-- **WHEN** il waffle è mostrato nel tema chiaro con spese in tutte e due le zone e uno sforamento di Necessità
-- **THEN** le caselle di Necessità sono `#5C3A21`, quelle di Desideri `#B07C52`, quelle vuote `#F3EDE4` con bordo, e lo sforamento è a righe `#5C3A21` e `#F3EDE4`
+#### Scenario: Bucket oltre l'obiettivo
+- **WHEN** Necessità supera l'obiettivo
+- **THEN** tutta la barra di Necessità, anche la parte dentro il riquadro, è a righe diagonali rosse
 
-#### Scenario: Tema scuro
-- **WHEN** il waffle è mostrato nel tema scuro con spese in tutte e due le zone e uno sforamento di Necessità
-- **THEN** le caselle di Necessità sono `#F3EDE4`, quelle di Desideri `#B07C52`, quelle vuote hanno solo il contorno, e lo sforamento è a righe `#F3EDE4` e colore dello sfondo, distinguibili dalle caselle piene
+#### Scenario: Bordo del riquadro sopra la barra
+- **WHEN** la barra del Risparmio esce dal riquadro
+- **THEN** il bordo del riquadro resta visibile sopra la barra
 
-#### Scenario: Spazio tra le caselle
-- **WHEN** il waffle è mostrato in qualunque tema
-- **THEN** tra una casella e l'altra c'è uno spazio visibile, così due caselle di zone diverse (2,8:1 tra `#5C3A21` e `#B07C52`) restano distinte
+### Requirement: Barre accessibili
+Il sistema SHALL rendere le barre leggibili senza vedere i colori e con lo screen reader. Lo stato non dipende mai dal solo colore: righe diagonali o bordo rosso, icona di avviso e testo. Barre, riquadri e testi visibili di ogni riga di bucket sono nascosti alle tecnologie assistive; lo screen reader legge una sola frase per riga. Righe e barre non reagiscono al tocco.
 
-### Requirement: Waffle accessibile
-Il sistema SHALL rendere il waffle leggibile senza vedere i colori e con lo screen reader. Lo stato non dipende mai dal solo colore: righe diagonali per lo sforamento, icona di avviso e testo. Lo screen reader legge una frase per zona e una per "Oltre le entrate", non le singole caselle, che sono nascoste alle tecnologie assistive. Zone e caselle non reagiscono al tocco.
+#### Scenario: Lettura di un bucket oltre l'obiettivo
+- **WHEN** lo screen reader raggiunge Necessità con 900 € spesi su un obiettivo di 500 €
+- **THEN** legge una sola frase: "Necessità, 900,00 € su 500,00 €, sforato di 400,00 €"
 
-#### Scenario: Lettura di una zona
-- **WHEN** lo screen reader raggiunge la zona Necessità con 1.100 € spesi su 1.000 € di budget al 50%
-- **THEN** legge una sola frase: "Necessità, 1.100,00 € su 1.000,00 €, 100,00 € oltre il 50%"
-- **AND** non legge le caselle
+#### Scenario: Lettura del Risparmio
+- **WHEN** lo screen reader raggiunge il Risparmio con 800 € su un obiettivo di 200 €
+- **THEN** legge una sola frase: "Risparmio, 800,00 € su 200,00 €, +600,00 € sull'obiettivo"
 
-#### Scenario: Sforamento senza colori
-- **WHEN** il waffle è visto in scala di grigi
-- **THEN** le caselle dello sforamento si riconoscono dalle righe diagonali, e lo sforamento è scritto nel testo con l'icona di avviso
+#### Scenario: Lettura senza entrate
+- **WHEN** il mese non ha entrate e lo screen reader raggiunge Necessità con 100 € spesi e poi il Risparmio
+- **THEN** legge "Necessità, 100,00 €" e "Risparmio, non calcolabile"
 
-#### Scenario: Tocco su una zona
-- **WHEN** l'utente tocca una casella o l'intestazione di una zona
-- **THEN** non succede nulla: zone e caselle non sono controlli e non ricevono il focus
+#### Scenario: Stato senza colori
+- **WHEN** le barre sono viste in scala di grigi
+- **THEN** una barra oltre l'obiettivo si riconosce dalle righe diagonali, e lo stato è scritto nel testo con l'icona di avviso
 
-#### Scenario: Waffle stretto o con il carattere ingrandito
+#### Scenario: Tocco su una barra
+- **WHEN** l'utente tocca una barra o il nome di un bucket
+- **THEN** non succede nulla: righe e barre non sono controlli e non ricevono il focus
+
+#### Scenario: Barre strette o con il carattere ingrandito
 - **WHEN** la larghezza è 320 px o il carattere è al 200%
-- **THEN** la griglia resta di 10 colonne senza scorrimento orizzontale e intestazioni e testi vanno a capo senza sovrapporsi
+- **THEN** non c'è scorrimento orizzontale e nomi e testi vanno a capo senza sovrapporsi

@@ -25,8 +25,8 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 - **THEN** il suo contrasto con lo sfondo adiacente è almeno 3:1
 
 #### Scenario: Informazione non affidata al colore
-- **WHEN** Necessità o Desideri superano il budget della zona
-- **THEN** lo sforamento è comunicato da un testo ("X € oltre il 50%"), da un'icona e dalle righe diagonali delle caselle, non dal colore
+- **WHEN** Necessità o Desideri superano il loro obiettivo
+- **THEN** lo sforamento è comunicato da un testo ("Sforato di X €"), da un'icona e dalle righe diagonali della barra, non dal colore
 
 #### Scenario: Grafico per chi non lo vede
 - **WHEN** viene mostrato il grafico di ripartizione
@@ -70,12 +70,12 @@ Il sistema SHALL rendere chiari etichette, errori e lingua.
 - **WHEN** l'app viene caricata
 - **THEN** il documento dichiara `lang="it"`
 
-### Requirement: Nome, ruolo e valore esposti
+### Requirement: Nome, ruolo e valore dei componenti
 Il sistema SHALL esporre nome, ruolo e valore di ogni componente a screen reader e tecnologie assistive.
 
-#### Scenario: Zone del waffle
-- **WHEN** viene mostrato il waffle del mese
-- **THEN** per ogni zona lo screen reader legge una frase con nome, speso, budget e quanto resta o lo sforamento, e per la zona Risparmio il rimasto o il risparmio; le caselle sono nascoste alle tecnologie assistive
+#### Scenario: Barre dei bucket
+- **WHEN** vengono mostrate le barre del mese
+- **THEN** per ogni bucket lo screen reader legge una frase con nome, importo, obiettivo e testo di stato; barre e riquadri sono nascosti alle tecnologie assistive
 
 #### Scenario: Struttura della pagina
 - **WHEN** viene mostrata una schermata

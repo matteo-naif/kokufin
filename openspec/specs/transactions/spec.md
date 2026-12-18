@@ -82,14 +82,14 @@ Il sistema SHALL avvisare quando un movimento salvato, nuovo o modificato, ha la
 
 #### Scenario: Entrata inserita dopo la chiusura
 - **WHEN** oggi è il 14 dicembre 2026 e l'utente salva un'entrata datata 30 novembre 2026
-- **THEN** compare lo stesso toast, e il waffle di novembre ricalcola il valore della casella
+- **THEN** compare lo stesso toast, e le barre di novembre ricalcolano scala e obiettivi
 
 #### Scenario: Movimento nel mese aperto
 - **WHEN** l'utente salva un movimento datato nel mese corrente
 - **THEN** il toast dice solo "Movimento salvato"
 
-### Requirement: Nuova entrata dal waffle
-Il sistema SHALL aprire il form del nuovo movimento con il tipo "Entrata" già scelto quando l'utente tocca "Aggiungi entrata" nel waffle di un mese senza entrate. Il form resta quello di sempre: tipo, categoria e data si possono cambiare.
+### Requirement: Nuova entrata dal riepilogo del mese
+Il sistema SHALL aprire il form del nuovo movimento con il tipo "Entrata" già scelto quando l'utente tocca "Aggiungi entrata" nel riepilogo di un mese senza entrate. Il form resta quello di sempre: tipo, categoria e data si possono cambiare.
 
 #### Scenario: Form con il tipo Entrata
 - **WHEN** l'utente tocca "Aggiungi entrata"
