@@ -11,11 +11,11 @@ import Tabs from '@/components/Tabs'
 import { CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
+import MonthBars from '@/features/month/MonthBars'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
-import MonthWaffle from '@/features/month/MonthWaffle'
 import { newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
-import { isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
+import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
@@ -28,7 +28,7 @@ interface Props {
   onTabChange: (tab: MonthTab) => void
   onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
-  onAddIncome: () => void // dal waffle di un mese senza entrate
+  onAddIncome: () => void // dal riepilogo di un mese senza entrate
 }
 
 const iconButton = 'flex size-11 items-center justify-center rounded'
@@ -127,10 +127,10 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           </button>
         </header>
 
-        {/* Waffle sempre visibile: risponde alla domanda principale, qualunque tab sia scelto */}
+        {/* Barre sempre visibili: rispondono alla domanda principale, qualunque tab sia scelto */}
         <div style={swipe.style} className="flex flex-col gap-6">
           {loaded && (
-            <MonthWaffle txs={txs} pct={settings.idealPct} closed={isMonthClosed(month)} onAddIncome={onAddIncome} />
+            <MonthBars txs={txs} pct={settings.idealPct} onAddIncome={onAddIncome} />
           )}
 
           {/* Due letture dello stesso dettaglio: in ordine di tempo o per categoria */}

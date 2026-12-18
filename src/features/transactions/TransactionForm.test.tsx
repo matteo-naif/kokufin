@@ -432,7 +432,7 @@ describe('TransactionForm', () => {
     })
   })
 
-  // Spec transactions, requisito "Nuova entrata dal waffle"
+  // Spec transactions, requisito "Nuova entrata dal riepilogo del mese"
   it('con il tipo iniziale Entrata parte da "Entrata", con le sole categorie delle entrate e il focus sull\'importo', async () => {
     const { user } = setup(undefined, 'income')
     expect((screen.getByRole('radio', { name: 'Entrata' }) as HTMLInputElement).checked).toBe(true)
