@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import DatePicker from '@/components/DatePicker'
 import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
 import { destructiveOutlineButtonClass, inputClass, primaryButtonClass } from '@/components/styles'
@@ -145,13 +146,11 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
         </Field>
 
         <Field id="date" label="Data">
-          {(control) => (
-            <input
-              {...control}
-              type="date"
-              required
-              {...register('date', { setValueAs: (v: string) => v || today() })}
-              className={inputClass}
+          {(fieldControl) => (
+            <Controller
+              control={control}
+              name="date"
+              render={({ field }) => <DatePicker control={fieldControl} value={field.value} onChange={field.onChange} ref={field.ref} />}
             />
           )}
         </Field>

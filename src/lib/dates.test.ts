@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
+import { dateLabel, isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 
 describe('today', () => {
   it('usa la data locale, non UTC', () => {
     expect(today(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+  })
+})
+
+describe('dateLabel', () => {
+  it('scrive la data in italiano, minuscola, senza zeri davanti al giorno', () => {
+    expect(dateLabel('2026-12-20')).toBe('20 dicembre 2026')
+    expect(dateLabel('2026-01-01')).toBe('1 gennaio 2026')
   })
 })
 

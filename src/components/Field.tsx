@@ -20,7 +20,7 @@ export default function Field({ id, label, error, children }: Props) {
   const errorId = `${id}-error`
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-semibold">
+      <label id={`${id}-label`} htmlFor={id} className="font-semibold">
         {label}
       </label>
       {children({ id, ...(error && { 'aria-invalid': true, 'aria-describedby': errorId }) })}
