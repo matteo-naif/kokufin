@@ -65,6 +65,15 @@ Il sistema SHALL permettere di registrare entrate e spese con importo, descrizio
 - **AND** cambiando categoria l'icona cambia, e con "Scegli una categoria" non c'è icona
 - **AND** l'icona è decorativa: lo screen reader legge etichetta e categoria scelta
 
+#### Scenario: Scelta della data
+- **WHEN** l'utente apre il form di un nuovo movimento il 20 dicembre 2026
+- **THEN** il campo con l'etichetta "Data" mostra "20 dicembre 2026" a sinistra e un'icona del calendario in fondo a destra, con altezza, bordo, padding e font del campo "Categoria"
+- **AND** con TalkBack il campo chiuso è un solo elemento, letto come "Data" e la data scelta
+- **AND** toccando il campo si apre un calendario in italiano, sotto il campo o sopra se sotto non c'è spazio, con la settimana da lunedì, il mese e l'anno in alto, le frecce per il mese precedente e successivo, il giorno scelto evidenziato e i giorni alti e larghi almeno 44 px
+- **AND** toccando un giorno il calendario si chiude, il campo mostra la nuova data e il focus torna sul campo
+- **AND** con il calendario aperto TalkBack legge ogni giorno con giorno della settimana, numero, mese e anno, e il tasto Indietro di Android chiude il calendario e resta nel form
+- **AND** in modifica il calendario si apre sul mese della data del movimento
+
 ### Requirement: Modificare ed eliminare
 Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco del mese.
 

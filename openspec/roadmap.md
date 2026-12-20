@@ -18,7 +18,7 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
-| `date-field` | Campo Data del form con lo stesso aspetto del select delle categorie | Da fare |
+| `date-field` | Campo Data del form con lo stesso aspetto del select delle categorie | Fatto |
 | `dark-theme` | Tema scuro | Da fare |
 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
