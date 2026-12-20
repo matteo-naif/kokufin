@@ -64,6 +64,39 @@ describe('handleBackButton', () => {
     expect(back).toHaveBeenCalledOnce()
   })
 
+  it('con il calendario di un popover aperto lo chiude con Esc, senza tornare indietro', () => {
+    // Il popup del Popover di Base UI è un div con role="dialog", non un <dialog>
+    const popup = document.createElement('div')
+    popup.setAttribute('role', 'dialog')
+    popup.setAttribute('data-open', '')
+    const day = document.createElement('button')
+    popup.append(day)
+    document.body.append(popup)
+    day.focus()
+    const keys: string[] = []
+    document.addEventListener('keydown', (e) => keys.push(e.key), { once: true })
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+
+    handleBackButton(true)
+    handleBackButton(false)
+
+    expect(keys).toEqual(['Escape'])
+    expect(back).not.toHaveBeenCalled()
+    expect(CapacitorApp.exitApp).not.toHaveBeenCalled()
+  })
+
+  it('con il calendario di un popover chiuso ma ancora nel DOM torna indietro', () => {
+    const popup = document.createElement('div')
+    popup.setAttribute('role', 'dialog')
+    popup.setAttribute('data-closed', '')
+    document.body.append(popup)
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+
+    handleBackButton(true)
+
+    expect(back).toHaveBeenCalledOnce()
+  })
+
   it('senza dialog e con cronologia torna indietro', () => {
     const back = vi.spyOn(history, 'back').mockImplementation(() => {})
     handleBackButton(true)

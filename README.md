@@ -44,7 +44,8 @@ Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazio
 
 - [Vite](https://vite.dev/), [React](https://react.dev/) e TypeScript per l'app.
 - [Tailwind CSS](https://tailwindcss.com/) per lo stile.
-- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci.
+- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci, e per il popover del campo Data.
+- [React DayPicker](https://daypicker.dev/) per il calendario del campo Data.
 - [Dexie](https://dexie.org/) per salvare i dati in IndexedDB, nel browser o nella WebView.
 - [Capacitor](https://capacitorjs.com/) per impacchettare l'app web in un APK Android.
 - [Vitest](https://vitest.dev/) e Testing Library per i test, [oxlint](https://oxc.rs/) per il lint.

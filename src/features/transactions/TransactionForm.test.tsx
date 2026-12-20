@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,6 +72,18 @@ async function openCategories(user: ReturnType<typeof userEvent.setup>) {
 async function chooseCategory(user: ReturnType<typeof userEvent.setup>, name: string) {
   const list = await openCategories(user)
   await user.click(within(list).getByRole('option', { name }))
+}
+
+/** Campo Data: un pulsante il cui nome è l'etichetta seguita dalla data scelta. */
+function dateField() {
+  return screen.getByRole('button', { name: /^Data / })
+}
+
+/** Apre il calendario, va indietro di `monthsBack` mesi e sceglie il giorno, come con il dito. */
+async function chooseDate(user: ReturnType<typeof userEvent.setup>, monthsBack: number, day: RegExp) {
+  await user.click(dateField())
+  for (let i = 0; i < monthsBack; i++) await user.click(await screen.findByRole('button', { name: 'Vai al mese precedente' }))
+  await user.click(await screen.findByRole('button', { name: day }))
 }
 
 /** Nomi delle categorie tra le opzioni di un contenitore. */
@@ -286,6 +298,58 @@ describe('TransactionForm', () => {
     expect(await axeViolations()).toEqual([])
   })
 
+  // Spec transactions, scenario "Scelta della data"
+  describe('scelta della data', () => {
+    it('il campo mostra la data di oggi e l\'icona del calendario, ed è letto come etichetta e data', () => {
+      setup()
+      const field = screen.getByRole('button', { name: 'Data 25 novembre 2026' })
+      expect(field.textContent).toBe('25 novembre 2026')
+      expect(field.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+      expect(field.getAttribute('aria-haspopup')).toBe('dialog')
+    })
+
+    it('apre il calendario del mese con il giorno scelto selezionato e il focus su di esso', async () => {
+      const { user } = setup()
+      await user.click(dateField())
+      const grid = await screen.findByRole('grid', { name: 'novembre 2026' })
+      expect(within(grid).getByRole('gridcell', { selected: true }).textContent).toBe('25')
+      expect(document.activeElement).toBe(within(grid).getByRole('button', { name: /25 novembre 2026, selezionato/ }))
+      // Settimana da lunedì. Le intestazioni sono nascoste allo screen reader: ogni giorno ha già il nome completo
+      expect(within(grid).getAllByRole('columnheader', { hidden: true })[0].textContent).toBe('lun')
+      // Il calendario prende il nome dall'etichetta del campo
+      expect(screen.getByRole('dialog', { name: 'Data' })).toBeTruthy()
+    })
+
+    it('la scelta di un giorno chiude il calendario, riporta il focus sul campo e salva quella data', async () => {
+      const { user, onDone } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      await chooseDate(user, 1, /28 ottobre 2026/)
+
+      await vi.waitFor(() => expect(screen.queryByRole('grid')).toBeNull())
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Data 28 ottobre 2026' }))
+
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+      expect((await db.transactions.toArray())[0].date).toBe('2026-10-28')
+    })
+
+    it('in modifica il calendario si apre sul mese del movimento', async () => {
+      const id = await db.transactions.add({ date: '2026-09-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+      const { user } = setup((await db.transactions.get(id))!)
+      expect(dateField().textContent).toBe('3 settembre 2026')
+      await user.click(dateField())
+      expect(await screen.findByRole('grid', { name: 'settembre 2026' })).toBeTruthy()
+    })
+
+    it('nessuna violazione axe con il calendario aperto', async () => {
+      const { user } = setup()
+      await user.click(dateField())
+      await screen.findByRole('grid')
+      expect(await axeViolations()).toEqual([])
+    })
+  })
+
   it('modifica un movimento esistente', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
     const tx = (await db.transactions.get(id))!
@@ -430,7 +494,7 @@ describe('TransactionForm', () => {
       const { user, onDone } = setup()
       await user.type(screen.getByLabelText('Importo (€)'), '50')
       await chooseCategory(user, 'Ristoranti')
-      fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-11-28' } })
+      await chooseDate(user, 1, /28 novembre 2026/)
       await user.click(screen.getByRole('button', { name: 'Salva' }))
 
       await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
