@@ -321,7 +321,33 @@ describe('MonthScreen', () => {
     const icon = row.lastElementChild!
     expect(icon.tagName).toBe('svg')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
-    expect(row.textContent).toBe('Spesa alimentaremercato−10,00\u00a0€')
+    expect(row.textContent).toBe('Spesa alimentare mercato−10,00\u00a0€')
+  })
+
+  // Spec monthly-overview, scenario "Riga con descrizione"
+  it('con la descrizione la riga mostra solo la descrizione, e la categoria resta per lo screen reader', async () => {
+    await db.transactions.add({ date: '2026-11-03', amountCents: 1000, kind: 'expense', categoryId: 'groceries', note: 'mercato' })
+    await setup()
+    const row = await screen.findByRole('button', { name: /^Spesa alimentare mercato/ })
+    const hidden = row.querySelector('.sr-only')!
+    expect(hidden.textContent).toBe('Spesa alimentare')
+    // Testo visibile: la colonna senza lo span sr-only
+    const column = hidden.parentElement!
+    expect(column.textContent!.replace(hidden.textContent!, '').trim()).toBe('mercato')
+    expect(column.className).toContain('line-clamp-2')
+    expect(column.className).not.toContain('text-sm')
+  })
+
+  // Spec monthly-overview, scenario "Riga senza descrizione"
+  it('senza descrizione, o con una descrizione vuota, la riga mostra il nome della categoria', async () => {
+    await add('2026-11-03', 2500, 'restaurants')
+    await db.transactions.add({ date: '2026-11-02', amountCents: 1000, kind: 'expense', categoryId: 'groceries', note: '' })
+    await setup()
+    for (const name of ['Ristoranti', 'Spesa alimentare']) {
+      const row = await screen.findByRole('button', { name: new RegExp(`^${name}`) })
+      expect(row.querySelector('.sr-only')).toBeNull()
+      expect(row.textContent).toMatch(new RegExp(`^${name}−`))
+    }
   })
 
   // Spec monthly-overview, scenario "Icona della categoria"

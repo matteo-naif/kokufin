@@ -163,12 +163,18 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                 >
                                   {/* Leading icon di Material */}
                                   <CategoryIcon id={t.categoryId} />
-                                  {/* min-w-0: senza, una parola lunga nella descrizione allarga la riga oltre lo schermo */}
-                                  <span className="flex min-w-0 flex-1 flex-col">
-                                    <span>{CATEGORY_NAME.get(t.categoryId)}</span>
-                                    {/* Descrizione intera nella modifica: qui serve solo a riconoscere il movimento */}
-                                    {t.note && (
-                                      <span className="line-clamp-2 text-sm wrap-break-word text-text-secondary">{t.note}</span>
+                                  {/* Una sola colonna: la descrizione se c'è, altrimenti la categoria. `||` e non `??`:
+                                      anche una descrizione vuota (da un backup scritto a mano) ripiega sulla categoria.
+                                      Descrizione intera nella modifica. min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
+                                  <span className="line-clamp-2 min-w-0 flex-1 wrap-break-word">
+                                    {t.note ? (
+                                      <>
+                                        {/* La categoria resta per lo screen reader, prima della descrizione: niente aria-label
+                                            sul button, che ripeterebbe a mano il testo visibile (WCAG 2.5.3) */}
+                                        <span className="sr-only">{CATEGORY_NAME.get(t.categoryId)}</span> {t.note}
+                                      </>
+                                    ) : (
+                                      CATEGORY_NAME.get(t.categoryId)
                                     )}
                                   </span>
                                   {/* Entrate in verde, uscite neutre: nessun allarme; il segno porta il significato */}

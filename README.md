@@ -22,7 +22,7 @@ Cosa fa l'app:
 
 - **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
 - **Mostra il riepilogo del mese**: le entrate e una barra per Necessità, Desideri e Risparmio, tutte sulla stessa scala, in cui la larghezza piena vale le entrate del mese. Ogni barra ha un riquadro largo quanto il suo obiettivo: lo spazio vuoto nel riquadro è ciò che resta, la barra che esce dal riquadro è lo sforamento. Accanto a ogni barra una frase dice quanto resta, di quanto hai sforato o quanto manca all'obiettivo di risparmio, e gli sforamenti sono in rosso a righe, con un'icona di avviso. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
-- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione (o il nome della categoria, se la descrizione manca) e l'importo, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
