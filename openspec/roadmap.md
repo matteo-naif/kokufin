@@ -24,7 +24,7 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
 | `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
 | `compact-transaction-row` | Riga dell'elenco movimenti più compatta: la descrizione, se c'è, prende il posto del nome della categoria accanto all'icona | Da fare |
-| `destructive-actions` | Azioni distruttive in rosso: "Elimina" nel form del movimento e conferma di `ConfirmDialog` ("Elimina", "Ripristina") | Da fare |
+| `destructive-actions` | Azioni distruttive in rosso: "Elimina" nel form del movimento e conferma di `ConfirmDialog` ("Elimina", "Ripristina"), stato disattivato grigio per tutti i pulsanti | Fatto |
 | `add-monthly-waffle-50-30-20` | Waffle 10×10 al posto delle barre dei bucket nel dettaglio del mese: zone Necessità, Desideri e Risparmio, sforamento a cascata, mese chiuso | Fatto |
 | `budget-bars` | Barre con riquadro dell'obiettivo al posto del waffle: una barra per Necessità, Desideri e Risparmio sulla scala delle entrate, sforamento in rosso a righe | Fatto |
 

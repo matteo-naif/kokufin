@@ -341,6 +341,28 @@ describe('TransactionForm', () => {
     expect(await db.transactions.count()).toBe(1)
   })
 
+  it('Salva resta disattivato e grigio dopo il salvataggio', async () => {
+    const { user, onDone } = setup()
+    await user.type(screen.getByLabelText('Importo (€)'), '12,50')
+    await chooseCategory(user, 'Ristoranti')
+    const save = screen.getByRole('button', { name: 'Salva' }) as HTMLButtonElement
+    await user.click(save)
+
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(save.disabled).toBe(true)
+    expect(save.className).toContain('disabled:bg-text/12')
+  })
+
+  it('Elimina ha bordo e testo rossi, non è pieno e ha il cestino decorativo', async () => {
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+    setup((await db.transactions.get(id))!)
+    const deleteButton = screen.getByRole('button', { name: 'Elimina' })
+    expect(deleteButton.className).toContain('border-error')
+    expect(deleteButton.className).toContain('text-error')
+    expect(deleteButton.className).not.toContain('bg-error')
+    expect(deleteButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('un doppio tocco su Elimina nella conferma elimina una volta sola', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
     const { user, onDone } = setup((await db.transactions.get(id))!)

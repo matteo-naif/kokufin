@@ -73,6 +73,17 @@ Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco 
 - **THEN** il movimento scompare e i totali del mese si aggiornano
 - **AND** compare il toast di successo "Movimento eliminato", annunciato dallo screen reader
 
+#### Scenario: Pulsante Elimina riconoscibile come distruttivo
+- **WHEN** l'utente apre in modifica un movimento
+- **THEN** il pulsante "Elimina" ha bordo e testo nel rosso Errore e un'icona del cestino prima dell'etichetta
+- **AND** il pulsante non è pieno, così l'azione principale della schermata resta "Salva"
+- **AND** il nome accessibile del pulsante resta "Elimina": l'icona è decorativa
+
+#### Scenario: Conferma dell'eliminazione in rosso
+- **WHEN** l'utente tocca "Elimina" e compare la conferma "Eliminare questo movimento?"
+- **THEN** il pulsante di conferma "Elimina" è pieno nel rosso Errore, con testo bianco
+- **AND** il focus è su "Annulla"
+
 ### Requirement: Movimento in un mese chiuso
 Il sistema SHALL avvisare quando un movimento salvato, nuovo o modificato, ha la data in un mese chiuso (un mese è chiuso dal giorno dopo il suo ultimo giorno). Il toast di successo dice "Movimento salvato. Mese aggiornato: <mese anno>" al posto di "Movimento salvato", e il riepilogo di quel mese include il movimento.
 
