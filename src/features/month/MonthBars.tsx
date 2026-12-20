@@ -165,15 +165,17 @@ function Bar({ bucket, row, status }: { bucket: Bucket; row: BarRow<SpendingStat
             data-bar
             data-negative={status.negative}
             data-fade={row.overflow}
-            className={`absolute inset-y-0 left-0 rounded ${widthTransition} ${status.negative ? '' : 'bg-bar-fill'}`}
+            // Raggio del riquadro (rounded) meno il suo bordo: la curva combacia con l'interno del bordo
+            className={`absolute inset-y-0 left-0 rounded-[calc(0.25rem-1px)] ${widthTransition} ${status.negative ? '' : 'bg-bar-fill'}`}
             style={{ width: percent(row.bar), ...(status.negative && STRIPES), ...(row.overflow && FADE) }}
           />
         )}
-        {/* Riquadro sopra la barra: il suo bordo fa da tacca dell'obiettivo. Il filo esterno lo separa dalla barra */}
+        {/* Riquadro sopra la barra: il suo bordo fa da tacca dell'obiettivo. Il filo esterno lo separa dalla barra.
+            Con box-content il bordo sta fuori dalla larghezza: sborda di 1px per lato e non copre la barra */}
         <div
           data-box
           data-negative={emptyAlert}
-          className={`absolute inset-y-0 left-0 rounded border shadow-[0_0_0_1px_var(--color-bar-gap)] ${widthTransition} ${
+          className={`absolute -inset-y-px -left-px box-content rounded border shadow-[0_0_0_1px_var(--color-bar-gap)] ${widthTransition} ${
             emptyAlert ? 'border-bar-negative' : 'border-bar-box'
           }`}
           style={{ width: percent(row.box) }}
