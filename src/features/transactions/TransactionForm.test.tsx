@@ -149,7 +149,8 @@ describe('TransactionForm', () => {
     ])
   })
 
-  it.each(['', '0', '-5'])('blocca il salvataggio con importo %j e mostra l\'errore', async (amount) => {
+  // Un importo negativo non si può scrivere: il segno meno viene tolto (test "accetta solo cifre")
+  it.each(['', '0', '0,00'])('blocca il salvataggio con importo %j e mostra l\'errore', async (amount) => {
     const { user, onDone } = setup()
     const input = screen.getByLabelText('Importo (€)')
     if (amount) await user.type(input, amount)
@@ -197,6 +198,20 @@ describe('TransactionForm', () => {
     await chooseCategory(user, 'Spesa alimentare')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
     await vi.waitFor(async () => expect((await db.transactions.toArray())[0]?.amountCents).toBe(1250))
+  })
+
+  it('nel campo importo accetta solo cifre, virgola e punto', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
+    await user.type(input, 'a1-2 e.5€x')
+    expect(input.value).toBe('12,5')
+  })
+
+  it('nel campo importo non accetta più di due cifre decimali', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
+    await user.type(input, '12.3456')
+    expect(input.value).toBe('12,34')
   })
 
   it('mette il focus sull\'importo solo per un movimento nuovo', async () => {

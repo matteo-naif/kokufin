@@ -91,9 +91,15 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
               // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus={!transaction}
               {...register('amount', {
-                // Il punto diventa subito virgola: il valore si legge sempre all'italiana
+                // Il punto diventa subito virgola: il valore si legge sempre all'italiana.
+                // Tutto ciò che non è cifra o virgola (lettere, segno meno, spazi) viene tolto mentre si scrive,
+                // come le cifre oltre la seconda dopo la prima virgola: l'importo è in centesimi.
                 onChange: (e) => {
-                  if (e.target.value.includes('.')) setValue('amount', e.target.value.replaceAll('.', ','))
+                  const clean = e.target.value
+                    .replaceAll('.', ',')
+                    .replace(/[^\d,]/g, '')
+                    .replace(/^([^,]*,\d{2})\d+/, '$1')
+                  if (clean !== e.target.value) setValue('amount', clean)
                 },
                 validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
               })}
