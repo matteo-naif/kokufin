@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/styles'
+import { destructiveButtonClass, secondaryButtonClass } from '@/components/styles'
 
 interface Props {
   open: boolean
@@ -16,7 +16,9 @@ interface Props {
 }
 
 /**
- * Conferma modale. Il focus entra su "Annulla", resta nel dialog finché è aperto
+ * Conferma modale di un'azione distruttiva: il pulsante di conferma è sempre rosso.
+ * Per una conferma non distruttiva servirà un parametro, oggi non ce ne sono.
+ * Il focus entra su "Annulla", resta nel dialog finché è aperto
  * (comportamento nativo di showModal) e torna su returnFocusRef alla chiusura.
  */
 export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, onClose, returnFocusRef }: Props) {
@@ -65,7 +67,7 @@ export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, on
         {title}
       </h2>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={confirm} disabled={busy} className={primaryButtonClass}>
+        <button type="button" onClick={confirm} disabled={busy} className={destructiveButtonClass}>
           {confirmLabel}
         </button>
         <button ref={cancelRef} type="button" onClick={() => dialogRef.current!.close()} className={secondaryButtonClass}>

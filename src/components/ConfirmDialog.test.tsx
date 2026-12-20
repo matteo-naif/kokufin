@@ -56,4 +56,17 @@ describe('ConfirmDialog', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
     focus.mockRestore()
   })
+
+  it('la conferma è rossa e, dopo il tocco, disattivata e grigia', async () => {
+    render(<Harness />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Apri' }))
+    const confirm = screen.getByRole('button', { name: 'Elimina' })
+    expect(confirm.className).toContain('bg-error')
+    expect(confirm.className).toContain('text-white')
+    expect(confirm.className).toContain('disabled:bg-text/12')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
+    await user.click(confirm)
+    expect((confirm as HTMLButtonElement).disabled).toBe(true)
+  })
 })

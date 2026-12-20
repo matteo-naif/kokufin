@@ -1,11 +1,11 @@
-import { CheckIcon } from '@phosphor-icons/react'
+import { CheckIcon, TrashIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
-import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
+import { destructiveOutlineButtonClass, inputClass, primaryButtonClass } from '@/components/styles'
 import { db, getSettings, type Transaction } from '@/data/db'
 import CategorySelect from '@/features/transactions/CategorySelect'
 import { isMonthClosed, monthLabel, monthOf, today } from '@/lib/dates'
@@ -162,7 +162,8 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
             Salva
           </button>
           {transaction && (
-            <button ref={deleteRef} type="button" onClick={() => setConfirming(true)} className={`${secondaryButtonClass} ml-auto`}>
+            <button ref={deleteRef} type="button" onClick={() => setConfirming(true)} className={`${destructiveOutlineButtonClass} ml-auto`}>
+              <TrashIcon />
               Elimina
             </button>
           )}
