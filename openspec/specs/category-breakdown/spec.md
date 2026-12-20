@@ -7,15 +7,15 @@ Mostra in quali categorie sono andate le spese del mese, in barre orizzontali di
 ## Requirements
 
 ### Requirement: Ripartizione per categoria
-Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese per categoria in barre orizzontali, divisa in due sezioni con un titolo ciascuna: prima Essenziali, poi Piacere, sempre in quest'ordine. Le regole sono le "Regole per i grafici" di `design.md`. La vista ha una sola scala: il 100% sono le spese totali del mese (Essenziali più Piacere), così le barre sono confrontabili anche tra una sezione e l'altra. Ogni riga riporta l'icona e il nome della categoria e l'importo, senza percentuali: la proporzione la dà la lunghezza della barra.
+Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese per categoria in barre orizzontali, divisa in due sezioni con un titolo ciascuna: prima Necessità, poi Desideri, sempre in quest'ordine. Le regole sono le "Regole per i grafici" di `design.md`. La vista ha una sola scala: il 100% sono le spese totali del mese (Necessità più Desideri), così le barre sono confrontabili anche tra una sezione e l'altra. Ogni riga riporta l'icona e il nome della categoria e l'importo, senza percentuali: la proporzione la dà la lunghezza della barra.
 
 #### Scenario: Due sezioni in una vista
 - **WHEN** il mese ha spese
-- **THEN** la vista mostra la sezione Essenziali e poi la sezione Piacere, ognuna con le proprie categorie con spese nel mese, ordinate dal valore più alto, senza controlli per scegliere il bucket
+- **THEN** la vista mostra la sezione Necessità e poi la sezione Desideri, ognuna con le proprie categorie con spese nel mese, ordinate dal valore più alto, senza controlli per scegliere il bucket
 
 #### Scenario: Titolo della sezione
 - **WHEN** viene mostrata una sezione
-- **THEN** il titolo è il nome del bucket, e accanto c'è il totale speso nel bucket in grassetto, per distinguerlo dagli importi delle categorie, per esempio "Essenziali" con "820,00 €". Sotto la riga del titolo c'è una linea sottile che collega nome e totale
+- **THEN** il titolo è il nome del bucket, e accanto c'è il totale speso nel bucket in grassetto, per distinguerlo dagli importi delle categorie, per esempio "Necessità" con "820,00 €". Sotto la riga del titolo c'è una linea sottile che collega nome e totale
 
 #### Scenario: Barre proporzionali
 - **WHEN** il grafico è mostrato

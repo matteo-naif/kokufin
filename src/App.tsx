@@ -31,6 +31,8 @@ function App() {
  */
 interface NavState {
   monthDepth: number | null
+  /** Tipo iniziale del nuovo movimento: "Aggiungi entrata" del riepilogo del mese apre il form con "Entrata". */
+  kind?: Transaction['kind']
 }
 
 const navState = () => history.state as NavState | null
@@ -41,9 +43,9 @@ function Views() {
   const [month, setMonth] = useState(() => monthOf(today()))
   const [tab, setTab] = useState<MonthTab>('transactions')
 
-  const open = (path: string) => {
+  const open = (path: string, kind?: Transaction['kind']) => {
     const depth = navState()?.monthDepth
-    const state: NavState = { monthDepth: location === '/' ? 1 : depth ? depth + 1 : null }
+    const state: NavState = { monthDepth: location === '/' ? 1 : depth ? depth + 1 : null, ...(kind && { kind }) }
     navigate(path, { state })
   }
   // Ritorno al mese dopo Salva, Elimina o ripristino. Se il mese è nella cronologia si torna indietro
@@ -67,10 +69,11 @@ function Views() {
           onTabChange={setTab}
           onOpen={(tx) => open(tx ? `/transactions/${tx.id}` : '/transactions/new')}
           onSettings={() => open('/settings')}
+          onAddIncome={() => open('/transactions/new', 'income')}
         />
       </Route>
       <Route path="/transactions/new">
-        <TransactionForm onDone={toMonth} onBack={() => up('/')} />
+        <TransactionForm initialKind={navState()?.kind} onDone={toMonth} onBack={() => up('/')} />
       </Route>
       <Route path="/transactions/:id">
         <EditTransaction onDone={toMonth} onBack={() => up('/')} />

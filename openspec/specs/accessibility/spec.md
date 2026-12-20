@@ -25,8 +25,8 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 - **THEN** il suo contrasto con lo sfondo adiacente è almeno 3:1
 
 #### Scenario: Informazione non affidata al colore
-- **WHEN** Essenziali o Piacere superano l'ideale
-- **THEN** lo sforamento è comunicato da un testo ("Hai speso X in più") e da un'icona, non dal colore
+- **WHEN** Necessità o Desideri superano il loro obiettivo
+- **THEN** lo sforamento è comunicato da un testo ("Sforato di X €"), da un'icona e dalle righe diagonali della barra, non dal colore
 
 #### Scenario: Grafico per chi non lo vede
 - **WHEN** viene mostrato il grafico di ripartizione
@@ -70,13 +70,29 @@ Il sistema SHALL rendere chiari etichette, errori e lingua.
 - **WHEN** l'app viene caricata
 - **THEN** il documento dichiara `lang="it"`
 
-### Requirement: Contenuto robusto
+### Requirement: Nome, ruolo e valore dei componenti
 Il sistema SHALL esporre nome, ruolo e valore di ogni componente a screen reader e tecnologie assistive.
 
 #### Scenario: Barre dei bucket
-- **WHEN** viene mostrata una barra di bucket
-- **THEN** l'importo del bucket e, per Essenziali e Piacere, quanto resta o lo sforamento sono disponibili come testo per lo screen reader, non solo come lunghezza della barra o posizione della tacca
+- **WHEN** vengono mostrate le barre del mese
+- **THEN** per ogni bucket lo screen reader legge una frase con nome, importo, obiettivo e testo di stato; barre e riquadri sono nascosti alle tecnologie assistive
 
 #### Scenario: Struttura della pagina
 - **WHEN** viene mostrata una schermata
 - **THEN** ha un solo `h1`, una gerarchia di titoli senza salti e regioni semantiche (`main`, `nav`)
+
+### Requirement: Pulsanti disattivati riconoscibili
+Il sistema SHALL mostrare ogni pulsante disattivato con un aspetto diverso da quello attivo, in grigio, senza il colore della sua azione, e SHALL esporlo come disattivato alle tecnologie assistive.
+
+#### Scenario: Conferma dopo il tocco
+- **WHEN** l'utente tocca "Elimina" nella conferma "Eliminare questo movimento?" e l'eliminazione è in corso
+- **THEN** il pulsante "Elimina" è grigio, senza rosso, e non risponde a un secondo tocco
+- **AND** lo screen reader lo annuncia come disattivato
+
+#### Scenario: Salvataggio in corso
+- **WHEN** l'utente tocca "Salva" nel form del movimento e il salvataggio è in corso
+- **THEN** il pulsante "Salva" è grigio, senza il marrone primario
+
+#### Scenario: Pulsante con bordo disattivato
+- **WHEN** un pulsante con bordo, come "Elimina" del form, è disattivato
+- **THEN** bordo e testo sono grigi e lo sfondo resta quello della schermata

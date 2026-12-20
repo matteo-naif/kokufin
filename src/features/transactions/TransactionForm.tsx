@@ -1,19 +1,21 @@
-import { CheckIcon } from '@phosphor-icons/react'
+import { CheckIcon, TrashIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import DatePicker from '@/components/DatePicker'
 import Field from '@/components/Field'
 import ScreenHeader from '@/components/ScreenHeader'
-import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/styles'
+import { destructiveOutlineButtonClass, inputClass, primaryButtonClass } from '@/components/styles'
 import { db, getSettings, type Transaction } from '@/data/db'
 import CategorySelect from '@/features/transactions/CategorySelect'
-import { today } from '@/lib/dates'
+import { isMonthClosed, monthLabel, monthOf, today } from '@/lib/dates'
 import { centsToInput, parseAmount } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
 interface Props {
   transaction?: Transaction // assente = nuovo movimento
+  initialKind?: Transaction['kind'] // tipo di partenza del nuovo movimento, di default Spesa
   onDone: () => void // dopo Salva o Elimina
   onBack: () => void
 }
@@ -31,7 +33,7 @@ const KINDS = [
   { value: 'income', label: 'Entrata' },
 ] as const
 
-export default function TransactionForm({ transaction, onDone, onBack }: Props) {
+export default function TransactionForm({ transaction, initialKind, onDone, onBack }: Props) {
   const {
     register,
     handleSubmit,
@@ -40,7 +42,7 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm<FormValues>({
     defaultValues: {
-      kind: transaction?.kind ?? 'expense',
+      kind: transaction?.kind ?? initialKind ?? 'expense',
       amount: transaction ? centsToInput(transaction.amountCents) : '',
       categoryId: transaction?.categoryId ?? '',
       date: transaction?.date ?? today(),
@@ -57,7 +59,11 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
     if (transaction) await db.transactions.put({ id: transaction.id, ...data })
     else await db.transactions.add(data)
     void getSettings().then((s) => s.soundsEnabled && playSound('save')) // non ritarda l'azione
-    toast.success('Movimento salvato')
+    // Un mese chiuso cambia il suo risultato: l'avviso dice quale mese è stato aggiornato
+    const month = monthOf(date)
+    toast.success(
+      isMonthClosed(month) ? `Movimento salvato. Mese aggiornato: ${monthLabel(month).toLowerCase()}` : 'Movimento salvato',
+    )
     onDone()
   }
 
@@ -85,9 +91,15 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
               // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus={!transaction}
               {...register('amount', {
-                // Il punto diventa subito virgola: il valore si legge sempre all'italiana
+                // Il punto diventa subito virgola: il valore si legge sempre all'italiana.
+                // Tutto ciò che non è cifra o virgola (lettere, segno meno, spazi) viene tolto mentre si scrive,
+                // come le cifre oltre la seconda dopo la prima virgola: l'importo è in centesimi.
                 onChange: (e) => {
-                  if (e.target.value.includes('.')) setValue('amount', e.target.value.replaceAll('.', ','))
+                  const clean = e.target.value
+                    .replaceAll('.', ',')
+                    .replace(/[^\d,]/g, '')
+                    .replace(/^([^,]*,\d{2})\d+/, '$1')
+                  if (clean !== e.target.value) setValue('amount', clean)
                 },
                 validate: (v) => parseAmount(v) !== null || 'Inserisci un importo maggiore di zero, per esempio 12,50.',
               })}
@@ -140,13 +152,11 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
         </Field>
 
         <Field id="date" label="Data">
-          {(control) => (
-            <input
-              {...control}
-              type="date"
-              required
-              {...register('date', { setValueAs: (v: string) => v || today() })}
-              className={inputClass}
+          {(fieldControl) => (
+            <Controller
+              control={control}
+              name="date"
+              render={({ field }) => <DatePicker control={fieldControl} value={field.value} onChange={field.onChange} ref={field.ref} />}
             />
           )}
         </Field>
@@ -157,7 +167,8 @@ export default function TransactionForm({ transaction, onDone, onBack }: Props) 
             Salva
           </button>
           {transaction && (
-            <button ref={deleteRef} type="button" onClick={() => setConfirming(true)} className={`${secondaryButtonClass} ml-auto`}>
+            <button ref={deleteRef} type="button" onClick={() => setConfirming(true)} className={`${destructiveOutlineButtonClass} ml-auto`}>
+              <TrashIcon />
               Elimina
             </button>
           )}

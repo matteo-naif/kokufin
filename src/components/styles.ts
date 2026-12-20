@@ -2,5 +2,12 @@
 // aria-invalid: bordo nel colore Errore sul campo non valido (Field imposta già l'attributo)
 export const inputClass = 'min-h-11 w-full rounded border border-border bg-bg px-3 text-text aria-invalid:border-error'
 const buttonClass = 'min-h-11 rounded px-4 font-semibold'
-export const primaryButtonClass = `${buttonClass} bg-primary text-white`
-export const secondaryButtonClass = `${buttonClass} border border-border`
+// Pulsante disattivato come in Material 3, con il colore del testo al posto di on-surface:
+// grigio e senza il colore dell'azione (anche il rosso sparisce)
+const filledDisabledClass = 'disabled:bg-text/12 disabled:text-text/38'
+const outlineDisabledClass = 'disabled:border-text/12 disabled:text-text/38'
+export const primaryButtonClass = `${buttonClass} bg-primary text-white ${filledDisabledClass}`
+export const secondaryButtonClass = `${buttonClass} border border-border ${outlineDisabledClass}`
+// Azioni distruttive: rosso Errore (8,31:1 su bianco e con testo bianco)
+export const destructiveButtonClass = `${buttonClass} bg-error text-white ${filledDisabledClass}`
+export const destructiveOutlineButtonClass = `${buttonClass} inline-flex items-center gap-2 border border-error text-error ${outlineDisabledClass}`

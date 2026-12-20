@@ -12,17 +12,17 @@ Il denaro del mese è diviso in tre parti, dette *bucket*:
 
 | Bucket | Cosa contiene | Quota ideale (predefinita) |
 |---|---|---|
-| Spese essenziali | casa, bollette, spesa alimentare, trasporti, salute… | 30% delle entrate |
-| Spese di piacere | ristoranti, svago, viaggi, abbigliamento, regali… | 20% delle entrate |
-| Risparmi | ciò che resta delle entrate dopo le spese | 50% delle entrate |
+| Necessità | casa, bollette, spesa alimentare, trasporti, salute… | 50% delle entrate |
+| Desideri | ristoranti, svago, viaggi, abbigliamento, regali… | 30% delle entrate |
+| Risparmio | ciò che resta delle entrate dopo le spese | 20% delle entrate |
 
-I risparmi non si registrano: si calcolano come *entrate − spese essenziali − spese di piacere*. Le percentuali ideali si cambiano dalle impostazioni.
+Il risparmio non si registra: si calcola come *entrate − necessità − desideri*. Le percentuali si cambiano dalle impostazioni.
 
 Cosa fa l'app:
 
 - **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
-- **Mostra il riepilogo del mese**: una barra per ogni bucket, con una tacca che segna l'ideale e una frase che dice se hai sforato o quanto puoi ancora spendere. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
-- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Mostra il riepilogo del mese**: le entrate e una barra per Necessità, Desideri e Risparmio, tutte sulla stessa scala, in cui la larghezza piena vale le entrate del mese. Ogni barra ha un riquadro largo quanto il suo obiettivo: lo spazio vuoto nel riquadro è ciò che resta, la barra che esce dal riquadro è lo sforamento. Accanto a ogni barra una frase dice quanto resta, di quanto hai sforato o quanto manca all'obiettivo di risparmio, e gli sforamenti sono in rosso a righe, con un'icona di avviso. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
+- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione (o il nome della categoria, se la descrizione manca) e l'importo, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
@@ -44,7 +44,8 @@ Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazio
 
 - [Vite](https://vite.dev/), [React](https://react.dev/) e TypeScript per l'app.
 - [Tailwind CSS](https://tailwindcss.com/) per lo stile.
-- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci.
+- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci, e per il popover del campo Data.
+- [React DayPicker](https://daypicker.dev/) per il calendario del campo Data.
 - [Dexie](https://dexie.org/) per salvare i dati in IndexedDB, nel browser o nella WebView.
 - [Capacitor](https://capacitorjs.com/) per impacchettare l'app web in un APK Android.
 - [Vitest](https://vitest.dev/) e Testing Library per i test, [oxlint](https://oxc.rs/) per il lint.
@@ -66,6 +67,7 @@ Apri l'indirizzo mostrato nel terminale. L'app è pensata per il telefono: nel b
 |---|---|
 | `npm run dev` | Avvia il server di sviluppo |
 | `npm test` | Esegue i test |
+| `npm run test:screenshots` | Confronta gli screenshot delle barre del mese in Chromium (prima volta: `npx playwright install chromium`) |
 | `npm run lint` | Controlla il codice con oxlint |
 | `npm run build` | Compila l'app web in `dist/` |
 | `npm run preview` | Serve la build di `dist/` in locale |

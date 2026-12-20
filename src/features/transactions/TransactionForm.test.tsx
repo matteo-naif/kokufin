@@ -4,7 +4,7 @@ import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import IconProvider from '@/components/IconProvider'
 import Toaster from '@/components/Toaster'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/config/categories'
@@ -30,7 +30,12 @@ beforeAll(() => {
   }
 })
 
+// Data fissa: il toast dipende dal mese chiuso. Solo Date: timer veri per Dexie e user-event
+beforeAll(() => vi.useFakeTimers({ toFake: ['Date'] }))
+afterAll(() => vi.useRealTimers())
+
 beforeEach(async () => {
+  vi.setSystemTime(new Date(2026, 10, 25))
   await db.transactions.clear()
   await db.settings.clear()
   vi.mocked(playSound).mockClear()
@@ -42,12 +47,12 @@ afterEach(() => {
   toast.dismiss()
 })
 
-function setup(transaction?: Transaction) {
+function setup(transaction?: Transaction, initialKind?: Transaction['kind']) {
   const onDone = vi.fn()
   const onBack = vi.fn()
   render(
     <>
-      <TransactionForm transaction={transaction} onDone={onDone} onBack={onBack} />
+      <TransactionForm transaction={transaction} initialKind={initialKind} onDone={onDone} onBack={onBack} />
       <Toaster />
     </>,
     { wrapper: IconProvider },
@@ -67,6 +72,18 @@ async function openCategories(user: ReturnType<typeof userEvent.setup>) {
 async function chooseCategory(user: ReturnType<typeof userEvent.setup>, name: string) {
   const list = await openCategories(user)
   await user.click(within(list).getByRole('option', { name }))
+}
+
+/** Campo Data: un pulsante il cui nome è l'etichetta seguita dalla data scelta. */
+function dateField() {
+  return screen.getByRole('button', { name: /^Data / })
+}
+
+/** Apre il calendario, va indietro di `monthsBack` mesi e sceglie il giorno, come con il dito. */
+async function chooseDate(user: ReturnType<typeof userEvent.setup>, monthsBack: number, day: RegExp) {
+  await user.click(dateField())
+  for (let i = 0; i < monthsBack; i++) await user.click(await screen.findByRole('button', { name: 'Vai al mese precedente' }))
+  await user.click(await screen.findByRole('button', { name: day }))
 }
 
 /** Nomi delle categorie tra le opzioni di un contenitore. */
@@ -132,7 +149,8 @@ describe('TransactionForm', () => {
     ])
   })
 
-  it.each(['', '0', '-5'])('blocca il salvataggio con importo %j e mostra l\'errore', async (amount) => {
+  // Un importo negativo non si può scrivere: il segno meno viene tolto (test "accetta solo cifre")
+  it.each(['', '0', '0,00'])('blocca il salvataggio con importo %j e mostra l\'errore', async (amount) => {
     const { user, onDone } = setup()
     const input = screen.getByLabelText('Importo (€)')
     if (amount) await user.type(input, amount)
@@ -180,6 +198,20 @@ describe('TransactionForm', () => {
     await chooseCategory(user, 'Spesa alimentare')
     await user.click(screen.getByRole('button', { name: 'Salva' }))
     await vi.waitFor(async () => expect((await db.transactions.toArray())[0]?.amountCents).toBe(1250))
+  })
+
+  it('nel campo importo accetta solo cifre, virgola e punto', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
+    await user.type(input, 'a1-2 e.5€x')
+    expect(input.value).toBe('12,5')
+  })
+
+  it('nel campo importo non accetta più di due cifre decimali', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText('Importo (€)') as HTMLInputElement
+    await user.type(input, '12.3456')
+    expect(input.value).toBe('12,34')
   })
 
   it('mette il focus sull\'importo solo per un movimento nuovo', async () => {
@@ -243,8 +275,8 @@ describe('TransactionForm', () => {
     const { user } = setup()
     const list = await openCategories(user)
     for (const [bucket, name] of [
-      ['essentials', 'Spese essenziali'],
-      ['pleasure', 'Spese di piacere'],
+      ['essentials', 'Necessità'],
+      ['pleasure', 'Desideri'],
     ]) {
       const group = within(list).getByRole('group', { name })
       expect(categoryOptions(group)).toEqual(EXPENSE_CATEGORIES.filter((c) => c.bucket === bucket).map((c) => c.name))
@@ -279,6 +311,58 @@ describe('TransactionForm', () => {
     const { user } = setup()
     await openCategories(user)
     expect(await axeViolations()).toEqual([])
+  })
+
+  // Spec transactions, scenario "Scelta della data"
+  describe('scelta della data', () => {
+    it('il campo mostra la data di oggi e l\'icona del calendario, ed è letto come etichetta e data', () => {
+      setup()
+      const field = screen.getByRole('button', { name: 'Data 25 novembre 2026' })
+      expect(field.textContent).toBe('25 novembre 2026')
+      expect(field.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+      expect(field.getAttribute('aria-haspopup')).toBe('dialog')
+    })
+
+    it('apre il calendario del mese con il giorno scelto selezionato e il focus su di esso', async () => {
+      const { user } = setup()
+      await user.click(dateField())
+      const grid = await screen.findByRole('grid', { name: 'novembre 2026' })
+      expect(within(grid).getByRole('gridcell', { selected: true }).textContent).toBe('25')
+      expect(document.activeElement).toBe(within(grid).getByRole('button', { name: /25 novembre 2026, selezionato/ }))
+      // Settimana da lunedì. Le intestazioni sono nascoste allo screen reader: ogni giorno ha già il nome completo
+      expect(within(grid).getAllByRole('columnheader', { hidden: true })[0].textContent).toBe('lun')
+      // Il calendario prende il nome dall'etichetta del campo
+      expect(screen.getByRole('dialog', { name: 'Data' })).toBeTruthy()
+    })
+
+    it('la scelta di un giorno chiude il calendario, riporta il focus sul campo e salva quella data', async () => {
+      const { user, onDone } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      await chooseDate(user, 1, /28 ottobre 2026/)
+
+      await vi.waitFor(() => expect(screen.queryByRole('grid')).toBeNull())
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Data 28 ottobre 2026' }))
+
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+      expect((await db.transactions.toArray())[0].date).toBe('2026-10-28')
+    })
+
+    it('in modifica il calendario si apre sul mese del movimento', async () => {
+      const id = await db.transactions.add({ date: '2026-09-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+      const { user } = setup((await db.transactions.get(id))!)
+      expect(dateField().textContent).toBe('3 settembre 2026')
+      await user.click(dateField())
+      expect(await screen.findByRole('grid', { name: 'settembre 2026' })).toBeTruthy()
+    })
+
+    it('nessuna violazione axe con il calendario aperto', async () => {
+      const { user } = setup()
+      await user.click(dateField())
+      await screen.findByRole('grid')
+      expect(await axeViolations()).toEqual([])
+    })
   })
 
   it('modifica un movimento esistente', async () => {
@@ -334,6 +418,28 @@ describe('TransactionForm', () => {
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(onDone).toHaveBeenCalledTimes(1)
     expect(await db.transactions.count()).toBe(1)
+  })
+
+  it('Salva resta disattivato e grigio dopo il salvataggio', async () => {
+    const { user, onDone } = setup()
+    await user.type(screen.getByLabelText('Importo (€)'), '12,50')
+    await chooseCategory(user, 'Ristoranti')
+    const save = screen.getByRole('button', { name: 'Salva' }) as HTMLButtonElement
+    await user.click(save)
+
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(save.disabled).toBe(true)
+    expect(save.className).toContain('disabled:bg-text/12')
+  })
+
+  it('Elimina ha bordo e testo rossi, non è pieno e ha il cestino decorativo', async () => {
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+    setup((await db.transactions.get(id))!)
+    const deleteButton = screen.getByRole('button', { name: 'Elimina' })
+    expect(deleteButton.className).toContain('border-error')
+    expect(deleteButton.className).toContain('text-error')
+    expect(deleteButton.className).not.toContain('bg-error')
+    expect(deleteButton.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('un doppio tocco su Elimina nella conferma elimina una volta sola', async () => {
@@ -393,5 +499,50 @@ describe('TransactionForm', () => {
       await db.settings.get('default')
       expect(playSound).not.toHaveBeenCalled()
     })
+  })
+
+  // Spec transactions, requisito "Movimento in un mese chiuso"
+  describe('movimento in un mese chiuso', () => {
+    beforeEach(() => vi.setSystemTime(new Date(2026, 11, 14)))
+
+    it('una spesa datata in novembre, già chiuso, mostra "Mese aggiornato"', async () => {
+      const { user, onDone } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      await chooseDate(user, 1, /28 novembre 2026/)
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
+      expect(await screen.findByText('Movimento salvato. Mese aggiornato: novembre 2026')).toBeTruthy()
+    })
+
+    it('un\'entrata datata in novembre mostra lo stesso avviso, anche in modifica', async () => {
+      const id = await db.transactions.add({ date: '2026-11-30', amountCents: 50000, kind: 'income', categoryId: 'extra' })
+      const { user } = setup((await db.transactions.get(id))!)
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      expect(await screen.findByText('Movimento salvato. Mese aggiornato: novembre 2026')).toBeTruthy()
+    })
+
+    it('un movimento nel mese corrente mostra solo "Movimento salvato"', async () => {
+      const { user } = setup()
+      await user.type(screen.getByLabelText('Importo (€)'), '50')
+      await chooseCategory(user, 'Ristoranti')
+      await user.click(screen.getByRole('button', { name: 'Salva' }))
+      expect(await screen.findByText('Movimento salvato')).toBeTruthy()
+      expect((await db.transactions.toArray())[0].date).toBe('2026-12-14')
+    })
+  })
+
+  // Spec transactions, requisito "Nuova entrata dal riepilogo del mese"
+  it('con il tipo iniziale Entrata parte da "Entrata", con le sole categorie delle entrate e il focus sull\'importo', async () => {
+    const { user } = setup(undefined, 'income')
+    expect((screen.getByRole('radio', { name: 'Entrata' }) as HTMLInputElement).checked).toBe(true)
+    expect(document.activeElement).toBe(screen.getByLabelText('Importo (€)'))
+    expect(categoryOptions(await openCategories(user))).toEqual(INCOME_CATEGORIES.map((c) => c.name))
+  })
+
+  it('senza tipo iniziale, come dal FAB, parte da "Spesa"', () => {
+    setup()
+    expect((screen.getByRole('radio', { name: 'Spesa' }) as HTMLInputElement).checked).toBe(true)
   })
 })

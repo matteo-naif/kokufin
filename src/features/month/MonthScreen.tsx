@@ -4,16 +4,16 @@ import {
   CaretRightIcon,
   GearIcon,
   PlusIcon,
-  WarningIcon,
 } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import CategoryIcon from '@/components/CategoryIcon'
 import Tabs from '@/components/Tabs'
-import { BUCKETS, CATEGORY_NAME } from '@/config/categories'
+import { CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
+import MonthBars from '@/features/month/MonthBars'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
-import { idealCents, monthTotals, newestFirst } from '@/features/month/summary'
+import { newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
 import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
@@ -28,11 +28,12 @@ interface Props {
   onTabChange: (tab: MonthTab) => void
   onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
+  onAddIncome: () => void // dal riepilogo di un mese senza entrate
 }
 
 const iconButton = 'flex size-11 items-center justify-center rounded'
 
-export default function MonthScreen({ month, onMonthChange, tab, onTabChange, onOpen, onSettings }: Props) {
+export default function MonthScreen({ month, onMonthChange, tab, onTabChange, onOpen, onSettings, onAddIncome }: Props) {
   const [data, setData] = useState<{ month: string; txs: Transaction[]; settings: Settings } | null>(null)
   const titleRef = useRef<HTMLButtonElement>(null)
   const prevRef = useRef<HTMLButtonElement>(null)
@@ -53,7 +54,6 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
   const loaded = data?.month === month
   const txs = loaded ? data.txs : []
   const settings = data?.settings ?? DEFAULT_SETTINGS
-  const totals = monthTotals(txs)
   const swipe = useMonthSwipe((step) => onMonthChange(shiftMonth(month, step)))
 
   return (
@@ -129,51 +129,8 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
 
         {/* Barre sempre visibili: rispondono alla domanda principale, qualunque tab sia scelto */}
         <div style={swipe.style} className="flex flex-col gap-6">
-          {loaded && totals.income === 0 && (
-            <p className="text-text-secondary">Aggiungi le entrate del mese per vedere quanto puoi spendere.</p>
-          )}
-
-          {/* Senza entrate la scala è nulla: niente barre */}
-          {loaded && totals.income > 0 && (
-            <>
-              {/* Entrate: il 100% delle barre. Stile dei titoli dei bucket, non un titolo grande */}
-              <p className="flex flex-wrap justify-between gap-x-4">
-                <span className="font-semibold">Entrate</span>
-                <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(totals.income)}</span>
-              </p>
-              <ul aria-label="Ripartizione delle entrate" className="flex flex-col gap-6">
-                {BUCKETS.map((b) => {
-                  const amount = totals.buckets[b.id] // Risparmi: entrate − spese, può essere negativo
-                  // Scala unica per i tre bucket: 100% = entrate del mese
-                  const share = Math.min(Math.max(amount / totals.income, 0), 1)
-                  return (
-                    <li key={b.id} className="flex flex-col gap-2">
-                      {/* Importo accanto al nome, come il totale accanto al titolo in Categorie */}
-                      <div className="flex flex-wrap justify-between gap-x-4">
-                        <span className="font-semibold">{b.name}</span>
-                        <span className="whitespace-nowrap font-semibold text-text-secondary">{formatCents(amount)}</span>
-                      </div>
-                      {/* Barra decorativa: importi e sforamento sono scritti in testo */}
-                      <div aria-hidden="true" className="relative h-3 rounded bg-separator">
-                        <div className="h-full rounded bg-primary" style={{ width: `${share * 100}%` }} />
-                        {/* Tacca dell'ideale: più alta della barra, si vede anche sopra il riempimento */}
-                        <div
-                          className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-text"
-                          style={{ left: `${settings.idealPct[b.id]}%` }}
-                        />
-                      </div>
-                      {b.id !== 'savings' && (
-                        <IdealLine
-                          spent={amount}
-                          ideal={idealCents(settings.idealPct[b.id], totals.income)}
-                          moneyLeft={totals.buckets.savings}
-                        />
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </>
+          {loaded && (
+            <MonthBars txs={txs} pct={settings.idealPct} onAddIncome={onAddIncome} />
           )}
 
           {/* Due letture dello stesso dettaglio: in ordine di tempo o per categoria */}
@@ -206,12 +163,18 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                 >
                                   {/* Leading icon di Material */}
                                   <CategoryIcon id={t.categoryId} />
-                                  {/* min-w-0: senza, una parola lunga nella descrizione allarga la riga oltre lo schermo */}
-                                  <span className="flex min-w-0 flex-1 flex-col">
-                                    <span>{CATEGORY_NAME.get(t.categoryId)}</span>
-                                    {/* Descrizione intera nella modifica: qui serve solo a riconoscere il movimento */}
-                                    {t.note && (
-                                      <span className="line-clamp-2 text-sm wrap-break-word text-text-secondary">{t.note}</span>
+                                  {/* Una sola colonna: la descrizione se c'è, altrimenti la categoria. `||` e non `??`:
+                                      anche una descrizione vuota (da un backup scritto a mano) ripiega sulla categoria.
+                                      Descrizione intera nella modifica. min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
+                                  <span className="line-clamp-2 min-w-0 flex-1 wrap-break-word">
+                                    {t.note ? (
+                                      <>
+                                        {/* La categoria resta per lo screen reader, prima della descrizione: niente aria-label
+                                            sul button, che ripeterebbe a mano il testo visibile (WCAG 2.5.3) */}
+                                        <span className="sr-only">{CATEGORY_NAME.get(t.categoryId)}</span> {t.note}
+                                      </>
+                                    ) : (
+                                      CATEGORY_NAME.get(t.categoryId)
                                     )}
                                   </span>
                                   {/* Entrate in verde, uscite neutre: nessun allarme; il segno porta il significato */}
@@ -285,7 +248,8 @@ function AddFab({ onClick }: { onClick: () => void }) {
       // Nome fisso: da stretto l'etichetta non si vede, ma il pulsante resta lo stesso
       aria-label="Aggiungi movimento"
       onClick={onClick}
-      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded bg-primary px-4 font-semibold text-white shadow-lg"
+      // z-20: sopra la riga delle tab (sticky, z-10), che a inizio pagina può passare dietro il FAB
+      className="fixed right-4 z-20 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded bg-primary px-4 font-semibold text-white shadow-lg"
     >
       <PlusIcon />
       <span
@@ -298,25 +262,6 @@ function AddFab({ onClick }: { onClick: () => void }) {
       </span>
     </button>
   )
-}
-
-/**
- * Cosa si può ancora fare nel bucket. Le entrate sono una sola: il residuo è il minore tra
- * il budget del bucket e i soldi rimasti nel mese (moneyLeft = entrate − tutte le spese).
- */
-function IdealLine({ spent, ideal, moneyLeft }: { spent: number; ideal: number; moneyLeft: number }) {
-  if (spent > ideal) {
-    // Lo sforamento è l'unico avviso: testo più icona, mai solo colore
-    return (
-      <p className="flex items-center gap-1">
-        <WarningIcon />
-        Hai speso {formatCents(spent - ideal)} in più
-      </p>
-    )
-  }
-  if (spent === ideal) return <p>Hai raggiunto il limite</p>
-  if (moneyLeft <= 0) return <p>Le entrate del mese sono finite</p>
-  return <p>Puoi spendere ancora {formatCents(Math.min(ideal - spent, moneyLeft))}</p>
 }
 
 /** Nome dei pulsanti freccia: "2026-10" → "Vai a ottobre 2026". */
