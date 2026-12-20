@@ -14,19 +14,26 @@ Richieste raccolte il 2026-12-03 e divise in cinque change, più due aggiunti il
 
 ## 0.7.0
 
-Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-transaction-row` e `destructive-actions`, aggiunti lo stesso giorno, e `add-monthly-waffle-50-30-20`, aggiunto il 2026-12-14, e `budget-bars`, aggiunto il 2026-12-17.
+Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-transaction-row` e `destructive-actions`, aggiunti lo stesso giorno, e `add-monthly-waffle-50-30-20`, aggiunto il 2026-12-14, e `budget-bars`, aggiunto il 2026-12-17. Nella release 0.7.0 sono entrati i change fatti; gli altri passano alla 0.8.0.
 
 | Change | Contenuto | Stato |
 | --- | --- | --- |
 | `date-field` | Campo Data del form con lo stesso aspetto del select delle categorie | Fatto |
-| `dark-theme` | Tema scuro | Da fare |
-| `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
-| `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
-| `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
 | `compact-transaction-row` | Riga dell'elenco movimenti più compatta: la descrizione, se c'è, prende il posto del nome della categoria accanto all'icona | Fatto |
 | `destructive-actions` | Azioni distruttive in rosso: "Elimina" nel form del movimento e conferma di `ConfirmDialog` ("Elimina", "Ripristina"), stato disattivato grigio per tutti i pulsanti | Fatto |
 | `add-monthly-waffle-50-30-20` | Waffle 10×10 al posto delle barre dei bucket nel dettaglio del mese: zone Necessità, Desideri e Risparmio, sforamento a cascata, mese chiuso | Fatto |
 | `budget-bars` | Barre con riquadro dell'obiettivo al posto del waffle: una barra per Necessità, Desideri e Risparmio sulla scala delle entrate, sforamento in rosso a righe | Fatto |
+
+## 0.8.0
+
+Change rimasti fuori dalla release 0.7.0, uscita il 2026-12-20.
+
+| Change | Contenuto | Stato |
+| --- | --- | --- |
+| `dark-theme` | Tema scuro | Da fare |
+| `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
+| `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
+| `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
 
 ## Note per `budget-bars`
 
@@ -132,7 +139,7 @@ Nato durante `category-icons`. Il campo Categoria del form diventa un select Bas
 
 Obiettivo: chi vede il repository su GitHub deve poter provare l'app senza generare l'APK da sé. Tutto in un solo change e in un solo branch (`feature/demo-release`).
 
-- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.7.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
+- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.8.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
 - **Dati di esempio.** Nella sezione Backup delle impostazioni, una funzione "Importa dati di esempio" carica movimenti dimostrativi su più mesi, con entrate e spese in tutti e tre i bucket, così barre e categorie si vedono subito. Da decidere nel change: se sostituisce i dati esistenti o si aggiunge, e la conferma prima dell'import.
 - **README.** La sezione "Installare l'app" rimanda all'ultima release e spiega come caricare i dati di esempio.
 
