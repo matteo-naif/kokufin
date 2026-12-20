@@ -24,7 +24,7 @@
 ## 5. Verifica finale
 
 - [x] 5.1 Eseguire `npm run lint`, `npm run build` e `npm test`: tutti passano
-- [ ] 5.2 Provare sul telefono: "Elimina" rosso con il cestino nel form, conferma rossa per "Elimina" e "Ripristina", conferma e "Salva" grigi mentre l'azione è in corso, TalkBack legge "Elimina" senza annunciare l'icona, carattere ingrandito senza sovrapposizioni
+- [x] 5.2 Provare sul telefono: "Elimina" rosso con il cestino nel form, conferma rossa per "Elimina" e "Ripristina", conferma e "Salva" grigi mentre l'azione è in corso, TalkBack legge "Elimina" senza annunciare l'icona, carattere ingrandito senza sovrapposizioni
 
 ## Workflow follow-up
 
