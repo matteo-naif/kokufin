@@ -13,7 +13,7 @@
 ## 3. Verifica finale
 
 - [x] 3.1 Eseguire `npm run lint`, `npm run build` e `npm test`: tutti passano
-- [ ] 3.2 Provare sul telefono con dati veri: righe con descrizione riconoscibili dall'icona, descrizione lunga su due righe, TalkBack legge categoria, descrizione e importo, carattere ingrandito senza sovrapposizioni
+- [x] 3.2 Provare sul telefono con dati veri: righe con descrizione riconoscibili dall'icona, descrizione lunga su due righe, TalkBack legge categoria, descrizione e importo, carattere ingrandito senza sovrapposizioni
 
 ## Workflow follow-up
 
