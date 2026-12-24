@@ -80,6 +80,8 @@ async function setup(onOpen?: (tx?: Transaction) => void, onAddIncome?: () => vo
 
 /** Riga di un bucket, cercata dalla frase letta dallo screen reader. */
 function zone(name: string) {
+  // Il Risparmio è un riquadro fuori dall'elenco dei bucket
+  if (name === 'Risparmio') return document.querySelector<HTMLElement>('[data-savings]')!
   const list = screen.getByRole('list', { name: 'Bucket del mese' })
   return within(list).getAllByRole('listitem').find((li) => li.querySelector('.sr-only')!.textContent!.startsWith(name))!
 }
@@ -203,8 +205,8 @@ describe('MonthScreen', () => {
     expect(document.activeElement).toBe(prev())
   })
 
-  // Spec monthly-overview, scenario "Barre al posto del waffle"
-  it('mostra le barre sopra le tab, fuori dai pannelli, senza griglia di caselle', async () => {
+  // Spec monthly-overview, requisito "Quanto resta"
+  it('mostra il riepilogo sopra le tab, fuori dai pannelli, senza griglia di caselle', async () => {
     await add('2026-11-01', 100000, 'salary', 'income')
     await add('2026-11-02', 25000, 'housing')
     await setup()
@@ -212,37 +214,41 @@ describe('MonthScreen', () => {
     expect(rows.closest('[role="tabpanel"]')).toBeNull()
     expect(rows.compareDocumentPosition(screen.getByRole('tablist')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(document.querySelector('[data-square]')).toBeNull()
-    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 250,00\u00a0€ su 500,00\u00a0€, restano 250,00\u00a0€')
+    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 250,00\u00a0€ da spendere, spesi 250,00\u00a0€ su 500,00\u00a0€')
   })
 
-  it('usa le percentuali salvate nelle impostazioni per i riquadri', async () => {
+  it('usa le percentuali salvate nelle impostazioni per le tacche', async () => {
     await db.settings.put({ id: 'default', idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: true })
     await add('2026-11-01', 100000, 'salary', 'income')
     await setup()
-    const widths = ['Necessità', 'Desideri', 'Risparmio'].map((n) => zone(n).querySelector<HTMLElement>('[data-box]')!.style.width)
-    expect(widths).toEqual(['30%', '20%', '50%'])
+    const ticks = ['Necessità', 'Desideri'].map((n) => zone(n).querySelector<HTMLElement>('[data-tick]')!.style.left)
+    expect(ticks).toEqual(['30%', '20%'])
   })
 
-  // Spec monthly-overview, requisito "Mese chiuso": stessi testi a mese aperto e a mese chiuso
-  it('il mese chiuso ha gli stessi testi del mese aperto', async () => {
+  // Spec monthly-overview, requisito "Mese chiuso": cambia solo la didascalia del resto
+  it('il mese chiuso dice "non spesi", il mese aperto "da spendere"', async () => {
     await add('2026-10-01', 200000, 'salary', 'income')
     await add('2026-10-02', 90000, 'housing')
     await add('2026-10-03', 50000, 'restaurants')
     await add('2026-11-01', 200000, 'salary', 'income')
     const user = await setup()
+    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 1.000,00\u00a0€ da spendere, spesi 0,00\u00a0€ su 1.000,00\u00a0€')
     expect(zone('Risparmio').textContent).toContain("+1.600,00\u00a0€ sull'obiettivo")
 
     await pick(user, 'Ottobre 2026')
-    await vi.waitFor(() => expect(zone('Risparmio').textContent).toContain("+200,00\u00a0€ sull'obiettivo"))
+    await vi.waitFor(() =>
+      expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 100,00\u00a0€ non spesi, spesi 900,00\u00a0€ su 1.000,00\u00a0€'),
+    )
+    expect(zone('Risparmio').textContent).toContain("+200,00\u00a0€ sull'obiettivo")
   })
 
   // Spec monthly-overview, requisito "Mese senza entrate"
-  it('senza entrate: obiettivi non calcolabili e "Aggiungi entrata"', async () => {
+  it('senza entrate: solo lo speso e "Aggiungi entrata" nel riquadro del Risparmio', async () => {
     await add('2026-11-02', 12000, 'housing')
     const onAddIncome = vi.fn()
     const user = await setup(undefined, onAddIncome)
-    await vi.waitFor(() => expect(screen.getByText('Nessuna entrata: obiettivi non calcolabili')).toBeTruthy())
-    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 120,00\u00a0€')
+    await vi.waitFor(() => expect(screen.getByText("Aggiungi un'entrata per calcolare budget e risparmio")).toBeTruthy())
+    expect(zone('Necessità').querySelector('.sr-only')!.textContent).toBe('Necessità, 120,00\u00a0€ spesi')
     await user.click(screen.getByRole('button', { name: 'Aggiungi entrata' }))
     expect(onAddIncome).toHaveBeenCalled()
   })
@@ -257,7 +263,7 @@ describe('MonthScreen', () => {
     const pleasure = await screen.findByRole('region', { name: 'Desideri' })
     await vi.waitFor(() => expect(within(pleasure).getByRole('listitem').textContent).toBe('Ristoranti25,00\u00a0€'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
-    expect(zone('Desideri').querySelector('.sr-only')!.textContent).toContain('Desideri, 25,00\u00a0€')
+    expect(zone('Desideri').querySelector('.sr-only')!.textContent).toContain('spesi 25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
 
     await pick(user, 'Novembre 2026')

@@ -25,8 +25,8 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 - **THEN** il suo contrasto con lo sfondo adiacente è almeno 3:1
 
 #### Scenario: Informazione non affidata al colore
-- **WHEN** Necessità o Desideri superano il loro obiettivo
-- **THEN** lo sforamento è comunicato da un testo ("Sforato di X €"), da un'icona e dalle righe diagonali della barra, non dal colore
+- **WHEN** Necessità o Desideri superano il loro budget
+- **THEN** lo sforamento è comunicato da un testo ("oltre il budget"), da un'icona e dalle righe diagonali della barra, non dal colore
 
 #### Scenario: Grafico per chi non lo vede
 - **WHEN** viene mostrato il grafico di ripartizione
@@ -75,7 +75,7 @@ Il sistema SHALL esporre nome, ruolo e valore di ogni componente a screen reader
 
 #### Scenario: Barre dei bucket
 - **WHEN** vengono mostrate le barre del mese
-- **THEN** per ogni bucket lo screen reader legge una frase con nome, importo, obiettivo e testo di stato; barre e riquadri sono nascosti alle tecnologie assistive
+- **THEN** per ogni bucket lo screen reader legge una frase con nome, quanto resta o quanto supera il budget, speso e budget; barre e tacche sono nascoste alle tecnologie assistive
 
 #### Scenario: Struttura della pagina
 - **WHEN** viene mostrata una schermata
