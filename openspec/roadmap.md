@@ -26,14 +26,46 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 
 ## 0.8.0
 
-Change rimasti fuori dalla release 0.7.0, uscita il 2026-12-20.
+La release porta nell'app il nuovo aspetto provato nel prototipo, il tema scuro e le correzioni dell'audit WCAG 2.2 AA del 2026-12-24. Comprende anche i change rimasti fuori dalla 0.7.0, uscita il 2026-12-20.
 
-| Change | Contenuto | Stato |
-| --- | --- | --- |
-| `dark-theme` | Tema scuro | Da fare |
-| `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
-| `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
-| `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
+Riferimenti: schermate in `openspec/mockups/0.8.0/`, prototipo navigabile in https://claude.ai/artifact/Xx1aFZ9ejQFgcoouEpcPKU (privato). Dove il prototipo e le spec non coincidono valgono le spec.
+
+I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognuno sono scritte sulle spec aggiornate da quelli precedenti.
+
+| # | Change | Contenuto | Stato |
+| --- | --- | --- | --- |
+| 1 | `soft-shapes` | Raggi per ruolo e token di colore mancanti: la base degli altri change | Pianificato |
+| 2 | `budget-left` | Riepilogo "Quanto resta": numero grande, barra con la tacca del budget, Risparmio in un riquadro | Pianificato |
+| 3 | `month-toolbar` | Barra del mese in basso, "+" senza etichetta, nome del mese fisso, focus mai coperto né perso | Pianificato |
+| 4 | `month-picker-bars` | Mini-grafici dei mesi in "Vai al mese" | Pianificato |
+| 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Pianificato |
+| 6 | `preference-models` | Modelli pronti per dividere le entrate, "Su misura" con due regolatori | Pianificato |
+| 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Pianificato |
+| 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Pianificato |
+| 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Pianificato |
+| 10 | `demo-release` | Dati di esempio in Backup, APK allegato alle GitHub Releases, README | Pianificato |
+| 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Pianificato |
+
+### Decisioni precedenti che cambiano
+
+- **Raggio unico di 0,25rem** (design system): diventa un raggio per ruolo. `soft-shapes`.
+- **"Niente tacca", riquadro dell'obiettivo, tre barre dello stesso colore** (`budget-bars`): la tacca sostituisce il riquadro, Necessità e Desideri hanno due tinte, il Risparmio non ha la barra. `budget-left`.
+- **FAB esteso, titolo del mese come pulsante, frecce anche verso il futuro** (`go-to-month`): `month-toolbar`.
+- **Categoria solo per lo screen reader nelle righe con descrizione** (`compact-transaction-row`): torna visibile, in piccolo. `month-details`.
+- **Barre e niente percentuali nella ripartizione, niente legenda** (regole per i grafici): `month-details` e `month-picker-bars`.
+
+### Dove le spec si scostano dal prototipo
+
+- I nomi accessibili delle frecce restano "Vai a novembre 2026", più precisi di "Mese precedente".
+- Gli errori del form restano nel riquadro con icona, e il campo Data resta quello di `date-field`.
+- "Elimina" nel form mantiene il cestino.
+- I modelli delle Preferenze sono pulsanti di opzione nativi, non pulsanti premuti.
+
+### Prima di chiudere la release
+
+- Provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
+- Aggiungere su GitHub il segreto `DEBUG_KEYSTORE_BASE64` prima di creare il tag (vedi `demo-release`).
+- Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
 
 ## Note per `budget-bars`
 
@@ -134,14 +166,6 @@ Nato durante `category-icons`. Il campo Categoria del form diventa un select Bas
 - Obiettivo: stesso aspetto per i due campi (altezza, padding, font, bordo, icona a destra), senza perdere il selettore di data di Android e l'accessibilità del campo nativo.
 - Da valutare nel change: stile del campo nativo (per esempio un'icona Phosphor `CalendarBlankIcon` al posto di quella del browser) oppure un campo che apre un selettore fatto a mano. Base UI non ha un selettore di date.
 - Si prova sul telefono, con TalkBack e con il carattere ingrandito, come per il select.
-
-## Note per `demo-release`
-
-Obiettivo: chi vede il repository su GitHub deve poter provare l'app senza generare l'APK da sé. Tutto in un solo change e in un solo branch (`feature/demo-release`).
-
-- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.8.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
-- **Dati di esempio.** Nella sezione Backup delle impostazioni, una funzione "Importa dati di esempio" carica movimenti dimostrativi su più mesi, con entrate e spese in tutti e tre i bucket, così barre e categorie si vedono subito. Da decidere nel change: se sostituisce i dati esistenti o si aggiunge, e la conferma prima dell'import.
-- **README.** La sezione "Installare l'app" rimanda all'ultima release e spiega come caricare i dati di esempio.
 
 ## Note per `talkback-dialog`
 
