@@ -5,10 +5,14 @@ import { Toaster as SonnerToaster } from 'sonner'
  * classi Tailwind con i colori semantici e testi in rem. Ogni toast ha testo e icona.
  * sonner annuncia i toast allo screen reader con una regione aria-live="polite".
  */
-export default function Toaster() {
+export default function Toaster({ bottom = '16px' }: { bottom?: string }) {
   return (
     <SonnerToaster
       position="bottom-center"
+      // Distanza dal basso: chi usa il Toaster la alza sopra gli elementi fissi della vista.
+      // Sotto i 600 px di larghezza sonner usa mobileOffset
+      offset={{ bottom }}
+      mobileOffset={{ bottom }}
       customAriaLabel="Notifiche"
       // Un toast che copre un pulsante si toglie con uno swipe. Per bottom-center sonner accetterebbe solo il basso
       swipeDirections={['left', 'right', 'bottom']}

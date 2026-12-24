@@ -55,11 +55,13 @@
 }
 
 @layer base {
-  /* Il focus non resta sotto le tab fisse in alto (2.75rem più il bordo) né sotto il FAB in basso
-     (3.5rem più 1rem di margine): il browser scorre l'elemento a fuoco fuori da queste fasce (WCAG 2.4.11) */
+  /* Il focus non resta sotto le fasce fisse: in alto la riga con il nome del mese (2.25rem) e le tab (3rem),
+     più lo spazio per il contorno del focus; in basso la barra del mese e il "+" (64 px più 16 di margine,
+     arrotondati a 6rem) e l'area sicura. Il browser scorre l'elemento a fuoco fuori da queste fasce (WCAG 2.4.11).
+     Il fondo della schermata del mese ha la stessa misura */
   html {
-    scroll-padding-top: 3.5rem;
-    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   body {

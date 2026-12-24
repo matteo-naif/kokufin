@@ -188,16 +188,37 @@ describe('App: navigazione', () => {
     expect(location.hash).toBe(parentHash)
   })
 
-  // design.md, "Icone": peso, dimensione e aria-hidden fissati da IconProvider
+  // design.md, "Icone": peso, dimensione e aria-hidden fissati da IconProvider.
+  // Eccezione: le icone della barra del mese e del "+" sono di 24 px, come nella floating toolbar di Material 3
   it('le icone sono nascoste allo screen reader e hanno la dimensione comune', async () => {
     await start()
     await screen.findByText("Aggiungi un'entrata per calcolare budget e risparmio") // mese caricato, DB vuoto
+    const bar = screen.getByRole('button', { name: 'Aggiungi movimento' }).parentElement!
     const icons = [...document.querySelectorAll('svg')]
     expect(icons.length).toBeGreaterThan(0)
     for (const icon of icons) {
       expect(icon.getAttribute('aria-hidden')).toBe('true')
-      expect(icon.getAttribute('width')).toBe('1.25rem')
+      expect(icon.getAttribute('width')).toBe(bar.contains(icon) ? '24' : '1.25rem')
     }
+  })
+
+  // Spec navigation, "Barra del mese": i toast non coprono barra e "+"
+  it('nella schermata del mese i toast stanno sopra la barra, nelle altre viste a 16 px', async () => {
+    const user = await start()
+    await screen.findByText("Aggiungi un'entrata per calcolare budget e risparmio")
+    toast.success('Prova')
+    const offset = async () => {
+      const list = await waitFor(() => {
+        const el = document.querySelector<HTMLElement>('[data-sonner-toaster]')
+        expect(el).toBeTruthy()
+        return el!
+      })
+      return list.style.getPropertyValue('--mobile-offset-bottom')
+    }
+    expect(await offset()).toBe('calc(88px + env(safe-area-inset-bottom))')
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
+    await screen.findByRole('heading', { level: 1, name: 'Impostazioni' })
+    expect(await offset()).toBe('16px')
   })
 
   // Bug: passando da un movimento all'altro il form teneva i valori del primo
