@@ -34,7 +34,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 
 | # | Change | Contenuto | Stato |
 | --- | --- | --- | --- |
-| 1 | `soft-shapes` | Raggi per ruolo e token di colore mancanti: la base degli altri change | Pianificato |
+| 1 | `soft-shapes` | Raggi per ruolo e token di colore mancanti: la base degli altri change | Fatto |
 | 2 | `budget-left` | Riepilogo "Quanto resta": numero grande, barra con la tacca del budget, Risparmio in un riquadro | Pianificato |
 | 3 | `month-toolbar` | Barra del mese in basso, "+" senza etichetta, nome del mese fisso, focus mai coperto né perso | Pianificato |
 | 4 | `month-picker-bars` | Mini-grafici dei mesi in "Vai al mese" | Pianificato |

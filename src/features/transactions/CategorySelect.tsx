@@ -44,7 +44,7 @@ export default function CategorySelect({ control, kind, value, onChange, ref }: 
         <Select.Portal container={portalRef}>
           {/* Sotto il campo, non sopra la voce scelta: con il tocco Base UI fa già così */}
           <Select.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-10">
-            <Select.Popup className="max-h-(--available-height) w-(--anchor-width) overflow-y-auto rounded border border-border bg-bg py-1 text-text shadow-lg">
+            <Select.Popup className="max-h-(--available-height) w-(--anchor-width) overflow-y-auto rounded-field border border-border bg-dialog py-1 text-text shadow-lg">
               {kind === 'expense'
                 ? SPENDING_BUCKETS.map((b) => (
                     <Select.Group key={b.id}>
@@ -74,7 +74,7 @@ function Items({ categories }: { categories: Category[] }) {
     <Select.Item
       key={c.id}
       value={c.id}
-      className="flex min-h-11 cursor-default items-center gap-3 px-3 py-2 outline-none data-highlighted:bg-surface"
+      className="flex min-h-11 cursor-default items-center gap-3 px-3 py-2 outline-none data-highlighted:bg-dialog-selected"
     >
       <CategoryIcon id={c.id} />
       <Select.ItemText className="flex-1">{c.name}</Select.ItemText>
