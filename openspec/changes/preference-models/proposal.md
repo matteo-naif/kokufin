@@ -10,6 +10,7 @@ Le Preferenze chiedono tre numeri che devono fare 100: è un calcolo a mente, co
 - "Su misura" apre due regolatori, Necessità e Desideri, a passi di 5. Il Risparmio è quello che resta.
 - **BREAKING** Spariscono i tre campi numerici, il totale e l'errore sulla somma: la somma è sempre 100.
 - Le percentuali già salvate restano. Se non corrispondono a un modello si aprono in "Su misura".
+- I suoni diventano una sezione a sé, con il titolo "Suoni", una riga che spiega cosa fanno e l'interruttore "Suoni al tocco". Prima l'interruttore stava sotto i campi delle percentuali, senza titolo.
 
 ## Capabilities
 
@@ -22,6 +23,7 @@ Nessuna.
 - `settings`: scelta della divisione delle entrate.
 - `user-messages`: non c'è più un errore di gruppo.
 - `accessibility`: esempio dell'errore di validazione.
+- `sounds`: sezione "Suoni" e nome dell'interruttore.
 
 ## Impact
 
