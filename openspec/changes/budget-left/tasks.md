@@ -23,7 +23,7 @@
 ## 5. Verifica finale
 
 - [x] 5.1 `npm run lint`, `npm run build`, `npm test`, `npm run test:screenshots` e `npx openspec validate budget-left --strict` passano
-- [ ] 5.2 Sul telefono, con dati veri: mese aperto, chiuso e senza entrate; TalkBack legge una frase per bucket; carattere al massimo; scala di grigi; riduzione delle animazioni
+- [x] 5.2 Sul telefono, con dati veri: mese aperto, chiuso e senza entrate; TalkBack legge una frase per bucket; carattere al massimo; scala di grigi; riduzione delle animazioni
 
 ## Workflow follow-up
 
