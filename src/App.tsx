@@ -18,10 +18,16 @@ function App() {
       <Router hook={useHashLocation}>
         <Views />
         {/* Fuori dalle viste: il toast resta visibile quando si torna al mese */}
-        <Toaster />
+        <ViewToaster />
       </Router>
     </IconProvider>
   )
+}
+
+/** Toast sopra la barra del mese nella schermata del mese (64 px di barra più 24 di margini), a 16 px nelle altre viste. */
+function ViewToaster() {
+  const [location] = useLocation()
+  return <Toaster bottom={location === '/' ? 'calc(88px + env(safe-area-inset-bottom))' : '16px'} />
 }
 
 /**

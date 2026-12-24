@@ -53,8 +53,16 @@ function add(date: string, amountCents: number, categoryId: string, kind: Transa
 }
 
 // Il mese selezionato vive nel genitore, come in App
-function Harness({ onOpen = () => {}, onAddIncome = () => {} }: { onOpen?: (tx?: Transaction) => void; onAddIncome?: () => void }) {
-  const [month, setMonth] = useState('2026-11')
+function Harness({
+  onOpen = () => {},
+  onAddIncome = () => {},
+  initial = '2026-11',
+}: {
+  onOpen?: (tx?: Transaction) => void
+  onAddIncome?: () => void
+  initial?: string
+}) {
+  const [month, setMonth] = useState(initial)
   const [tab, setTab] = useState<MonthTab>('transactions')
   return (
     <MonthScreen
@@ -69,8 +77,9 @@ function Harness({ onOpen = () => {}, onAddIncome = () => {} }: { onOpen?: (tx?:
   )
 }
 
-async function setup(onOpen?: (tx?: Transaction) => void, onAddIncome?: () => void) {
-  render(<Harness onOpen={onOpen} onAddIncome={onAddIncome} />, { wrapper: IconProvider })
+// Mese corrente: novembre 2026; initial è il mese mostrato all'apertura
+async function setup(onOpen?: (tx?: Transaction) => void, onAddIncome?: () => void, initial?: string) {
+  render(<Harness onOpen={onOpen} onAddIncome={onAddIncome} initial={initial} />, { wrapper: IconProvider })
   // Dati caricati: compaiono le righe dei bucket, anche senza entrate
   await vi.waitFor(() =>
     expect(screen.queryByRole('list', { name: 'Bucket del mese' })).toBeTruthy(),
@@ -98,14 +107,14 @@ function drag(dx: number, dy = 0, pointerType = 'touch') {
 }
 
 const title = () => screen.getByRole('heading', { level: 1 }).textContent
-const titleButton = () => within(screen.getByRole('heading', { level: 1 })).getByRole('button')
+const calendar = () => screen.getByRole('button', { name: /, scegli il mese$/ })
 // Frecce del mese: il nome cambia con il mese di arrivo
 const prev = () => screen.getAllByRole('button', { name: /^Vai a / })[0]
 const next = () => screen.getAllByRole('button', { name: /^Vai a / })[1]
 
-/** Cambio di mese con il dialog "Vai al mese": titolo, frecce dell'anno fino all'anno giusto, mese. */
+/** Cambio di mese con il dialog "Vai al mese": calendario, frecce dell'anno fino all'anno giusto, mese. */
 async function pick(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(titleButton())
+  await user.click(calendar())
   const dialog = screen.getByRole('dialog', { name: 'Vai al mese' })
   const target = Number(label.slice(-4))
   for (;;) {
@@ -128,7 +137,7 @@ describe('MonthScreen', () => {
   })
 
   // Spec accessibility, scenario "Tastiera e ordine del focus"
-  it('con il Tab il focus segue l\'ordine visivo: titolo, frecce, impostazioni, tab, movimenti, FAB', async () => {
+  it('con il Tab il focus segue l\'ordine visivo: impostazioni, tab, movimenti, barra del mese, "+"', async () => {
     await add('2026-11-01', 100000, 'salary', 'income')
     const user = await setup()
     await screen.findByRole('list', { name: 'Movimenti' })
@@ -138,7 +147,7 @@ describe('MonthScreen', () => {
       const el = document.activeElement!
       order.push(el.getAttribute('aria-label') ?? el.textContent)
     }
-    expect(order).toEqual(['Novembre 2026, scegli il mese', 'Vai a ottobre 2026', 'Vai a dicembre 2026', 'Apri le impostazioni', 'Movimenti', expect.stringMatching(/^Stipendio\+1\.000,00/), 'Aggiungi movimento'])
+    expect(order).toEqual(['Apri le impostazioni', 'Movimenti', expect.stringMatching(/^Stipendio\+1\.000,00/), 'Vai a ottobre 2026', 'Novembre 2026, scegli il mese', 'Vai a dicembre 2026', 'Aggiungi movimento'])
   })
 
   it('nessuna violazione axe senza entrate e senza movimenti', async () => {
@@ -150,7 +159,7 @@ describe('MonthScreen', () => {
     await setup()
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Novembre 2026'])
     expect(screen.getByRole('main')).toBeTruthy()
-    expect(screen.getByRole('navigation')).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Mese' })).toBeTruthy()
   })
 
   it('il dialog cambia mese senza limiti sul passato e la schermata mostra i dati del mese scelto', async () => {
@@ -188,19 +197,21 @@ describe('MonthScreen', () => {
   it('le frecce hanno un nome con il verbo e il mese di arrivo, anche tra anni', async () => {
     const user = await setup()
     expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a ottobre 2026', 'Vai a dicembre 2026'])
-    await user.click(next())
-    expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a novembre 2026', 'Vai a gennaio 2027'])
+    await pick(user, 'Gennaio 2026')
+    expect([prev(), next()].map((b) => b.getAttribute('aria-label'))).toEqual(['Vai a dicembre 2025', 'Vai a febbraio 2026'])
   })
 
-  it('"Mese corrente" compare solo fuori dal mese corrente e riporta a oggi', async () => {
+  // Spec monthly-overview, scenario "Ritorno al mese corrente"
+  it('"Nov" compare solo fuori dal mese corrente e riporta a oggi', async () => {
     const user = await setup()
-    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
+    const back = () => screen.queryByRole('button', { name: 'Nov, torna a novembre 2026' })
+    expect(back()).toBeNull()
 
     await pick(user, 'Settembre 2026')
-    await user.click(screen.getByRole('button', { name: 'Mese corrente' }))
+    await user.click(back()!)
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Novembre 2026')
-    expect(screen.queryByRole('button', { name: 'Mese corrente' })).toBeNull()
+    expect(back()).toBeNull()
     // il pulsante sparisce: il focus non va perso
     expect(document.activeElement).toBe(prev())
   })
@@ -265,6 +276,7 @@ describe('MonthScreen', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
     expect(zone('Desideri').querySelector('.sr-only')!.textContent).toContain('spesi 25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Mese' })).toBeTruthy()
 
     await pick(user, 'Novembre 2026')
     expect(await screen.findByText('Nessuna spesa a Novembre 2026.')).toBeTruthy()
@@ -272,38 +284,44 @@ describe('MonthScreen', () => {
 
   // Bug: con il waffle la riga delle tab parte in basso e copriva il FAB, che non aveva z-index.
   // jsdom non calcola la sovrapposizione: si confrontano i livelli z delle classi Tailwind
-  it('il FAB sta sopra la riga delle tab fissa in alto', async () => {
+  it('barra del mese e "+" stanno sopra la riga delle tab fissa in alto', async () => {
     await setup()
     const z = (el: Element) => Number(/(?:^|\s)z-(\d+)/.exec(el.className)?.[1] ?? 0)
-    const fab = screen.getByRole('button', { name: 'Aggiungi movimento' })
-    expect(z(fab)).toBeGreaterThan(z(screen.getByRole('tablist')))
+    const bar = screen.getByRole('button', { name: 'Aggiungi movimento' }).parentElement!
+    expect(bar.contains(screen.getByRole('navigation', { name: 'Mese' }))).toBe(true)
+    expect(z(bar)).toBeGreaterThan(z(screen.getByRole('tablist')))
   })
 
-  it('il FAB si stringe scorrendo in basso oltre 100 px e torna esteso scorrendo in alto', async () => {
+  const scrollTo = (y: number) => {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+    fireEvent.scroll(window)
+  }
+
+  // Spec navigation, requisito "Barra del mese": non cambia forma con lo scroll
+  it('il "+" non ha etichetta e non cambia scorrendo', async () => {
     await setup()
-    const label = screen.getByTestId('fab-label')
-    const scrollTo = (y: number) => {
-      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
-      fireEvent.scroll(window)
-    }
-    const extended = () => !label.className.includes('max-w-0')
-
-    expect(label.textContent).toBe('Aggiungi')
-    expect(extended()).toBe(true)
-
-    scrollTo(80) // entro i primi 100 px resta esteso
-    expect(extended()).toBe(true)
-
+    const add = screen.getByRole('button', { name: 'Aggiungi movimento' })
+    const before = add.outerHTML
+    expect(add.textContent).toBe('')
     scrollTo(300)
-    expect(extended()).toBe(false)
-    expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
-
     scrollTo(250)
-    expect(extended()).toBe(true)
+    expect(add.outerHTML).toBe(before)
+    scrollTo(0)
+  })
 
-    scrollTo(400)
-    scrollTo(50)
-    expect(extended()).toBe(true)
+  // Spec monthly-overview, scenario "Tab fisse in alto"
+  it('dopo 48 px di scroll il nome del mese resta fisso in alto, nascosto allo screen reader', async () => {
+    await setup()
+    const pinned = () => document.querySelector<HTMLElement>('[data-pinned-month]')
+    expect(pinned()).toBeNull()
+    scrollTo(48)
+    expect(pinned()).toBeNull()
+    scrollTo(49)
+    expect(pinned()!.textContent).toBe('Novembre 2026')
+    expect(pinned()!.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getByRole('tablist').style.top).toBe('2.25rem')
+    scrollTo(10)
+    expect(pinned()).toBeNull()
     scrollTo(0)
   })
 
@@ -399,7 +417,7 @@ describe('MonthScreen', () => {
     await add('2026-12-01', 100000, 'salary', 'income')
     await setup()
     // fireEvent: nessuna attesa dopo il click, i dati del nuovo mese non sono ancora arrivati
-    fireEvent.click(titleButton())
+    fireEvent.click(calendar())
     fireEvent.click(screen.getByRole('button', { name: 'Dicembre 2026' }))
 
     expect(screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeNull()
@@ -407,39 +425,59 @@ describe('MonthScreen', () => {
     expect(await screen.findByRole('list', { name: 'Bucket del mese' })).toBeTruthy()
   })
 
+  const content = () => screen.getByRole('tablist').parentElement!.parentElement!
+
   it('swipe a sinistra mostra il mese successivo, swipe a destra il precedente', async () => {
-    await setup()
+    await setup(undefined, undefined, '2026-10')
     drag(-150)
-    await vi.waitFor(() => expect(title()).toBe('Dicembre 2026'))
+    await vi.waitFor(() => expect(title()).toBe('Novembre 2026'))
     // a fine scorrimento il contenuto non resta spostato
-    await vi.waitFor(() => expect(screen.getByRole('tablist').parentElement!.parentElement!.style.transform).toBe(''))
+    await vi.waitFor(() => expect(content().style.transform).toBe(''))
 
     drag(150)
-    await vi.waitFor(() => expect(title()).toBe('Novembre 2026'))
+    await vi.waitFor(() => expect(title()).toBe('Ottobre 2026'))
+  })
+
+  // Spec monthly-overview, scenario "Swipe al mese corrente"
+  it('dal mese corrente lo swipe a sinistra riporta il contenuto al suo posto e non cambia mese', async () => {
+    await setup()
+    drag(-150)
+    await new Promise((r) => setTimeout(r, 500))
+    expect(title()).toBe('Novembre 2026')
+    expect(content().style.transform).toBe('')
+  })
+
+  it('da un mese futuro lo swipe a sinistra non cambia mese, quello a destra torna indietro', async () => {
+    await setup(undefined, undefined, '2027-02')
+    drag(-150)
+    await new Promise((r) => setTimeout(r, 500))
+    expect(title()).toBe('Febbraio 2027')
+    drag(150)
+    await vi.waitFor(() => expect(title()).toBe('Gennaio 2027'))
   })
 
   it('un secondo swipe durante lo scorrimento è ignorato', async () => {
-    await setup()
-    drag(-150) // verso dicembre: il mese cambia dopo lo scorrimento in uscita
+    await setup(undefined, undefined, '2026-10')
+    drag(-150) // verso novembre: il mese cambia dopo lo scorrimento in uscita
     drag(-150) // prima della fine dello scorrimento
     await new Promise((r) => setTimeout(r, 500))
-    expect(title()).toBe('Dicembre 2026')
+    expect(title()).toBe('Novembre 2026')
   })
 
   it('una freccia toccata durante lo scorrimento dello swipe non viene annullata', async () => {
-    await setup()
-    drag(-150) // verso dicembre: il mese cambia dopo lo scorrimento in uscita
-    fireEvent.click(prev()) // prima della fine dello scorrimento: verso ottobre
+    await setup(undefined, undefined, '2026-10')
+    drag(-150) // verso novembre: il mese cambia dopo lo scorrimento in uscita
+    fireEvent.click(prev()) // prima della fine dello scorrimento: verso settembre
     await new Promise((r) => setTimeout(r, 500))
-    // valgono entrambi i gesti: +1 −1
-    expect(title()).toBe('Novembre 2026')
+    // valgono entrambi i gesti: −1 +1
+    expect(title()).toBe('Ottobre 2026')
   })
 
   it('con la riduzione delle animazioni lo swipe cambia mese subito, senza scorrimento', async () => {
     reducedMotion = true
     await setup()
-    drag(-150)
-    expect(title()).toBe('Dicembre 2026')
+    drag(150)
+    expect(title()).toBe('Ottobre 2026')
   })
 
   it('uno swipe sotto un quarto della larghezza non cambia mese', async () => {
@@ -458,43 +496,49 @@ describe('MonthScreen', () => {
   })
   // Spec monthly-overview, requisito "Vai al mese"
   describe('Vai al mese', () => {
-    it('il titolo è un pulsante che apre un dialog, con il testo visibile all\'inizio del nome', async () => {
+    // Spec monthly-overview, scenario "Titolo per lo screen reader"
+    it('il titolo non è un pulsante; il calendario apre il dialog, con il mese all\'inizio del nome', async () => {
       await setup()
-      expect(titleButton().getAttribute('aria-label')).toBe('Novembre 2026, scegli il mese')
-      expect(titleButton().getAttribute('aria-haspopup')).toBe('dialog')
+      expect(within(screen.getByRole('heading', { level: 1 })).queryByRole('button')).toBeNull()
+      expect(calendar().getAttribute('aria-label')).toBe('Novembre 2026, scegli il mese')
+      expect(calendar().getAttribute('aria-haspopup')).toBe('dialog')
       expect(title()).toBe('Novembre 2026')
     })
 
-    it('l\'annuncio del cambio di mese dice solo il mese', async () => {
-      await setup()
-      const live = screen.getByRole('heading', { level: 1 }).querySelector('[aria-live="polite"]')!
-      expect(live.textContent).toBe('Novembre 2026')
-      expect(screen.getByRole('heading', { level: 1 }).hasAttribute('aria-live')).toBe(false)
+    // Spec monthly-overview, scenario "Annuncio del nuovo mese"
+    it('l\'annuncio del cambio di mese è sul titolo e dice solo il mese', async () => {
+      const user = await setup()
+      const h1 = screen.getByRole('heading', { level: 1 })
+      expect(h1.getAttribute('aria-live')).toBe('polite')
+      // Nessun'altra regione live nella schermata, che ripeterebbe l'annuncio (quella del dialog è per l'anno)
+      expect([...screen.getByRole('main').querySelectorAll('[aria-live]')]).toEqual([h1])
+      await user.click(prev())
+      expect(h1.textContent).toBe('Ottobre 2026')
     })
 
-    it('titolo, anno precedente e giugno portano a giugno 2025, con il focus di ritorno sul titolo', async () => {
+    it('calendario, anno precedente e giugno portano a giugno 2025, con il focus di ritorno sul calendario', async () => {
       const user = await setup()
-      await user.click(titleButton())
+      await user.click(calendar())
       const dialog = screen.getByRole('dialog', { name: 'Vai al mese' })
       await user.click(within(dialog).getByRole('button', { name: 'Mostra il 2025' }))
       await user.click(within(dialog).getByRole('button', { name: 'Giugno 2025' }))
       expect(title()).toBe('Giugno 2025')
       expect(screen.queryByRole('dialog')).toBeNull()
-      expect(document.activeElement).toBe(titleButton())
+      expect(document.activeElement).toBe(calendar())
     })
 
     it('"Annulla" chiude senza cambiare mese', async () => {
       const user = await setup()
-      await user.click(titleButton())
+      await user.click(calendar())
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mostra il 2025' }))
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annulla' }))
       expect(title()).toBe('Novembre 2026')
-      expect(document.activeElement).toBe(titleButton())
+      expect(document.activeElement).toBe(calendar())
     })
 
     it('uno swipe sul dialog aperto non cambia mese', async () => {
       const user = await setup()
-      await user.click(titleButton())
+      await user.click(calendar())
       const dialog = screen.getByRole('dialog')
       const at = (x: number) => ({ pointerId: 1, pointerType: 'touch', clientX: x, clientY: 300 })
       Object.defineProperty(screen.getByRole('main'), 'offsetWidth', { value: 400, configurable: true })
@@ -506,23 +550,27 @@ describe('MonthScreen', () => {
       expect(title()).toBe('Novembre 2026')
     })
 
-    it('frecce e "Mese corrente" stanno nel gruppo del mese, prima delle impostazioni', async () => {
+    // Spec monthly-overview, scenario "Controlli del mese in gruppo"
+    it('i controlli del mese stanno nel gruppo "Mese", dopo l\'elenco e prima del "+"', async () => {
       const user = await setup()
       await pick(user, 'Ottobre 2026')
       const nav = screen.getByRole('navigation', { name: 'Mese' })
-      expect(within(nav).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
-        'Ottobre 2026, scegli il mese',
+      expect(within(nav).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
         'Vai a settembre 2026',
+        'Ottobre 2026, scegli il mese',
         'Vai a novembre 2026',
-        'Mese corrente',
+        'Nov, torna a novembre 2026',
       ])
+      const follows = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
       const settings = screen.getByRole('button', { name: 'Apri le impostazioni' })
-      expect(nav.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(follows(settings, screen.getByRole('tablist'))).toBe(true)
+      expect(follows(screen.getAllByRole('tabpanel', { hidden: true }).at(-1)!, nav)).toBe(true)
+      expect(follows(nav, screen.getByRole('button', { name: 'Aggiungi movimento' }))).toBe(true)
     })
 
     it('nessuna violazione axe con il dialog aperto', async () => {
       const user = await setup()
-      await user.click(titleButton())
+      await user.click(calendar())
       expect(await axeViolations()).toEqual([])
     })
   })
