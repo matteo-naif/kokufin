@@ -122,7 +122,7 @@ async function pick(user: ReturnType<typeof userEvent.setup>, label: string) {
     if (year === target) break
     await user.click(within(dialog).getByRole('button', { name: `Mostra il ${year < target ? year + 1 : year - 1}` }))
   }
-  await user.click(within(dialog).getByRole('button', { name: label }))
+  await user.click(within(dialog).getByRole('button', { name: new RegExp(`^${label}\\b`) }))
 }
 
 describe('MonthScreen', () => {
@@ -418,7 +418,7 @@ describe('MonthScreen', () => {
     await setup()
     // fireEvent: nessuna attesa dopo il click, i dati del nuovo mese non sono ancora arrivati
     fireEvent.click(calendar())
-    fireEvent.click(screen.getByRole('button', { name: 'Dicembre 2026' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Dicembre 2026\b/ }))
 
     expect(screen.queryByRole('button', { name: 'Aggiungi entrata' })).toBeNull()
     expect(screen.queryByText('Nessun movimento in questo mese.')).toBeNull()
@@ -521,7 +521,7 @@ describe('MonthScreen', () => {
       await user.click(calendar())
       const dialog = screen.getByRole('dialog', { name: 'Vai al mese' })
       await user.click(within(dialog).getByRole('button', { name: 'Mostra il 2025' }))
-      await user.click(within(dialog).getByRole('button', { name: 'Giugno 2025' }))
+      await user.click(within(dialog).getByRole('button', { name: /^Giugno 2025\b/ }))
       expect(title()).toBe('Giugno 2025')
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(document.activeElement).toBe(calendar())

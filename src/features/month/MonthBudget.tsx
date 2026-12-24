@@ -1,9 +1,10 @@
 import { WarningIcon } from '@phosphor-icons/react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { secondaryButtonClass } from '@/components/styles'
 import { BUCKETS, type Bucket, type SpendingBucket } from '@/config/categories'
 import type { Transaction } from '@/data/db'
 import { budgetRows, type SavingsStatus, type SpendingRow } from '@/features/month/budget'
+import { STRIPES } from '@/features/month/stripes'
 import { monthTotals } from '@/features/month/summary'
 import { formatCents } from '@/lib/money'
 
@@ -24,12 +25,6 @@ const nameClass = 'font-heading font-bold'
 const secondaryClass = 'text-sm text-text-secondary'
 // Le entrate cambiano la scala: riempimenti e tacche passano alla nuova posizione, senza animazione se ridotte
 const transition = 'transition-all duration-300 ease-out motion-reduce:transition-none'
-
-/** Oltre il budget: righe diagonali rosse, così lo stato non dipende dal solo colore. */
-const STRIPES: CSSProperties = {
-  backgroundImage:
-    'repeating-linear-gradient(45deg, var(--color-bar-negative) 0 5px, var(--color-bar-stripe) 5px 7px)',
-}
 
 const percent = (fraction: number) => `${+(fraction * 100).toFixed(4)}%`
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)

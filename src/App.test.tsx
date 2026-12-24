@@ -52,7 +52,7 @@ function h1() {
 /** Dal mese corrente (novembre 2026) a ottobre 2026 con il dialog "Vai al mese". */
 async function goToOctober(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Novembre 2026, scegli il mese' }))
-  await user.click(within(screen.getByRole('dialog', { name: 'Vai al mese' })).getByRole('button', { name: 'Ottobre 2026' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Vai al mese' })).getByRole('button', { name: /^Ottobre 2026\b/ }))
 }
 
 /** Tasto Indietro: history.back() è asincrono, si aspetta la vista attesa. */
