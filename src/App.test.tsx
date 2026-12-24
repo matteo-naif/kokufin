@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { db } from '@/data/db'
+import { axeViolations } from '@/lib/axe'
 
 // jsdom non riproduce audio
 vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }))
@@ -27,6 +28,8 @@ beforeAll(() => {
     this.open = false
     this.dispatchEvent(new Event('close'))
   }
+  // jsdom non implementa la cattura del puntatore, che sonner usa al tocco di un toast
+  Element.prototype.setPointerCapture = () => {}
 })
 
 beforeEach(async () => {
@@ -232,5 +235,109 @@ describe('App: navigazione', () => {
 
     location.hash = '#/transactions/2'
     await waitFor(() => expect((screen.getByLabelText('Importo (€)') as HTMLInputElement).value).toBe('9,00'))
+  })
+})
+
+// Spec transactions, "Modificare ed eliminare", e user-messages, "Toast con un'azione"
+describe('App: annullare un\'eliminazione', () => {
+  const groceries = { date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries', note: 'mercato' } as const
+
+  /** Movimento salvato, app avviata sul mese, movimento eliminato con la conferma. */
+  async function startAndDelete() {
+    const id = await db.transactions.add({ ...groceries })
+    const user = await start()
+    await user.click(await screen.findByRole('button', { name: /mercato/ }))
+    await user.click(await screen.findByRole('button', { name: 'Elimina' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+    await screen.findByText('Movimento eliminato')
+    await waitFor(() => expect(h1()).toBe('Novembre 2026'))
+    await waitFor(() => expect(screen.queryByRole('button', { name: /mercato/ })).toBeNull())
+    return { id, user }
+  }
+
+  const toastGone = () => waitFor(() => expect(screen.queryByText('Movimento eliminato')).toBeNull())
+  const selectedTab = () => screen.getByRole('tab', { selected: true })
+
+  it('"Annulla" rimette il movimento con gli stessi valori e lo stesso id, e il riepilogo si aggiorna', async () => {
+    const { id, user } = await startAndDelete()
+    expect(await screen.findByText(/^Necessità, 0,00\s€ spesi$/)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Annulla eliminazione' }))
+
+    expect(await screen.findByRole('button', { name: /mercato/ })).toBeTruthy()
+    expect(await screen.findByText(/^Necessità, 5,00\s€ spesi$/)).toBeTruthy()
+    expect(await db.transactions.get(id)).toEqual({ id, ...groceries })
+    expect(await screen.findByText('Movimento ripristinato')).toBeTruthy()
+    await toastGone()
+  })
+
+  it('il toast non scade', async () => {
+    const id = await db.transactions.add({ ...groceries })
+    const user = await start()
+    await user.click(await screen.findByRole('button', { name: /mercato/ }))
+    await user.click(await screen.findByRole('button', { name: 'Elimina' }))
+    // Timer finti solo da qui: prima servono veri a Dexie e user-event. Il toast parte con loro
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    try {
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }).click()
+      await vi.waitFor(() => expect(screen.getByText('Movimento eliminato')).toBeTruthy())
+      // Due passi: la scadenza toglie il toast, e dopo il render sonner lo smonta con un altro timer
+      await vi.advanceTimersByTimeAsync(60_000)
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(screen.getByText('Movimento eliminato')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 10, 25))
+    }
+    expect(await db.transactions.get(id)).toBeUndefined()
+  })
+
+  it('la ✕ chiude il toast, l\'eliminazione resta e il focus va alla tab scelta', async () => {
+    const { user } = await startAndDelete()
+    await user.click(screen.getByRole('button', { name: 'Chiudi il messaggio' }))
+
+    await toastGone()
+    expect(document.activeElement).toBe(selectedTab())
+    expect(await db.transactions.count()).toBe(0)
+  })
+
+  it.each([
+    ['cambia mese', 'Vai a ottobre 2026'],
+    ['apre un nuovo movimento', 'Aggiungi movimento'],
+    ['apre le impostazioni', 'Apri le impostazioni'],
+  ])('il toast si chiude quando l\'utente %s', async (_, button) => {
+    const { user } = await startAndDelete()
+    await user.click(screen.getByRole('button', { name: button }))
+
+    await toastGone()
+    expect(await db.transactions.count()).toBe(0)
+  })
+
+  it('il toast resta aperto con il cambio di tab', async () => {
+    const { user } = await startAndDelete()
+    await user.click(screen.getByRole('tab', { name: 'Categorie' }))
+
+    await new Promise((r) => setTimeout(r, 300)) // oltre l'uscita del toast di sonner (200 ms)
+    expect(screen.getByText('Movimento eliminato')).toBeTruthy()
+  })
+
+  it('dopo l\'eliminazione e dopo "Annulla" il focus è sulla tab scelta', async () => {
+    const { user } = await startAndDelete()
+    await waitFor(() => expect(document.activeElement).toBe(selectedTab()))
+
+    await user.click(screen.getByRole('button', { name: 'Annulla eliminazione' }))
+    await screen.findByText('Movimento ripristinato')
+    expect(document.activeElement).toBe(selectedTab())
+  })
+
+  it('i pulsanti del toast hanno il testo visibile nel nome e misurano almeno 48 px; nessuna violazione axe', async () => {
+    await startAndDelete()
+    const undo = screen.getByRole('button', { name: 'Annulla eliminazione' })
+    const close = screen.getByRole('button', { name: 'Chiudi il messaggio' })
+    expect(undo.textContent).toBe('Annulla')
+    expect(undo.className).toMatch(/\bmin-h-12\b.*\bmin-w-12\b/)
+    expect(close.className).toMatch(/\bsize-\[48px\]/)
+    expect(await axeViolations()).toEqual([])
   })
 })

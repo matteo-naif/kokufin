@@ -19,7 +19,11 @@ export default function Toaster({ bottom = '16px' }: { bottom?: string }) {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast: 'flex w-full items-center gap-3 rounded-field border p-4 text-base font-semibold',
+          // flex-wrap: l'azione di ToastActions va su una riga a sé, sotto il testo.
+          // Padding e gap in px, come la barra del mese: con il carattere al 200% lasciano spazio al testo.
+          // Sillabazione (lang="it") invece dell'overflow-wrap: anywhere di sonner, che spezza le parole a caso
+          toast: 'flex w-full flex-wrap items-center gap-[12px] rounded-field border p-[16px] text-base font-semibold',
+          content: 'min-w-0 flex-1 hyphens-auto wrap-normal',
           success: 'border-success bg-success-surface text-success',
           error: 'border-error bg-error-surface text-error',
           warning: 'border-warning bg-warning-surface text-warning',

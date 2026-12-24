@@ -49,15 +49,16 @@ afterEach(() => {
 
 function setup(transaction?: Transaction, initialKind?: Transaction['kind']) {
   const onDone = vi.fn()
+  const onDeleted = vi.fn()
   const onBack = vi.fn()
   render(
     <>
-      <TransactionForm transaction={transaction} initialKind={initialKind} onDone={onDone} onBack={onBack} />
+      <TransactionForm transaction={transaction} initialKind={initialKind} onDone={onDone} onDeleted={onDeleted} onBack={onBack} />
       <Toaster />
     </>,
     { wrapper: IconProvider },
   )
-  return { user: userEvent.setup(), onDone, onBack }
+  return { user: userEvent.setup(), onDone, onDeleted, onBack }
 }
 
 const categoryField = () => screen.getByRole('combobox', { name: 'Categoria' })
@@ -388,7 +389,8 @@ describe('TransactionForm', () => {
 
   it('elimina dopo la conferma, con il focus nella conferma e poi di ritorno', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
-    const { user, onDone } = setup((await db.transactions.get(id))!)
+    const tx = (await db.transactions.get(id))!
+    const { user, onDone, onDeleted } = setup(tx)
 
     const deleteButton = screen.getByRole('button', { name: 'Elimina' })
     await user.click(deleteButton)
@@ -402,8 +404,9 @@ describe('TransactionForm', () => {
 
     await user.click(deleteButton)
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
-    expect(onDone).toHaveBeenCalled()
-    expect(await screen.findByText('Movimento eliminato')).toBeTruthy()
+    // Il toast con "Annulla" lo mostra App (App.test.tsx)
+    await vi.waitFor(() => expect(onDeleted).toHaveBeenCalledWith(tx))
+    expect(onDone).not.toHaveBeenCalled()
     expect(await db.transactions.count()).toBe(0)
   })
 
@@ -448,12 +451,12 @@ describe('TransactionForm', () => {
 
   it('un doppio tocco su Elimina nella conferma elimina una volta sola', async () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
-    const { user, onDone } = setup((await db.transactions.get(id))!)
+    const { user, onDeleted } = setup((await db.transactions.get(id))!)
     await user.click(screen.getByRole('button', { name: 'Elimina' }))
     await user.dblClick(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
 
-    await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
-    expect(onDone).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled())
+    expect(onDeleted).toHaveBeenCalledTimes(1)
   })
 
   // Spec sounds, requisito "Suoni dei pulsanti"
@@ -498,7 +501,7 @@ describe('TransactionForm', () => {
       const deleting = setup((await db.transactions.get(id))!)
       await deleting.user.click(screen.getByRole('button', { name: 'Elimina' }))
       await deleting.user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
-      await vi.waitFor(() => expect(deleting.onDone).toHaveBeenCalled())
+      await vi.waitFor(() => expect(deleting.onDeleted).toHaveBeenCalled())
       // La lettura delle impostazioni non blocca l'azione: si attende che sia finita
       await db.settings.get('default')
       expect(playSound).not.toHaveBeenCalled()

@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { Redirect, Route, Router, Switch, useLocation, useParams } from 'wouter'
 import { useHashLocation } from 'wouter/use-hash-location'
 import IconProvider from '@/components/IconProvider'
+import ToastActions from '@/components/ToastActions'
 import Toaster from '@/components/Toaster'
 import { db, type Transaction } from '@/data/db'
 import BackupScreen from '@/features/backup/BackupScreen'
@@ -48,8 +50,58 @@ function Views() {
   // Mese e tab scelti restano gli stessi quando si torna da una vista secondaria
   const [month, setMonth] = useState(() => monthOf(today()))
   const [tab, setTab] = useState<MonthTab>('transactions')
+  // Cresce dopo "Annulla": la schermata del mese, già aperta, rilegge i movimenti
+  const [revision, setRevision] = useState(0)
+  const tabRef = useRef<HTMLButtonElement>(null)
+  const focusTab = () => tabRef.current?.focus({ preventScroll: true })
+  // Dopo Elimina il focus va alla tab scelta, appena il mese è di nuovo montato
+  const focusTabOnMonth = useRef(false)
+  useEffect(() => {
+    if (location !== '/' || !focusTabOnMonth.current) return
+    focusTabOnMonth.current = false
+    focusTab()
+  }, [location])
+
+  // Toast "Movimento eliminato": non scade (WCAG 2.2.1). Si chiude con "Annulla", con la ✕, con uno swipe
+  // o quando l'utente passa ad altro (cambio di mese, form, impostazioni). La chiusura sta nelle azioni
+  // e non in un effetto sull'indirizzo: anche il ritorno al mese dopo Elimina cambia indirizzo.
+  const undoToast = useRef<string | number>(undefined)
+  const closeUndo = () => {
+    if (undoToast.current !== undefined) toast.dismiss(undoToast.current)
+    undoToast.current = undefined
+  }
+  const onDeleted = (tx: Transaction) => {
+    focusTabOnMonth.current = true
+    toMonth()
+    const undo = async () => {
+      focusTab() // prima di togliere il toast, così il focus non si perde
+      closeUndo()
+      await db.transactions.add(tx) // stesso id: il movimento torna com'era
+      setRevision((r) => r + 1)
+      toast.success('Movimento ripristinato')
+    }
+    undoToast.current = toast.success('Movimento eliminato', {
+      duration: Infinity,
+      action: (
+        <ToastActions
+          label="Annulla"
+          name="Annulla eliminazione"
+          onAction={undo}
+          onClose={() => {
+            focusTab()
+            closeUndo()
+          }}
+        />
+      ),
+    })
+  }
+  const changeMonth = (m: string) => {
+    closeUndo()
+    setMonth(m)
+  }
 
   const open = (path: string, kind?: Transaction['kind']) => {
+    closeUndo()
     const depth = navState()?.monthDepth
     const state: NavState = { monthDepth: location === '/' ? 1 : depth ? depth + 1 : null, ...(kind && { kind }) }
     navigate(path, { state })
@@ -70,19 +122,21 @@ function Views() {
       <Route path="/">
         <MonthScreen
           month={month}
-          onMonthChange={setMonth}
+          onMonthChange={changeMonth}
           tab={tab}
           onTabChange={setTab}
           onOpen={(tx) => open(tx ? `/transactions/${tx.id}` : '/transactions/new')}
           onSettings={() => open('/settings')}
           onAddIncome={() => open('/transactions/new', 'income')}
+          revision={revision}
+          tabRef={tabRef}
         />
       </Route>
       <Route path="/transactions/new">
-        <TransactionForm initialKind={navState()?.kind} onDone={toMonth} onBack={() => up('/')} />
+        <TransactionForm initialKind={navState()?.kind} onDone={toMonth} onDeleted={onDeleted} onBack={() => up('/')} />
       </Route>
       <Route path="/transactions/:id">
-        <EditTransaction onDone={toMonth} onBack={() => up('/')} />
+        <EditTransaction onDone={toMonth} onDeleted={onDeleted} onBack={() => up('/')} />
       </Route>
       <Route path="/settings">
         <SettingsScreen onOpen={open} onBack={() => up('/')} />
@@ -101,7 +155,7 @@ function Views() {
 }
 
 /** Carica il movimento dell'indirizzo; se non esiste (per esempio eliminato) torna al mese. */
-function EditTransaction(props: { onDone: () => void; onBack: () => void }) {
+function EditTransaction(props: { onDone: () => void; onDeleted: (tx: Transaction) => void; onBack: () => void }) {
   const { id } = useParams<{ id: string }>()
   // undefined = in caricamento, null = inesistente
   const [tx, setTx] = useState<Transaction | null>()

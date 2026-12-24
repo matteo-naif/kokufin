@@ -73,6 +73,8 @@ function Harness({
       onOpen={onOpen}
       onSettings={() => {}}
       onAddIncome={onAddIncome}
+      revision={0}
+      tabRef={{ current: null }}
     />
   )
 }

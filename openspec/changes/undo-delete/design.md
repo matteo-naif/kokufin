@@ -14,7 +14,7 @@ Oggi `TransactionForm` elimina il record, mostra il toast e chiama `onDone`. Qua
 
 **Il toast sta in `App`.** `TransactionForm` riceve `onDeleted(transaction)`; `App` torna al mese, mostra il toast e tiene un contatore `revision`. "Annulla" fa `db.transactions.add(transaction)` con lo stesso `id`, poi aumenta `revision`, che `MonthScreen` ha tra le dipendenze della lettura. In alternativa `useLiveQuery` di Dexie: una dipendenza in più per un solo caso.
 
-**Toast di sonner** con `duration: Infinity`, `action` e pulsante di chiusura. Nomi accessibili: "Annulla eliminazione" (contiene il testo visibile, WCAG 2.5.3) e "Chiudi il messaggio". Il secondo si imposta con `closeButtonAriaLabel`. Bersagli da 48 px, con le classi di `Toaster`.
+**Toast di sonner** con `duration: Infinity` e, come `action`, il componente `ToastActions` con "Annulla" e la ✕. Nomi accessibili: "Annulla eliminazione" (contiene il testo visibile, WCAG 2.5.3) e "Chiudi il messaggio". Bersagli da 48 px. ✕ in alto a destra sulla riga del testo e "Annulla" sotto il testo, come una notifica Android: i due pulsanti su una riga sotto, a destra, sembravano staccati dal messaggio. Scartato il `closeButton` di sonner: mette la ✕ prima del testo nel DOM, quindi l'ordine del focus non segue quello visivo.
 
 **Quando si chiude da solo.** `App` lo chiude quando si cambia mese, si apre un form, si aprono le impostazioni o arriva un altro toast. La chiusura va nelle azioni dell'utente, non in un effetto sull'indirizzo: anche il ritorno al mese dopo l'eliminazione cambia indirizzo e lo chiuderebbe subito. Il cambio di tab non lo chiude. Lo swipe resta.
 

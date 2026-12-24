@@ -1,5 +1,5 @@
 import { CaretRightIcon, GearIcon } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import CategoryIcon from '@/components/CategoryIcon'
 import Tabs from '@/components/Tabs'
 import { CATEGORY_NAME } from '@/config/categories'
@@ -24,11 +24,23 @@ interface Props {
   onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
   onAddIncome: () => void // dal riepilogo di un mese senza entrate
+  revision: number // cresce quando i movimenti cambiano mentre la vista è aperta ("Annulla" del toast): i dati si rileggono
+  tabRef: RefObject<HTMLButtonElement | null> // tab scelta, dove App riporta il focus
 }
 
 const iconButton = 'flex size-11 items-center justify-center rounded-full'
 
-export default function MonthScreen({ month, onMonthChange, tab, onTabChange, onOpen, onSettings, onAddIncome }: Props) {
+export default function MonthScreen({
+  month,
+  onMonthChange,
+  tab,
+  onTabChange,
+  onOpen,
+  onSettings,
+  onAddIncome,
+  revision,
+  tabRef,
+}: Props) {
   const [data, setData] = useState<{ month: string; txs: Transaction[]; settings: Settings } | null>(null)
   const calendarRef = useRef<HTMLButtonElement>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -42,7 +54,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
     return () => {
       current = false
     }
-  }, [month])
+  }, [month, revision])
 
   // Fino all'arrivo dei dati del mese mostrato, data contiene ancora il mese precedente
   const loaded = data?.month === month
@@ -54,13 +66,13 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
   return (
     <>
       {/* Fondo della pagina alto quanto barra del mese e "+", così non coprono l'ultimo movimento
-          (stessa misura di scroll-padding-bottom in index.css).
+          (stessa misura di scroll-padding-bottom in index.css), più l'altezza di un toast con un'azione (--toast-space).
           Swipe su tutta la schermata: touch-pan-y lascia al browser solo lo scroll verticale;
           overflow-x-clip taglia il contenuto che esce di lato senza creare un contenitore di scroll (le tab restano sticky).
           min-h-dvh: con pochi movimenti main resta alto quanto lo schermo, così lo swipe funziona anche in basso */}
       <main
         {...swipe.handlers}
-        className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+        className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-[calc(6rem+var(--toast-space,0px)+env(safe-area-inset-bottom))]"
       >
         <header className="flex items-start justify-between gap-4">
           {/* aria-live sul titolo: lo screen reader annuncia una volta il nuovo mese, da qualunque controllo arrivi */}
@@ -99,6 +111,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           <Tabs
             label="Vista del mese"
             stickyTop="2.25rem" // sotto la riga fissa con il nome del mese
+            selectedRef={tabRef}
             selected={tab}
             onSelect={(id) => onTabChange(id as MonthTab)}
             tabs={[

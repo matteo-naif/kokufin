@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react'
+import { type KeyboardEvent, type ReactNode, type RefObject, useId, useRef } from 'react'
 
 interface Tab {
   id: string
@@ -12,13 +12,14 @@ interface Props {
   selected: string
   onSelect: (id: string) => void
   stickyTop?: string // distanza dall'alto della riga dei tab fissa, per lasciare spazio a una fascia sopra
+  selectedRef?: RefObject<HTMLButtonElement | null> // pulsante della tab scelta, per riportarci il focus da fuori
 }
 
 /**
  * Tab con attivazione automatica secondo il pattern ARIA (APG):
  * frecce sinistra/destra, Home e Fine spostano focus e selezione.
  */
-export default function Tabs({ label, tabs, selected, onSelect, stickyTop = '0' }: Props) {
+export default function Tabs({ label, tabs, selected, onSelect, stickyTop = '0', selectedRef }: Props) {
   const baseId = useId()
   const refs = useRef(new Map<string, HTMLButtonElement>())
 
@@ -56,6 +57,7 @@ export default function Tabs({ label, tabs, selected, onSelect, stickyTop = '0' 
               ref={(el) => {
                 if (el) refs.current.set(t.id, el)
                 else refs.current.delete(t.id)
+                if (isSelected && selectedRef) selectedRef.current = el
               }}
               type="button"
               role="tab"
