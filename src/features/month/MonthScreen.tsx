@@ -125,19 +125,22 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                   className="flex min-h-11 w-full items-center gap-4 py-2 text-left"
                                 >
                                   {/* Leading icon di Material */}
-                                  <CategoryIcon id={t.categoryId} />
-                                  {/* Una sola colonna: la descrizione se c'è, altrimenti la categoria. `||` e non `??`:
-                                      anche una descrizione vuota (da un backup scritto a mano) ripiega sulla categoria.
-                                      Descrizione intera nella modifica. min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
-                                  <span className="line-clamp-2 min-w-0 flex-1 wrap-break-word">
+                                  <CategoryIcon id={t.categoryId} size={36} />
+                                  {/* La descrizione se c'è, al massimo due righe, con sotto la categoria in piccolo;
+                                      senza descrizione solo la categoria. `||` e non `??`: anche una descrizione vuota
+                                      (da un backup scritto a mano) ripiega sulla categoria. Descrizione intera nella modifica.
+                                      min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
+                                  <span className="min-w-0 flex-1">
                                     {t.note ? (
                                       <>
-                                        {/* La categoria resta per lo screen reader, prima della descrizione: niente aria-label
-                                            sul button, che ripeterebbe a mano il testo visibile (WCAG 2.5.3) */}
-                                        <span className="sr-only">{CATEGORY_NAME.get(t.categoryId)}</span> {t.note}
+                                        <span className="line-clamp-2 wrap-break-word">{t.note}</span>
+                                        {/* Lo spazio separa descrizione e categoria nel nome letto dallo screen reader */}{' '}
+                                        <span className="block text-sm wrap-break-word text-text-tertiary">
+                                          {CATEGORY_NAME.get(t.categoryId)}
+                                        </span>
                                       </>
                                     ) : (
-                                      CATEGORY_NAME.get(t.categoryId)
+                                      <span className="line-clamp-2 wrap-break-word">{CATEGORY_NAME.get(t.categoryId)}</span>
                                     )}
                                   </span>
                                   {/* Entrate in verde, uscite neutre: nessun allarme; il segno porta il significato */}

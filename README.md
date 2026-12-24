@@ -20,9 +20,9 @@ Il risparmio non si registra: si calcola come *entrate − necessità − deside
 
 Cosa fa l'app:
 
-- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
+- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, in un cerchio con il colore del bucket (marrone scuro per Necessità, chiaro per Desideri, verde per le entrate), che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
 - **Mostra quanto resta da spendere**: per Necessità e Desideri un numero grande dice quanto puoi ancora spendere nel mese ("non spesi" a mese chiuso), oppure, in rosso con un'icona di avviso, di quanto hai superato il budget. Sotto c'è una barra lunga quanto le entrate del mese, con una tacca sul budget: la parte oltre la tacca è a righe rosse. Se le entrate rimaste non coprono il budget, una nota lo spiega. Il Risparmio sta in un riquadro a parte, con l'importo e quanto manca all'obiettivo o quanto lo supera. Si cambia mese dalla barra in basso, a portata di pollice: le frecce e lo swipe orizzontale vanno indietro fino a qualsiasi mese passato e avanti fino al mese corrente, il calendario apre "Vai al mese" per scegliere un mese qualsiasi, anche futuro, e ogni mese ha una piccola barra con Necessità, Desideri e ciò che resta delle entrate, con un'icona di avviso se è andato oltre il budget, e il pulsante con il mese corrente (per esempio "Dic") riporta a oggi. Accanto alla barra il "+" aggiunge un movimento.
-- **Divide il dettaglio in due tab, sotto il riepilogo**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione (o il nome della categoria, se la descrizione manca) e l'importo, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Divide il dettaglio in due tab, sotto il riepilogo**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione con sotto, in piccolo, il nome della categoria (o solo il nome, se la descrizione manca) e l'importo, e "Categorie", il totale speso e la classifica delle categorie, dalla più alta, con importo e percentuale sul totale: si vedono le prime cinque, le altre si aprono con un tocco.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
@@ -101,7 +101,7 @@ In alternativa basta [Android Studio](https://developer.android.com/studio), che
 ```
 src/
   features/      una cartella per ogni funzione dell'app
-    month/         riepilogo del mese e ripartizione per categoria
+    month/         riepilogo del mese e spese per categoria
     transactions/  form per aggiungere e modificare i movimenti
     backup/        esportazione e ripristino
     settings/      impostazioni

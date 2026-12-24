@@ -298,6 +298,10 @@ describe('TransactionForm', () => {
     const [icon] = categoryField().querySelectorAll('svg')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
     expect(icon.innerHTML).toBe(iconPaths(ForkKnifeIcon))
+    // Nel cerchio di Desideri da 32 px (spec appearance, "Colore dei bucket")
+    const circle = icon.parentElement!
+    expect(circle.className).toContain('bg-chart-soft')
+    expect(circle.style.width).toBe('2rem')
   })
 
   it('in modifica mostra già la categoria salvata con la sua icona', async () => {

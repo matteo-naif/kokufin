@@ -31,7 +31,7 @@ export default function CategorySelect({ control, kind, value, onChange, ref }: 
             {(id: string | null) =>
               id ? (
                 <span className="flex min-w-0 items-center gap-2">
-                  <CategoryIcon id={id} />
+                  <CategoryIcon id={id} size={32} />
                   {CATEGORY_NAME.get(id)}
                 </span>
               ) : (
@@ -76,7 +76,7 @@ function Items({ categories }: { categories: Category[] }) {
       value={c.id}
       className="flex min-h-11 cursor-default items-center gap-3 px-3 py-2 outline-none data-highlighted:bg-dialog-selected"
     >
-      <CategoryIcon id={c.id} />
+      <CategoryIcon id={c.id} size={32} />
       <Select.ItemText className="flex-1">{c.name}</Select.ItemText>
       <Select.ItemIndicator>
         <CheckIcon />
