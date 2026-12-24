@@ -21,8 +21,8 @@ Il risparmio non si registra: si calcola come *entrate − necessità − deside
 Cosa fa l'app:
 
 - **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare. Ogni categoria ha la sua icona, che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
-- **Mostra il riepilogo del mese**: le entrate e una barra per Necessità, Desideri e Risparmio, tutte sulla stessa scala, in cui la larghezza piena vale le entrate del mese. Ogni barra ha un riquadro largo quanto il suo obiettivo: lo spazio vuoto nel riquadro è ciò che resta, la barra che esce dal riquadro è lo sforamento. Accanto a ogni barra una frase dice quanto resta, di quanto hai sforato o quanto manca all'obiettivo di risparmio, e gli sforamenti sono in rosso a righe, con un'icona di avviso. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
-- **Divide il dettaglio in due tab, sotto le barre**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione (o il nome della categoria, se la descrizione manca) e l'importo, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
+- **Mostra quanto resta da spendere**: per Necessità e Desideri un numero grande dice quanto puoi ancora spendere nel mese ("non spesi" a mese chiuso), oppure, in rosso con un'icona di avviso, di quanto hai superato il budget. Sotto c'è una barra lunga quanto le entrate del mese, con una tacca sul budget: la parte oltre la tacca è a righe rosse. Se le entrate rimaste non coprono il budget, una nota lo spiega. Il Risparmio sta in un riquadro a parte, con l'importo e quanto manca all'obiettivo o quanto lo supera. Si cambia mese con le frecce, con uno swipe orizzontale o toccando il titolo per scegliere un mese qualsiasi.
+- **Divide il dettaglio in due tab, sotto il riepilogo**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione (o il nome della categoria, se la descrizione manca) e l'importo, e "Categorie", la ripartizione in barre orizzontali, dalla categoria che pesa di più a quella che pesa di meno.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
@@ -67,7 +67,7 @@ Apri l'indirizzo mostrato nel terminale. L'app è pensata per il telefono: nel b
 |---|---|
 | `npm run dev` | Avvia il server di sviluppo |
 | `npm test` | Esegue i test |
-| `npm run test:screenshots` | Confronta gli screenshot delle barre del mese in Chromium (prima volta: `npx playwright install chromium`) |
+| `npm run test:screenshots` | Confronta gli screenshot del riepilogo del mese in Chromium (prima volta: `npx playwright install chromium`) |
 | `npm run lint` | Controlla il codice con oxlint |
 | `npm run build` | Compila l'app web in `dist/` |
 | `npm run preview` | Serve la build di `dist/` in locale |

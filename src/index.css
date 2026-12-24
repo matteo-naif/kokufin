@@ -47,11 +47,8 @@
   --color-info: #1e40af;
   --color-info-surface: #eff6ff;
 
-  /* Barre del mese: riempimento, bordo del riquadro dell'obiettivo, stati negativi a righe rosse.
-     Il filo attorno al riquadro tiene visibile il bordo dove la barra lo attraversa (#857768 su #b07c52 è 1,21:1).
-     I valori del tema scuro li definirà il change dark-theme */
-  --color-bar-fill: #b07c52;
-  --color-bar-box: var(--color-border);
+  /* Barre del mese: parte oltre il budget a righe rosse; alone attorno alla tacca, che la tiene visibile
+     dove coincide con la fine del riempimento. I valori del tema scuro li definirà il change dark-theme */
   --color-bar-negative: var(--color-error);
   --color-bar-stripe: var(--color-error-surface);
   --color-bar-gap: var(--color-bg);

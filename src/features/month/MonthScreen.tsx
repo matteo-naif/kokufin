@@ -11,11 +11,11 @@ import Tabs from '@/components/Tabs'
 import { CATEGORY_NAME } from '@/config/categories'
 import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
-import MonthBars from '@/features/month/MonthBars'
+import MonthBudget from '@/features/month/MonthBudget'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
 import { newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
-import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
+import { isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
@@ -127,10 +127,10 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           </button>
         </header>
 
-        {/* Barre sempre visibili: rispondono alla domanda principale, qualunque tab sia scelto */}
+        {/* Riepilogo sempre visibile: risponde alla domanda principale, qualunque tab sia scelto */}
         <div style={swipe.style} className="flex flex-col gap-6">
           {loaded && (
-            <MonthBars txs={txs} pct={settings.idealPct} onAddIncome={onAddIncome} />
+            <MonthBudget txs={txs} pct={settings.idealPct} closed={isMonthClosed(month)} onAddIncome={onAddIncome} />
           )}
 
           {/* Due letture dello stesso dettaglio: in ordine di tempo o per categoria */}
