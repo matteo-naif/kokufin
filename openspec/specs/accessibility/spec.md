@@ -28,13 +28,13 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 - **WHEN** Necessità o Desideri superano il loro budget
 - **THEN** lo sforamento è comunicato da un testo ("oltre il budget"), da un'icona e dalle righe diagonali della barra, non dal colore
 
-#### Scenario: Grafico per chi non lo vede
-- **WHEN** viene mostrato il grafico di ripartizione
-- **THEN** ogni riga è un elemento di un elenco `ul` con categoria e importo in testo, letto dallo screen reader, e la barra è decorativa e nascosta alle tecnologie assistive
-
 #### Scenario: Testo ingrandito
 - **WHEN** la dimensione del carattere del telefono è al 200% o la larghezza è 320 px
 - **THEN** il contenuto resta leggibile, senza testo tagliato o sovrapposto e senza scorrimento orizzontale
+
+#### Scenario: Grafico per chi non lo vede
+- **WHEN** vengono mostrati i movimenti o le spese per categoria
+- **THEN** ogni riga è un elemento di un elenco `ul`, con tutti i valori in testo; icone e barre sono decorative e nascoste alle tecnologie assistive
 
 ### Requirement: Contenuto utilizzabile
 Il sistema SHALL essere completamente utilizzabile con tocco, tastiera e screen reader (TalkBack).

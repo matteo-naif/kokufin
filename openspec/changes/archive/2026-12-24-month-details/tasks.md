@@ -17,7 +17,7 @@
 ## 4. Documentazione
 
 - [x] 4.1 `openspec/design.md`: sezione "Categorie", regole dei grafici (la ripartizione non è più un grafico a barre), colori dei bucket; `README.md`
-- [ ] 4.2 All'archiviazione correggere a mano il "Purpose" di `category-breakdown`, che parla di barre e di "Essenziali e Piacere"
+- [x] 4.2 All'archiviazione correggere a mano il "Purpose" di `category-breakdown`, che parla di barre e di "Essenziali e Piacere"
 
 ## 5. Verifica finale
 

@@ -38,7 +38,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 2 | `budget-left` | Riepilogo "Quanto resta": numero grande, barra con la tacca del budget, Risparmio in un riquadro | Fatto |
 | 3 | `month-toolbar` | Barra del mese in basso, "+" senza etichetta, nome del mese fisso, focus mai coperto né perso | Fatto |
 | 4 | `month-picker-bars` | Mini-grafici dei mesi in "Vai al mese" | Fatto |
-| 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Pianificato |
+| 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Fatto |
 | 6 | `preference-models` | Modelli pronti per dividere le entrate, "Su misura" con due regolatori | Pianificato |
 | 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Pianificato |
 | 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Pianificato |
