@@ -24,7 +24,7 @@
 ## 5. Verifica finale
 
 - [x] 5.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate month-toolbar --strict` passano
-- [ ] 5.2 Sul telefono: barra sopra la barra dei gesti di Android, uso con una mano, 320 px con "Dic" visibile, carattere al massimo, TalkBack annuncia il nuovo mese una volta sola
+- [x] 5.2 Sul telefono: barra sopra la barra dei gesti di Android, uso con una mano, 320 px con "Dic" visibile, carattere al massimo, TalkBack annuncia il nuovo mese una volta sola
 
 ## Workflow follow-up
 
