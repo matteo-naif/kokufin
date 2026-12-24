@@ -18,7 +18,7 @@
 ## 4. Verifica finale
 
 - [x] 4.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate soft-shapes --strict` passano; rigenerare gli screenshot di riferimento e controllarli con l'utente
-- [ ] 4.2 Confrontare a vista dialog, form e pulsanti con `openspec/mockups/0.8.0/`; provare con il carattere al 200% e a 320 px
+- [x] 4.2 Confrontare a vista dialog, form e pulsanti con `openspec/mockups/0.8.0/`; provare con il carattere al 200% e a 320 px
 
 ## Workflow follow-up
 
