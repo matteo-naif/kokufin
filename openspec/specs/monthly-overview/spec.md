@@ -120,11 +120,11 @@ Il sistema SHALL permettere di scegliere un mese qualsiasi con il pulsante del c
 
 #### Scenario: Nomi dei controlli del dialog
 - **WHEN** lo screen reader legge il dialog
-- **THEN** il dialog ha il nome "Vai al mese"; ogni mese ha il nome completo con l'anno, per esempio "Marzo 2025", e il mese mostrato è segnalato come corrente; le frecce dell'anno hanno un nome con il verbo, per esempio "Mostra il 2025"; il cambio di anno viene annunciato
+- **THEN** il dialog ha il nome "Vai al mese"; il nome di ogni mese comincia con mese e anno, per esempio "Marzo 2025", e il mese mostrato è segnalato come corrente; le frecce dell'anno hanno un nome con il verbo, per esempio "Mostra il 2025"; il cambio di anno viene annunciato
 
 #### Scenario: Dialog con il carattere ingrandito
 - **WHEN** la dimensione del carattere è al 200% o la larghezza è 320 px
-- **THEN** il dialog resta leggibile senza scorrimento orizzontale e ogni mese e freccia ha un'area di tocco di almeno 44 × 44 px
+- **THEN** il dialog resta leggibile senza scorrimento orizzontale, con i mesi in due colonne se tre non bastano, e ogni mese e freccia ha un'area di tocco di almeno 44 × 44 px
 
 #### Scenario: Titolo per lo screen reader
 - **WHEN** lo screen reader raggiunge il titolo e poi il pulsante del calendario, con novembre 2026 mostrato
@@ -336,3 +336,34 @@ Il sistema SHALL rendere il riepilogo comprensibile senza colori e con lo screen
 #### Scenario: Carattere ingrandito
 - **WHEN** la larghezza è 320 px o il carattere è al 200%
 - **THEN** nomi, numeri e testi vanno a capo senza sovrapporsi e senza scorrimento orizzontale
+
+### Requirement: Mini-grafici dei mesi
+Il sistema SHALL mostrare, in ogni cella di "Vai al mese" con entrate, una barra lunga quanto le entrate del mese: prima Necessità, poi Desideri, poi lo spazio vuoto di ciò che resta. La spesa oltre la somma delle quote di Necessità e Desideri è a righe rosse. I tratti sono separati da 2 px di sfondo. Sotto la griglia una legenda dice l'ordine dei tratti.
+
+#### Scenario: Mese entro i budget
+- **WHEN** un mese ha 1.000 € di entrate, 400 € di spese Necessità e 200 € di spese Desideri
+- **THEN** la barra ha il 40% di Necessità, il 20% di Desideri e il 40% vuoto, senza icona di avviso
+
+#### Scenario: Risparmio intaccato
+- **WHEN** un mese ha 1.000 € di entrate, 500 € di spese Necessità, 400 € di spese Desideri e percentuali 50 / 30 / 20
+- **THEN** la barra ha un tratto a righe rosse dall'80% al 90% e la cella ha l'icona di avviso
+
+#### Scenario: Mese senza entrate
+- **WHEN** un mese ha movimenti ma nessuna entrata
+- **THEN** la cella dice "nessuna entrata" e non ha la barra
+
+#### Scenario: Mese vuoto
+- **WHEN** un mese non ha movimenti
+- **THEN** la cella ha solo il nome del mese
+
+#### Scenario: Legenda
+- **WHEN** il dialog è aperto
+- **THEN** sotto la griglia c'è "Nella barra, da sinistra a destra:" con Necessità, Desideri e Risparmio e i loro colori
+
+#### Scenario: Lettura di una cella
+- **WHEN** lo screen reader raggiunge agosto 2026, con Desideri oltre il budget di 223 €
+- **THEN** legge il nome completo del mese e lo stato dei tre bucket con le parole del riepilogo; la barra è nascosta
+
+#### Scenario: Mese vuoto per lo screen reader
+- **WHEN** lo screen reader raggiunge marzo 2026, senza movimenti
+- **THEN** legge "Marzo 2026, nessun movimento"
