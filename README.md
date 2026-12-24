@@ -16,7 +16,7 @@ Il denaro del mese è diviso in tre parti, dette *bucket*:
 | Desideri | ristoranti, svago, viaggi, abbigliamento, regali… | 30% delle entrate |
 | Risparmio | ciò che resta delle entrate dopo le spese | 20% delle entrate |
 
-Il risparmio non si registra: si calcola come *entrate − necessità − desideri*. Le percentuali si cambiano dalle impostazioni.
+Il risparmio non si registra: si calcola come *entrate − necessità − desideri*. Le percentuali si cambiano dalle impostazioni, in Preferenze: si sceglie uno dei tre modelli pronti (Equilibrio 50 / 30 / 20, Casa al primo posto 60 / 20 / 20, Metto da parte 50 / 20 / 30) oppure "Su misura", che regola Necessità e Desideri con i pulsanti meno e più, a passi di 5. Il Risparmio è quello che resta, quindi la somma fa sempre 100.
 
 Cosa fa l'app:
 

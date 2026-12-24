@@ -1,5 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, WarningIcon } from '@phosphor-icons/react'
-import { type CSSProperties, type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { type RefObject, useEffect, useId, useRef, useState } from 'react'
+import BucketBar, { BucketBarLegend } from '@/components/BucketBar'
 import { secondaryButtonClass } from '@/components/styles'
 import { BUCKETS, type Bucket, type SpendingBucket } from '@/config/categories'
 import { type Transaction, transactionsInYear } from '@/data/db'
@@ -38,15 +39,6 @@ const gridClass =
 
 const NAME = new Map(BUCKETS.map((b) => [b.id, b.name]))
 const SPENDING: SpendingBucket[] = ['essentials', 'pleasure']
-
-/** Legenda della barra: l'ordine scritto, così i tratti non si distinguono solo per colore (WCAG 1.4.1). */
-const LEGEND = [
-  { name: 'Necessità', swatch: 'bg-primary' },
-  { name: 'Desideri', swatch: 'bg-chart-soft' },
-  { name: 'Risparmio', swatch: 'border border-border bg-dialog' },
-]
-
-const percent = (fraction: number) => `${+(fraction * 100).toFixed(4)}%`
 
 // Stesse parole del riepilogo del mese (MonthBudget)
 function spendingText(row: SpendingRow, closed: boolean): string {
@@ -88,30 +80,18 @@ function monthCell(month: string, txs: Transaction[], pct: Record<Bucket, number
   return { label: `${name}: ${parts.join('; ')}`, bar: miniBar(input), noIncome: false }
 }
 
-/**
- * Barra del mese, lunga quanto le entrate: Necessità, Desideri, la spesa che intacca il risparmio a righe,
- * poi il vuoto di ciò che resta. 2 px del colore di fondo separano i tratti: affiancati, Necessità e
- * Desideri non arrivano a 3:1 (WCAG 1.4.11), così ogni tratto confina con il fondo.
- */
+/** Barra del mese, lunga quanto le entrate: Necessità, Desideri, la spesa che intacca il risparmio a righe, poi il vuoto di ciò che resta. */
 function Bar({ bar }: { bar: MiniBar }) {
-  const segments: { id: string; left: number; width: number; className: string; style?: CSSProperties }[] = [
-    { id: 'essentials', left: 0, width: bar.essentials, className: 'bg-primary' },
-    { id: 'pleasure', left: bar.essentials, width: bar.pleasure, className: 'bg-chart-soft' },
-    { id: 'over', left: bar.essentials + bar.pleasure, width: bar.over, className: '', style: STRIPES },
-  ]
   return (
-    <span data-bar aria-hidden="true" className="relative block h-3 w-full overflow-hidden rounded-full border border-border bg-dialog">
-      {segments
-        .filter((s) => s.width > 0)
-        .map((s) => (
-          <span
-            key={s.id}
-            data-segment={s.id}
-            className={`absolute inset-y-0 ${s.className} ${s.left > 0 ? 'border-l-2 border-dialog' : ''}`}
-            style={{ left: percent(s.left), width: percent(s.width), ...s.style }}
-          />
-        ))}
-    </span>
+    <BucketBar
+      surface="dialog"
+      className="h-3"
+      segments={[
+        { id: 'essentials', width: bar.essentials, className: 'bg-primary' },
+        { id: 'pleasure', width: bar.pleasure, className: 'bg-chart-soft' },
+        { id: 'over', width: bar.over, className: '', style: STRIPES },
+      ]}
+    />
   )
 }
 
@@ -234,16 +214,8 @@ export default function MonthPickerDialog({ open, month, pct, onSelect, onClose,
         })}
       </div>
       {/* Eccezione alla regola "niente legenda": nelle celle non c'è posto per le etichette */}
-      <div className="mb-6 text-sm text-text-secondary">
-        <p>Nella barra, da sinistra a destra:</p>
-        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-          {LEGEND.map(({ name, swatch }) => (
-            <li key={name} className="flex items-center gap-1.5">
-              <span data-swatch aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${swatch}`} />
-              {name}
-            </li>
-          ))}
-        </ul>
+      <div className="mb-6">
+        <BucketBarLegend surface="dialog" />
       </div>
       <button type="button" onClick={() => dialogRef.current!.close()} className={secondaryButtonClass}>
         Annulla
