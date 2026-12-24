@@ -60,7 +60,8 @@
      Il fondo della schermata del mese ha la stessa misura */
   html {
     scroll-padding-top: 5.5rem;
-    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    /* --toast-space: altezza di un toast con un'azione aperto (ToastActions) */
+    scroll-padding-bottom: calc(6rem + var(--toast-space, 0px) + env(safe-area-inset-bottom));
   }
 
   body {

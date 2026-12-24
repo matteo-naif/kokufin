@@ -16,7 +16,8 @@ import { playSound } from '@/lib/sound'
 interface Props {
   transaction?: Transaction // assente = nuovo movimento
   initialKind?: Transaction['kind'] // tipo di partenza del nuovo movimento, di default Spesa
-  onDone: () => void // dopo Salva o Elimina
+  onDone: () => void // dopo Salva
+  onDeleted: (transaction: Transaction) => void // dopo Elimina, con il movimento eliminato: chi lo riceve mostra il toast con "Annulla"
   onBack: () => void
 }
 
@@ -33,7 +34,7 @@ const KINDS = [
   { value: 'income', label: 'Entrata' },
 ] as const
 
-export default function TransactionForm({ transaction, initialKind, onDone, onBack }: Props) {
+export default function TransactionForm({ transaction, initialKind, onDone, onDeleted, onBack }: Props) {
   const {
     register,
     handleSubmit,
@@ -70,8 +71,7 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
   async function remove() {
     await db.transactions.delete(transaction!.id)
     void getSettings().then((s) => s.soundsEnabled && playSound('delete')) // non ritarda l'azione
-    toast.success('Movimento eliminato')
-    onDone()
+    onDeleted(transaction!)
   }
 
   return (

@@ -15,7 +15,11 @@ Il sistema SHALL tenere aperto un toast che contiene un'azione finché l'utente 
 
 #### Scenario: Chiusura implicita
 - **WHEN** il toast è aperto e l'utente cambia mese
-- **THEN** il toast si chiude e l'eliminazione resta
+- **THEN** il toast si chiude, l'eliminazione resta e il focus resta sul controllo toccato
+
+#### Scenario: Swipe con il focus nel toast
+- **WHEN** il focus è su "Annulla" e l'utente chiude il toast con uno swipe
+- **THEN** il focus va alla tab scelta
 
 #### Scenario: Ultima riga raggiungibile
 - **WHEN** il toast è aperto e l'utente scorre fino in fondo

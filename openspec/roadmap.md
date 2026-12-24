@@ -40,7 +40,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 4 | `month-picker-bars` | Mini-grafici dei mesi in "Vai al mese" | Fatto |
 | 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Fatto |
 | 6 | `preference-models` | Modelli pronti per dividere le entrate, "Su misura" con due regolatori, sezione "Suoni" | Fatto |
-| 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Pianificato |
+| 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Fatto |
 | 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Pianificato |
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Pianificato |
 | 10 | `demo-release` | Dati di esempio in Backup, APK allegato alle GitHub Releases, README | Pianificato |

@@ -25,7 +25,8 @@ Il sistema SHALL permettere di modificare ed eliminare un movimento dall'elenco 
 - **WHEN** l'utente ha appena eliminato un movimento e tocca "Annulla" nel toast
 - **THEN** il movimento torna nell'elenco con importo, data, categoria e descrizione di prima, e i totali si aggiornano
 - **AND** compare il toast "Movimento ripristinato"
+- **AND** il focus è sulla tab scelta
 
 #### Scenario: Focus dopo l'eliminazione
 - **WHEN** il movimento è eliminato e l'app torna al mese
-- **THEN** il focus è sulla tab scelta
+- **THEN** il focus è su "Annulla" nel toast, così lo screen reader lo raggiunge senza scorrere l'elenco
