@@ -18,7 +18,7 @@ Oggi `TransactionForm` elimina il record, mostra il toast e chiama `onDone`. Qua
 
 **Quando si chiude da solo.** `App` lo chiude quando si cambia mese, si apre un form, si aprono le impostazioni o arriva un altro toast. La chiusura va nelle azioni dell'utente, non in un effetto sull'indirizzo: anche il ritorno al mese dopo l'eliminazione cambia indirizzo e lo chiuderebbe subito. Il cambio di tab non lo chiude. Lo swipe resta.
 
-**Focus.** Dopo l'eliminazione, dopo "Annulla" e dopo la chiusura il focus va alla tab scelta, senza scorrere la pagina. `Tabs` espone il pulsante della tab scelta con una ref.
+**Focus.** Dopo l'eliminazione il focus va su "Annulla", senza scorrere la pagina: il toast sta in fondo al documento, e con TalkBack ci si arrivava solo scorrendo tutto l'elenco (prova sul telefono del 2026-12-24). Lo spostamento segue un'azione dell'utente, quindi non arriva inatteso. Dopo "Annulla", dopo la ✕ e dopo uno swipe con il focus nel toast il focus va alla tab scelta; `Tabs` espone il pulsante della tab scelta con una ref. Se il toast si chiude per un'altra azione (cambio di mese, form, impostazioni) il focus resta dove l'utente ha toccato. I pulsanti del toast fermano l'evento `focus`: sonner ricorda l'elemento che aveva il focus prima del toast e ce lo riporta quando il focus esce, e con TalkBack era una riga dell'elenco, non la tab.
 
 **Spazio.** Finché il toast è aperto, il fondo dell'elenco e `scroll-padding-bottom` crescono dell'altezza del toast, così l'ultima riga si raggiunge.
 

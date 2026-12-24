@@ -18,7 +18,7 @@
 ## 4. Verifica finale
 
 - [x] 4.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate undo-delete --strict` passano
-- [ ] 4.2 Sul telefono con TalkBack: il messaggio è annunciato, "Annulla" si raggiunge e funziona
+- [x] 4.2 Sul telefono con TalkBack: il messaggio è annunciato, "Annulla" si raggiunge e funziona
 
 ## Workflow follow-up
 

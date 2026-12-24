@@ -54,43 +54,43 @@ function Views() {
   const [revision, setRevision] = useState(0)
   const tabRef = useRef<HTMLButtonElement>(null)
   const focusTab = () => tabRef.current?.focus({ preventScroll: true })
-  // Dopo Elimina il focus va alla tab scelta, appena il mese è di nuovo montato
-  const focusTabOnMonth = useRef(false)
-  useEffect(() => {
-    if (location !== '/' || !focusTabOnMonth.current) return
-    focusTabOnMonth.current = false
-    focusTab()
-  }, [location])
 
   // Toast "Movimento eliminato": non scade (WCAG 2.2.1). Si chiude con "Annulla", con la ✕, con uno swipe
   // o quando l'utente passa ad altro (cambio di mese, form, impostazioni). La chiusura sta nelle azioni
   // e non in un effetto sull'indirizzo: anche il ritorno al mese dopo Elimina cambia indirizzo.
+  // All'apertura il focus va su "Annulla" (ToastActions): il toast sta in fondo al documento, e con TalkBack
+  // ci si arriverebbe solo scorrendo tutto l'elenco. Se il toast si chiude con il focus dentro ("Annulla",
+  // ✕, swipe) il focus va alla tab scelta; chiuso da un'altra azione, resta dove l'utente ha toccato.
   const undoToast = useRef<string | number>(undefined)
   const closeUndo = () => {
     if (undoToast.current !== undefined) toast.dismiss(undoToast.current)
     undoToast.current = undefined
   }
   const onDeleted = (tx: Transaction) => {
-    focusTabOnMonth.current = true
     toMonth()
-    const undo = async () => {
-      focusTab() // prima di togliere il toast, così il focus non si perde
+    // "Annulla" e ✕ spostano il focus subito, prima di togliere il toast: onDismiss arriva un frame dopo
+    const closeToTab = () => {
+      focusTab()
       closeUndo()
+    }
+    const undo = async () => {
+      closeToTab()
       await db.transactions.add(tx) // stesso id: il movimento torna com'era
       setRevision((r) => r + 1)
       toast.success('Movimento ripristinato')
     }
     undoToast.current = toast.success('Movimento eliminato', {
       duration: Infinity,
+      // Per lo swipe. Il pulsante con il focus è ancora nel documento: sonner smonta il toast dopo l'animazione di uscita
+      onDismiss: () => {
+        if (document.activeElement?.closest('[data-sonner-toast]')) focusTab()
+      },
       action: (
         <ToastActions
           label="Annulla"
           name="Annulla eliminazione"
           onAction={undo}
-          onClose={() => {
-            focusTab()
-            closeUndo()
-          }}
+          onClose={closeToTab}
         />
       ),
     })

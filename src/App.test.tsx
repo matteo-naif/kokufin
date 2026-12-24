@@ -322,12 +322,53 @@ describe('App: annullare un\'eliminazione', () => {
     expect(screen.getByText('Movimento eliminato')).toBeTruthy()
   })
 
-  it('dopo l\'eliminazione e dopo "Annulla" il focus è sulla tab scelta', async () => {
+  // Il toast sta in fondo al documento: senza il focus, con TalkBack si arriva ad "Annulla" scorrendo tutto l'elenco
+  it('dopo l\'eliminazione il focus è su "Annulla", dopo "Annulla" sulla tab scelta', async () => {
     const { user } = await startAndDelete()
-    await waitFor(() => expect(document.activeElement).toBe(selectedTab()))
+    const undo = screen.getByRole('button', { name: 'Annulla eliminazione' })
+    await waitFor(() => expect(document.activeElement).toBe(undo))
+
+    await user.click(undo)
+    await screen.findByText('Movimento ripristinato')
+    expect(document.activeElement).toBe(selectedTab())
+  })
+
+  it('se il toast si chiude con il focus dentro, per esempio con uno swipe, il focus va alla tab scelta', async () => {
+    await startAndDelete()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla eliminazione' })))
+
+    toast.dismiss() // lo swipe chiude il toast come dismiss: jsdom non simula il trascinamento
+    await toastGone()
+    expect(document.activeElement).toBe(selectedTab())
+  })
+
+  it('cambiando mese il toast si chiude e il focus resta sulla freccia', async () => {
+    const { user } = await startAndDelete()
+    const previous = screen.getByRole('button', { name: 'Vai a ottobre 2026' })
+    await user.click(previous)
+
+    await toastGone()
+    expect(document.activeElement).toBe(previous)
+  })
+
+  // Bug trovato con TalkBack: sonner riportava il focus all'elemento che lo aveva prima di entrare nel toast
+  it('dopo "Annulla" il focus va alla tab scelta anche se prima era su una riga dell\'elenco', async () => {
+    await db.transactions.add({ date: '2026-11-04', amountCents: 900, kind: 'expense', categoryId: 'restaurants' })
+    const { user } = await startAndDelete()
+    screen.getByRole('button', { name: /Ristoranti/ }).focus() // TalkBack scorre l'elenco fino al toast
 
     await user.click(screen.getByRole('button', { name: 'Annulla eliminazione' }))
     await screen.findByText('Movimento ripristinato')
+    expect(document.activeElement).toBe(selectedTab())
+  })
+
+  it('dopo la ✕ il focus va alla tab scelta anche se prima era su una riga dell\'elenco', async () => {
+    await db.transactions.add({ date: '2026-11-04', amountCents: 900, kind: 'expense', categoryId: 'restaurants' })
+    const { user } = await startAndDelete()
+    screen.getByRole('button', { name: /Ristoranti/ }).focus()
+
+    await user.click(screen.getByRole('button', { name: 'Chiudi il messaggio' }))
+    await toastGone()
     expect(document.activeElement).toBe(selectedTab())
   })
 
