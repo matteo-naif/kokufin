@@ -180,6 +180,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
       <MonthPickerDialog
         open={pickerOpen}
         month={month}
+        pct={settings.idealPct}
         onSelect={onMonthChange}
         onClose={() => setPickerOpen(false)}
         returnFocusRef={calendarRef}

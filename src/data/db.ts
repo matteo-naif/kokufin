@@ -37,6 +37,11 @@ export function transactionsInMonth(month: string): Promise<Transaction[]> {
   return db.transactions.where('date').startsWith(month).toArray()
 }
 
+/** Movimenti dell'anno `YYYY`. */
+export function transactionsInYear(year: number): Promise<Transaction[]> {
+  return db.transactions.where('date').startsWith(String(year)).toArray()
+}
+
 /** Impostazioni salvate; i campi mancanti (record salvato prima che esistessero) prendono il default. */
 export async function getSettings(): Promise<Settings> {
   return { ...DEFAULT_SETTINGS, ...(await db.settings.get('default')) }
