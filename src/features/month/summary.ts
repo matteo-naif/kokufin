@@ -1,7 +1,5 @@
-import { type Bucket, EXPENSE_CATEGORIES, type SpendingBucket } from '@/config/categories'
+import { type Bucket, CATEGORY_BUCKET, type SpendingBucket } from '@/config/categories'
 import type { Transaction } from '@/data/db'
-
-const BUCKET_OF = new Map(EXPENSE_CATEGORIES.map((c) => [c.id, c.bucket]))
 
 /** Dalla più recente; a parità di data, l'ultima inserita prima. */
 export function newestFirst(txs: Transaction[]): Transaction[] {
@@ -25,25 +23,30 @@ export function monthTotals(txs: Transaction[]): MonthTotals {
   let income = 0
   for (const t of txs) {
     if (t.kind === 'income') income += t.amountCents
-    else spent[BUCKET_OF.get(t.categoryId)!] += t.amountCents
+    else spent[CATEGORY_BUCKET.get(t.categoryId)!] += t.amountCents
   }
   return { income, buckets: { ...spent, savings: income - spent.essentials - spent.pleasure } }
 }
 
 interface CategoryTotal {
   categoryId: string
+  bucket: SpendingBucket
   cents: number
 }
 
-/** Categorie del bucket con spese, dalla più alta. */
-export function categoryTotals(txs: Transaction[], bucket: SpendingBucket): CategoryTotal[] {
+/** Categorie con spese nel mese, tutte insieme e dalla più alta. */
+export function categoryRanking(txs: Transaction[]): CategoryTotal[] {
   const sums = new Map<string, number>()
   for (const t of txs) {
-    if (t.kind === 'expense' && BUCKET_OF.get(t.categoryId) === bucket) {
-      sums.set(t.categoryId, (sums.get(t.categoryId) ?? 0) + t.amountCents)
-    }
+    if (t.kind === 'expense') sums.set(t.categoryId, (sums.get(t.categoryId) ?? 0) + t.amountCents)
   }
   return [...sums]
-    .map(([categoryId, cents]) => ({ categoryId, cents }))
+    .map(([categoryId, cents]) => ({ categoryId, bucket: CATEGORY_BUCKET.get(categoryId)!, cents }))
     .sort((a, b) => b.cents - a.cents)
+}
+
+/** Quota sul totale speso, arrotondata all'intero: "45%"; sotto lo 0,5% "meno dell'1%". */
+export function shareLabel(cents: number, totalCents: number): string {
+  const pct = Math.round((cents / totalCents) * 100)
+  return pct === 0 ? "meno dell'1%" : `${pct}%`
 }

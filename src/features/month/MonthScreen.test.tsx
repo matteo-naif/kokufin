@@ -264,15 +264,15 @@ describe('MonthScreen', () => {
     expect(onAddIncome).toHaveBeenCalled()
   })
 
-  it('il tab Categorie mostra la ripartizione dello stesso mese, con intestazione e barre visibili', async () => {
+  it('il tab Categorie mostra le spese per categoria dello stesso mese, con il riepilogo e la barra del mese', async () => {
     await add('2026-10-01', 100000, 'salary', 'income')
     await add('2026-10-05', 2500, 'restaurants')
     const user = await setup()
     await pick(user, 'Ottobre 2026')
     await user.click(screen.getByRole('tab', { name: 'Categorie' }))
 
-    const pleasure = await screen.findByRole('region', { name: 'Desideri' })
-    await vi.waitFor(() => expect(within(pleasure).getByRole('listitem').textContent).toBe('Ristoranti25,00\u00a0€'))
+    const ranking = await screen.findByRole('list', { name: 'Spese per categoria' })
+    await vi.waitFor(() => expect(within(ranking).getByRole('listitem').textContent).toBe('Ristoranti Desideri 25,00\u00a0€ 100%'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ottobre 2026')
     expect(zone('Desideri').querySelector('.sr-only')!.textContent).toContain('spesi 25,00\u00a0€')
     expect(screen.getByRole('button', { name: 'Aggiungi movimento' })).toBeTruthy()
@@ -345,51 +345,57 @@ describe('MonthScreen', () => {
     const icon = row.lastElementChild!
     expect(icon.tagName).toBe('svg')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
-    expect(row.textContent).toBe('Spesa alimentare mercato−10,00\u00a0€')
+    expect(row.textContent).toBe('mercato Spesa alimentare−10,00\u00a0€')
   })
 
-  // Spec monthly-overview, scenario "Riga con descrizione"
-  it('con la descrizione la riga mostra solo la descrizione, e la categoria resta per lo screen reader', async () => {
+  // Spec monthly-overview, scenari "Riga con descrizione" e "Nota lunga"
+  it('con la descrizione la riga mostra la descrizione e sotto, più piccola, la categoria', async () => {
     await db.transactions.add({ date: '2026-11-03', amountCents: 1000, kind: 'expense', categoryId: 'groceries', note: 'mercato' })
     await setup()
-    const row = await screen.findByRole('button', { name: /^Spesa alimentare mercato/ })
-    const hidden = row.querySelector('.sr-only')!
-    expect(hidden.textContent).toBe('Spesa alimentare')
-    // Testo visibile: la colonna senza lo span sr-only
-    const column = hidden.parentElement!
-    expect(column.textContent!.replace(hidden.textContent!, '').trim()).toBe('mercato')
-    expect(column.className).toContain('line-clamp-2')
-    expect(column.className).not.toContain('text-sm')
+    // Lettura: descrizione, categoria, importo, tutto testo visibile
+    const row = await screen.findByRole('button', { name: /^mercato Spesa alimentare\s?−10,00/ })
+    expect(row.querySelector('.sr-only')).toBeNull()
+    const note = within(row).getByText('mercato')
+    const category = within(row).getByText('Spesa alimentare')
+    expect(note.className).toContain('line-clamp-2')
+    expect(note.className).toContain('wrap-break-word')
+    expect(note.className).not.toContain('text-sm')
+    expect(category.className).toContain('text-sm')
+    expect(category.className).toContain('text-text-tertiary')
+    // Categoria dopo la descrizione, nella stessa colonna, che non allarga la riga (min-w-0)
+    expect(note.nextElementSibling).toBe(category)
+    expect(note.parentElement!.className).toContain('min-w-0')
   })
 
   // Spec monthly-overview, scenario "Riga senza descrizione"
-  it('senza descrizione, o con una descrizione vuota, la riga mostra il nome della categoria', async () => {
+  it('senza descrizione, o con una descrizione vuota, la riga mostra solo il nome della categoria', async () => {
     await add('2026-11-03', 2500, 'restaurants')
     await db.transactions.add({ date: '2026-11-02', amountCents: 1000, kind: 'expense', categoryId: 'groceries', note: '' })
     await setup()
     for (const name of ['Ristoranti', 'Spesa alimentare']) {
       const row = await screen.findByRole('button', { name: new RegExp(`^${name}`) })
-      expect(row.querySelector('.sr-only')).toBeNull()
       expect(row.textContent).toMatch(new RegExp(`^${name}−`))
+      expect(within(row).getByText(name).className).not.toContain('text-sm')
     }
   })
 
   // Spec monthly-overview, scenario "Icona della categoria"
-  it('ogni riga dell\'elenco ha a sinistra l\'icona della sua categoria, senza cambiare il nome della riga', async () => {
+  it('ogni riga dell\'elenco ha a sinistra l\'icona della sua categoria nel cerchio del bucket, senza cambiare il nome della riga', async () => {
     await add('2026-11-03', 2500, 'restaurants')
     await add('2026-11-02', 150000, 'salary', 'income')
     await setup()
     const rows = [
-      { row: await screen.findByRole('button', { name: /^Ristoranti/ }), Icon: ForkKnifeIcon, text: 'Ristoranti−25,00\u00a0€' },
-      { row: screen.getByRole('button', { name: /^Stipendio/ }), Icon: BriefcaseIcon, text: 'Stipendio+1.500,00\u00a0€' },
+      { row: await screen.findByRole('button', { name: /^Ristoranti/ }), Icon: ForkKnifeIcon, fill: 'bg-chart-soft', text: 'Ristoranti−25,00\u00a0€' },
+      { row: screen.getByRole('button', { name: /^Stipendio/ }), Icon: BriefcaseIcon, fill: 'bg-success', text: 'Stipendio+1.500,00\u00a0€' },
     ]
-    for (const { row, Icon, text } of rows) {
-      const icon = row.firstElementChild!
-      expect(icon.tagName).toBe('svg')
-      expect(icon.getAttribute('aria-hidden')).toBe('true')
+    for (const { row, Icon, fill, text } of rows) {
+      const circle = row.firstElementChild as HTMLElement
+      expect(circle.getAttribute('aria-hidden')).toBe('true')
+      expect(circle.className).toContain(fill)
+      expect(circle.style.width).toBe('2.25rem')
       // Stessi tracciati dell'icona della categoria
       const { container } = render(<Icon />, { wrapper: IconProvider })
-      expect(icon.innerHTML).toBe(container.querySelector('svg')!.innerHTML)
+      expect(circle.querySelector('svg')!.innerHTML).toBe(container.querySelector('svg')!.innerHTML)
       expect(row.textContent).toBe(text)
     }
   })
