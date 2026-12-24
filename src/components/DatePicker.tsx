@@ -54,7 +54,7 @@ export default function DatePicker({ control, value, onChange, ref }: Props) {
               // Il calendario si chiama come il campo: "Data"
               aria-labelledby={`${control.id}-label`}
               initialFocus={() => popupRef.current?.querySelector<HTMLElement>('[aria-selected="true"] button') ?? true}
-              className="max-h-(--available-height) max-w-(--available-width) overflow-auto rounded border border-border bg-bg p-2 text-text shadow-lg"
+              className="max-h-(--available-height) max-w-(--available-width) overflow-auto rounded-field border border-border bg-dialog p-2 text-text shadow-lg"
             >
               <DayPicker
                 mode="single"
@@ -72,17 +72,17 @@ export default function DatePicker({ control, value, onChange, ref }: Props) {
                 classNames={{
                   months: 'relative',
                   nav: 'absolute inset-x-0 top-0 flex justify-between',
-                  button_previous: 'flex size-11 items-center justify-center rounded',
-                  button_next: 'flex size-11 items-center justify-center rounded',
+                  button_previous: 'flex size-11 items-center justify-center rounded-full',
+                  button_next: 'flex size-11 items-center justify-center rounded-full',
                   month_caption: 'flex h-11 items-center justify-center font-semibold',
                   month_grid: 'border-collapse',
                   weekdays: '',
                   weekday: 'size-11 text-sm font-normal text-text-secondary',
                   week: '',
                   day: 'p-0 text-center',
-                  day_button: 'size-11 rounded',
+                  day_button: 'size-11 rounded-field',
                   today: 'font-bold',
-                  selected: '[&>button]:bg-primary [&>button]:text-white',
+                  selected: '[&>button]:bg-primary [&>button]:text-on-fill',
                   outside: 'text-text-secondary',
                   hidden: 'invisible',
                   focused: '',

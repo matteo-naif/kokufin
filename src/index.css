@@ -19,6 +19,23 @@
   --color-border: #857768;
   --color-text: #1f1a16;
   --color-text-secondary: #5a5148;
+  /* Nome della categoria sotto la descrizione: 5,0:1 su bianco, non schiarire (WCAG 1.4.3) */
+  --color-text-tertiary: #7a6d5f;
+
+  /* Testo e icone sui fondi pieni: primario, Desideri, successo ed errore */
+  --color-on-fill: #ffffff;
+  /* Barra del mese e suo pulsante tonale */
+  --color-toolbar: #f7f3ee;
+  --color-tone: #e6dfd6;
+  /* Fondo di dialog e menu, voce o cella scelta al loro interno, velo dietro i dialog */
+  --color-dialog: #ffffff;
+  --color-dialog-selected: #f7f3ee;
+  --color-scrim: rgb(31 26 22 / 50%);
+
+  /* Raggi per ruolo: i pulsanti usano rounded-full (pillola) */
+  --radius-field: 0.75rem; /* campi, menu, riquadri, celle, toast, errori */
+  --radius-dialog: 1.75rem;
+  --radius-fab: 1rem;
 
   /* Colori semantici (tinte 800 e 50 di Tailwind), solo per i messaggi come i toast */
   --color-success: #166534;

@@ -13,7 +13,7 @@ interface Props {
  */
 export default function ErrorMessage({ id, children }: Props) {
   return (
-    <p id={id} role="alert" className="flex items-start gap-2 rounded border border-error bg-error-surface p-3 text-error">
+    <p id={id} role="alert" className="flex items-start gap-2 rounded-field border border-error bg-error-surface p-3 text-error">
       {/* L'icona resta sulla prima riga quando il testo va a capo */}
       <WarningCircleIcon className="mt-0.5 shrink-0" />
       <span>{children}</span>

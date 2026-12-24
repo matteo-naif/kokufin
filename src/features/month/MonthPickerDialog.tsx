@@ -16,7 +16,10 @@ interface Props {
 const shortMonth = new Intl.DateTimeFormat('it-IT', { month: 'short' })
 const SHORT_MONTHS = Array.from({ length: 12 }, (_, i) => shortMonth.format(new Date(2026, i)).replace('.', ''))
 
-const iconButton = 'flex size-11 items-center justify-center rounded border border-border'
+const iconButton = 'flex size-11 items-center justify-center rounded-full border border-border'
+// Le celle dei mesi hanno il raggio delle celle, non la pillola dei pulsanti
+const currentCellClass = primaryButtonClass.replace('rounded-full', 'rounded-field')
+const cellClass = secondaryButtonClass.replace('rounded-full', 'rounded-field')
 
 /**
  * Dialog "Vai al mese": anno con le frecce e i 12 mesi in tre colonne. Il focus entra sul mese
@@ -69,7 +72,7 @@ export default function MonthPickerDialog({ open, month, onSelect, onClose, retu
         onClose()
         returnFocusRef.current?.focus()
       }}
-      className="m-auto w-full max-w-sm rounded bg-bg p-6 text-text backdrop:bg-text/50"
+      className="m-auto w-full max-w-sm rounded-dialog bg-dialog p-6 text-text backdrop:bg-scrim"
     >
       <h2 id={titleId} className="mb-4 text-xl font-bold">
         Vai al mese
@@ -102,7 +105,7 @@ export default function MonthPickerDialog({ open, month, onSelect, onClose, retu
                 onSelect(value)
                 dialogRef.current!.close()
               }}
-              className={current ? primaryButtonClass : secondaryButtonClass}
+              className={current ? currentCellClass : cellClass}
             >
               {short}
             </button>

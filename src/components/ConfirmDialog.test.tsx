@@ -63,7 +63,7 @@ describe('ConfirmDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Apri' }))
     const confirm = screen.getByRole('button', { name: 'Elimina' })
     expect(confirm.className).toContain('bg-error')
-    expect(confirm.className).toContain('text-white')
+    expect(confirm.className).toContain('text-on-fill')
     expect(confirm.className).toContain('disabled:bg-text/12')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
     await user.click(confirm)

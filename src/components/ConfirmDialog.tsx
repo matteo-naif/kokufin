@@ -61,7 +61,7 @@ export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, on
         onClose()
         returnFocusRef.current?.focus()
       }}
-      className="m-auto max-w-sm rounded bg-bg p-6 text-text backdrop:bg-text/50"
+      className="m-auto max-w-sm rounded-dialog bg-dialog p-6 text-text backdrop:bg-scrim"
     >
       <h2 id={titleId} className="mb-6 text-xl font-bold">
         {title}

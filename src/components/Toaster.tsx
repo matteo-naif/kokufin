@@ -15,7 +15,7 @@ export default function Toaster() {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast: 'flex w-full items-center gap-3 rounded border p-4 text-base font-semibold',
+          toast: 'flex w-full items-center gap-3 rounded-field border p-4 text-base font-semibold',
           success: 'border-success bg-success-surface text-success',
           error: 'border-error bg-error-surface text-error',
           warning: 'border-warning bg-warning-surface text-warning',

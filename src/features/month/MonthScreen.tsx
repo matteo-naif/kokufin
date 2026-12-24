@@ -31,7 +31,7 @@ interface Props {
   onAddIncome: () => void // dal riepilogo di un mese senza entrate
 }
 
-const iconButton = 'flex size-11 items-center justify-center rounded'
+const iconButton = 'flex size-11 items-center justify-center rounded-full'
 
 export default function MonthScreen({ month, onMonthChange, tab, onTabChange, onOpen, onSettings, onAddIncome }: Props) {
   const [data, setData] = useState<{ month: string; txs: Transaction[]; settings: Settings } | null>(null)
@@ -75,7 +75,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                 aria-label={`${monthLabel(month)}, scegli il mese`}
                 aria-haspopup="dialog"
                 onClick={() => setPickerOpen(true)}
-                className="flex min-h-11 items-center gap-2 rounded text-left"
+                className="flex min-h-11 items-center gap-2 rounded-full text-left"
               >
                 {/* aria-live solo sul mese: chi usa lo screen reader sente il nuovo mese, senza "scegli il mese" */}
                 <span aria-live="polite">{monthLabel(month)}</span>
@@ -109,7 +109,7 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                     onMonthChange(currentMonth)
                     prevRef.current!.focus() // il pulsante sparisce: il focus non va perso
                   }}
-                  className="min-h-11 rounded border border-border px-4 font-semibold"
+                  className="min-h-11 rounded-full border border-border px-4 font-semibold"
                 >
                   {/* Testo corto, senza verbo: accanto alle frecce sta su una riga. Nome visibile e accessibile coincidono */}
                   Mese corrente
@@ -249,7 +249,7 @@ function AddFab({ onClick }: { onClick: () => void }) {
       aria-label="Aggiungi movimento"
       onClick={onClick}
       // z-20: sopra la riga delle tab (sticky, z-10), che a inizio pagina può passare dietro il FAB
-      className="fixed right-4 z-20 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded bg-primary px-4 font-semibold text-white shadow-lg"
+      className="fixed right-4 z-20 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded-fab bg-primary px-4 font-semibold text-on-fill shadow-lg"
     >
       <PlusIcon />
       <span
