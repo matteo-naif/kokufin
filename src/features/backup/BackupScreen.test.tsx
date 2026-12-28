@@ -218,6 +218,25 @@ describe('BackupScreen', () => {
     expect(await getSettings()).toEqual({ id: 'default', ...BACKUP.settings })
   })
 
+  // Spec appearance, requisito "Tema fuori dai dati"
+  it('il file esportato non contiene il tema, e un ripristino non lo cambia', async () => {
+    localStorage.setItem('kokufin-theme', 'dark')
+    const share = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share })
+    const { user } = await setup()
+    await user.click(screen.getByRole('button', { name: 'Esporta' }))
+    await vi.waitFor(() => expect(share).toHaveBeenCalled())
+    const content = JSON.parse(await share.mock.calls[0][0].files[0].text())
+    expect(Object.keys(content).sort()).toEqual(['app', 'settings', 'transactions', 'version'])
+    expect(Object.keys(content.settings).sort()).toEqual(['idealPct', 'soundsEnabled'])
+
+    await user.upload(fileInput(), jsonFile(JSON.stringify(BACKUP)))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ripristina' }))
+    await screen.findByText('Dati ripristinati')
+    expect(localStorage.getItem('kokufin-theme')).toBe('dark')
+    localStorage.clear()
+  })
+
   it('Annulla nella conferma lascia i dati invariati e riporta il focus su Importa', async () => {
     await db.transactions.add(OLD_TX)
     const { user, onRestored } = await setup()

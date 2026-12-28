@@ -39,14 +39,21 @@ Al buio le superfici rialzate si distinguono con un fondo più chiaro, non con l
 
 **Dentro dialog e menu** i campi con fondo `bg` prendono `dialog`, altrimenti il menu delle categorie si confonde con la pagina.
 
-**Barre di sistema.** `SystemBars.setStyle` di `@capacitor/core`: icone chiare con il tema scuro e viceversa, a ogni cambio.
+**Tema nativo: plugin locale `NightMode`.** `SystemBars.setStyle` cambia solo il colore delle icone. Lo sfondo dietro le barre è il `windowBackground` del tema dell'activity, che segue il telefono: senza `viewport-fit=cover` la WebView non arriva sotto le barre. Riprodotto su emulatore (API 36 e 30, Capacitor 8.6.3): con app scura e telefono chiaro icone chiare su `#FAFAFA`, al contrario icone scure su `#303030`. `NightModePlugin.set({ mode })` riceve `light`, `dark` o `system`:
 
-**Splash.** `values-night/styles.xml` con fondo `#1A1613`. Segue il tema del telefono e non la scelta nell'app: Android lo disegna prima che l'app parta. Con telefono chiaro e app scura si vede quindi un istante di bianco.
+- da API 31 `UiModeManager.setApplicationNightMode`, che il sistema salva e usa già per lo splash (`system` = `MODE_NIGHT_AUTO`, che toglie la scelta dell'app);
+- sotto API 31 `SharedPreferences` e `AppCompatDelegate.setDefaultNightMode`, rimesso da `MainActivity.attachBaseContext` a ogni avvio. Qui, a ogni cambio, il plugin ricalcola il tema dell'activity (`ThemeCompat.rebase`) e avvisa la WebView: altrimenti `prefers-color-scheme` resta quello di prima e "Sistema" non segue il telefono.
+
+`windowBackground` è un colore pieno, `app_background` in `values/colors.xml` e `values-night/colors.xml`, uguale a `--color-bg`.
+
+**Barre di sistema.** `SystemBars.setStyle` di `@capacitor/core`: icone chiare con il tema scuro e viceversa. Si chiama dopo `NightMode.set`, a ogni cambio di scelta e a ogni cambio di tema del telefono.
+
+**Splash.** Usa `app_background`. Da API 31 segue la scelta nell'app. Prima segue il tema del telefono, perché Android lo disegna prima che l'app parta: con telefono chiaro e app scura si vede un istante di bianco.
 
 **Pagina "Aspetto".** Tre `input type="radio"` nativi, senza "Salva": l'effetto si vede subito. Indirizzo `#/settings/appearance`.
 
 ## Risks / Trade-offs
 
-- [`prefers-color-scheme` nella WebView dipende dal tema dell'activity] → `AppTheme.NoActionBar` è già `DayNight`; si prova sul telefono come primo task Android.
+- [`prefers-color-scheme` nella WebView dipende dal tema dell'activity] → `AppTheme.NoActionBar` è già `DayNight`; provato su emulatore (API 36) e su telefono (Android 15, WebView 159) il 2026-12-28.
 - [Colori scritti a mano sfuggiti ai token] → `grep` nei task e screenshot in scuro.
 - [Lo script in linea duplica la regola di `theme.ts`] → tre righe, con un test che confronta i due esiti.

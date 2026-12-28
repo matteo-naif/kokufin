@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import '@/index.css'
 import App from '@/App.tsx'
 import { handleBackButton } from '@/lib/backButton'
+import { initTheme } from '@/lib/theme'
+
+initTheme()
 
 // Tasto Indietro di Android: chiude il dialog aperto, altrimenti torna indietro o chiude l'app (vedi handleBackButton).
 // Nel browser non scatta.

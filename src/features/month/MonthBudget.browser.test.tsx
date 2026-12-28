@@ -29,7 +29,7 @@ function month(income: number, essentials: number, pleasure: number): Transactio
 function shot(txs: Transaction[], { pct = PCT, closed = false, style = {} as CSSProperties } = {}) {
   render(
     <IconProvider>
-      <main data-testid="budget" className="p-4" style={{ background: '#fff', ...style }}>
+      <main data-testid="budget" className="p-4" style={{ background: 'var(--color-bg)', ...style }}>
         <MonthBudget txs={txs} pct={pct} closed={closed} onAddIncome={() => {}} />
       </main>
     </IconProvider>,
@@ -45,53 +45,61 @@ afterEach(() => {
   document.documentElement.style.fontSize = ''
 })
 
-describe('MonthBudget, screenshot', () => {
+// Ogni caso nei due temi: il tema scuro cambia solo i token, con data-theme su <html>
+describe.each([
+  { theme: 'light', suffix: '' },
+  { theme: 'dark', suffix: '-scuro' },
+])('MonthBudget, screenshot, tema $theme', ({ theme, suffix }) => {
+  beforeEach(() => {
+    document.documentElement.dataset.theme = theme
+  })
+
   it('mese aperto', async () => {
-    await expect(shot(month(1850, 808.7, 353.89))).toMatchScreenshot('mese-aperto')
+    await expect(shot(month(1850, 808.7, 353.89))).toMatchScreenshot(`mese-aperto${suffix}`)
   })
 
   it('oltre il budget, a mese chiuso', async () => {
-    await expect(shot(month(1850, 765, 778), { closed: true })).toMatchScreenshot('oltre-il-budget')
+    await expect(shot(month(1850, 765, 778), { closed: true })).toMatchScreenshot(`oltre-il-budget${suffix}`)
   })
 
   // La tacca coincide con la fine del riempimento: l'alone la tiene visibile
   it('budget finito', async () => {
-    await expect(shot(month(1850, 700, 555))).toMatchScreenshot('budget-finito')
+    await expect(shot(month(1850, 700, 555))).toMatchScreenshot(`budget-finito${suffix}`)
   })
 
   it('entrate insufficienti', async () => {
-    await expect(shot(month(1850, 1500, 100))).toMatchScreenshot('entrate-insufficienti')
+    await expect(shot(month(1850, 1500, 100))).toMatchScreenshot(`entrate-insufficienti${suffix}`)
   })
 
   it('spese oltre le entrate', async () => {
-    await expect(shot(month(1850, 1300, 700))).toMatchScreenshot('spese-oltre-le-entrate')
+    await expect(shot(month(1850, 1300, 700))).toMatchScreenshot(`spese-oltre-le-entrate${suffix}`)
   })
 
   it('senza entrate', async () => {
-    await expect(shot(month(0, 584.3, 17))).toMatchScreenshot('senza-entrate')
+    await expect(shot(month(0, 584.3, 17))).toMatchScreenshot(`senza-entrate${suffix}`)
   })
 
   it('budget allo 0%', async () => {
-    await expect(shot(month(1000, 300, 40), { pct: { essentials: 70, pleasure: 0, savings: 30 } })).toMatchScreenshot('budget-0')
+    await expect(shot(month(1000, 300, 40), { pct: { essentials: 70, pleasure: 0, savings: 30 } })).toMatchScreenshot(`budget-0${suffix}`)
   })
 
   it('importi grandi', async () => {
-    await expect(shot(month(125000, 98765.43, 45678.9))).toMatchScreenshot('importi-grandi')
+    await expect(shot(month(125000, 98765.43, 45678.9))).toMatchScreenshot(`importi-grandi${suffix}`)
   })
 
   it('320 px con importi grandi', async () => {
     await page.viewport(320, 800)
-    await expect(shot(month(125000, 98765.43, 45678.9))).toMatchScreenshot('320-importi-grandi')
+    await expect(shot(month(125000, 98765.43, 45678.9))).toMatchScreenshot(`320-importi-grandi${suffix}`)
   })
 
   // I testi sono in rem: il carattere ingrandito del telefono agisce sulla radice
   it('carattere al 200%', async () => {
     document.documentElement.style.fontSize = '200%'
     await page.viewport(360, 1800)
-    await expect(shot(month(1850, 1500, 100))).toMatchScreenshot('carattere-200')
+    await expect(shot(month(1850, 1500, 100))).toMatchScreenshot(`carattere-200${suffix}`)
   })
 
   it('scala di grigi con oltre il budget e Risparmio negativo', async () => {
-    await expect(shot(month(1850, 1300, 700), { style: { filter: 'grayscale(1)' } })).toMatchScreenshot('scala-di-grigi')
+    await expect(shot(month(1850, 1300, 700), { style: { filter: 'grayscale(1)' } })).toMatchScreenshot(`scala-di-grigi${suffix}`)
   })
 })

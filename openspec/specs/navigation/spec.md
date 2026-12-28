@@ -7,7 +7,7 @@ Definisce come ci si sposta tra le viste: un indirizzo per ognuna, il ritorno al
 ## Requirements
 
 ### Requirement: Un indirizzo per ogni vista
-Il sistema SHALL dare a ogni vista un indirizzo proprio, nella forma con `#` perché l'app è caricata da file locali: `#/` per il mese, `#/transactions/new` per il nuovo movimento, `#/transactions/{id}` per la modifica, `#/settings` per l'indice delle impostazioni, `#/settings/preferences` per le preferenze, `#/settings/backup` per il backup. Mese e tab scelti non fanno parte dell'indirizzo.
+Il sistema SHALL dare a ogni vista un indirizzo proprio, nella forma con `#` perché l'app è caricata da file locali: `#/` per il mese, `#/transactions/new` per il nuovo movimento, `#/transactions/{id}` per la modifica, `#/settings` per l'indice delle impostazioni, `#/settings/preferences` per le preferenze, `#/settings/appearance` per l'aspetto, `#/settings/backup` per il backup. Mese e tab scelti non fanno parte dell'indirizzo.
 
 #### Scenario: Apertura di una vista
 - **WHEN** l'utente apre una vista dalla schermata del mese
@@ -22,14 +22,14 @@ Il sistema SHALL dare a ogni vista un indirizzo proprio, nella forma con `#` per
 - **THEN** l'app mostra la schermata del mese
 
 ### Requirement: Tasto Indietro
-Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietro di Android o del browser, senza chiudere l'app da una vista secondaria. Dal form del movimento e dall'indice delle impostazioni si torna al mese; da Preferenze e Backup si torna all'indice delle impostazioni.
+Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietro di Android o del browser, senza chiudere l'app da una vista secondaria. Dal form del movimento e dall'indice delle impostazioni si torna al mese; da Preferenze, Aspetto e Backup si torna all'indice delle impostazioni.
 
 #### Scenario: Indietro da una vista secondaria
 - **WHEN** l'utente è nel form del movimento o nell'indice delle impostazioni e preme Indietro
 - **THEN** l'app torna alla schermata del mese, con lo stesso mese e la stessa tab di prima
 
 #### Scenario: Indietro da una sezione delle impostazioni
-- **WHEN** l'utente è in Preferenze o in Backup e preme Indietro
+- **WHEN** l'utente è in Preferenze, in Aspetto o in Backup e preme Indietro
 - **THEN** l'app torna all'indice delle impostazioni
 
 #### Scenario: Indietro dal mese
@@ -53,7 +53,7 @@ Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietr
 - **THEN** il focus va una sola volta su "Annulla", senza passare dal pulsante dell'azione
 
 ### Requirement: Freccia indietro
-Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del movimento, indice delle impostazioni, Preferenze, Backup) un pulsante con la freccia indietro, accanto al titolo. Il pulsante fa come il tasto Indietro ed è l'unico modo visibile per uscire senza salvare: i form non hanno un pulsante Annulla.
+Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del movimento, indice delle impostazioni, Preferenze, Aspetto, Backup) un pulsante con la freccia indietro, accanto al titolo. Il pulsante fa come il tasto Indietro ed è l'unico modo visibile per uscire senza salvare: i form non hanno un pulsante Annulla.
 
 #### Scenario: Tocco della freccia
 - **WHEN** l'utente tocca la freccia indietro
@@ -61,7 +61,7 @@ Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del m
 
 #### Scenario: Vista aperta direttamente dall'indirizzo
 - **WHEN** la vista è stata aperta direttamente dal suo indirizzo e l'utente tocca la freccia
-- **THEN** l'app mostra la vista madre (il mese, o l'indice delle impostazioni per Preferenze e Backup) senza uscire dall'app
+- **THEN** l'app mostra la vista madre (il mese, o l'indice delle impostazioni per Preferenze, Aspetto e Backup) senza uscire dall'app
 
 #### Scenario: Freccia accessibile
 - **WHEN** viene mostrata la freccia indietro

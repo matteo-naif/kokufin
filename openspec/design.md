@@ -73,7 +73,7 @@ I sorgenti grafici sono in `assets/`: `icon-vector.svg` (il simbolo), `icon-fore
 
 - Icona adattiva (Android 8+): lo sfondo è il colore `ic_launcher_background` (`#5C3A21`, il primario), il primo piano è il vettore `drawable/ic_launcher_foreground.xml`, con i tracciati copiati da `icon-vector.svg`. Il vettore resta nitido a ogni densità, e un solo file sostituisce i PNG per densità.
 - Icona per Android 7 (`mipmap-*/ic_launcher.png` e `ic_launcher_round.png`): PNG ricavati da `icon-only.png`, quadrato e tondo.
-- Splash: il tema `AppTheme.NoActionBarLaunch` usa gli attributi di `core-splashscreen`, con lo sfondo bianco dell'app e al centro `drawable/splash_icon.xml` (un cerchio primario con il simbolo). Da Android 12 lo splash lo disegna il sistema, prima la libreria, con gli stessi attributi. Le immagini `splash.png` di Capacitor sono state tolte.
+- Splash: il tema `AppTheme.NoActionBarLaunch` usa gli attributi di `core-splashscreen`, con lo sfondo dell'app (`app_background`, vedi "Tema scuro") e al centro `drawable/splash_icon.xml` (un cerchio primario con il simbolo). Da Android 12 lo splash lo disegna il sistema, prima la libreria, con gli stessi attributi. Le immagini `splash.png` di Capacitor sono state tolte.
 - Scartato `@capacitor/assets`: rimpicciolisce il primo piano con un inset del 16,7% partendo da PNG piccoli, quindi l'icona esce sgranata, e richiede uno sfondo in PNG anche quando è un colore pieno.
 
 ## Struttura del codice
@@ -83,13 +83,13 @@ Il codice è organizzato per feature. Ogni feature ha una cartella in `src/featu
 - `month/`: vista del mese (`MonthScreen`), riepilogo "Quanto resta" (`MonthBudget`, con i calcoli di resti, stati e frazioni delle barre in `budget.ts`), spese per categoria (`CategoryBreakdown`, classifica e percentuali da `summary.ts`), barra del mese in basso (`MonthToolbar`), dialog "Vai al mese" (`MonthPickerDialog`, con le frazioni dei mini-grafici in `miniBar.ts`), righe rosse dello sforamento condivise dalle due barre (`stripes.ts`), calcoli del mese (`summary.ts`) e swipe per cambiare mese (`useMonthSwipe.ts`).
 - `transactions/`: form di inserimento e modifica (`TransactionForm`) e menu delle categorie (`CategorySelect`).
 - `backup/`: esportazione e ripristino (`BackupScreen`, `backup.ts`, `saveFile.ts`).
-- `settings/`: indice delle impostazioni (`SettingsScreen`) e preferenze (`PreferencesScreen`, con i modelli e i regolatori delle percentuali).
+- `settings/`: indice delle impostazioni (`SettingsScreen`), preferenze (`PreferencesScreen`, con i modelli e i regolatori delle percentuali) e aspetto (`AppearanceScreen`, scelta del tema).
 
 Il codice usato da più feature resta fuori da `features/`:
 
 - `src/components/`: componenti di interfaccia generici, anche se oggi li usa una sola feature (per esempio `Tabs`, `DatePicker`, il campo Data del form, e `ToastActions`, azione e chiusura di un toast), e quelli usati da più feature, come la barra a tratti dei bucket con la sua legenda (`BucketBar`), che serve a "Vai al mese" e alle Preferenze.
 - `src/data/`: database (`db.ts`): modelli, tabelle e query (`transactionsInMonth`, `transactionsInYear`).
-- `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date, mesi e mese chiuso (`dates.ts`), riproduzione dei suoni (`sound.ts`), tasto Indietro di Android (`backButton.ts`).
+- `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date, mesi e mese chiuso (`dates.ts`), riproduzione dei suoni (`sound.ts`), tema (`theme.ts`), tasto Indietro di Android (`backButton.ts`).
 - `src/config/`: categorie e bucket.
 
 `App.tsx` collega le feature alle rotte e mostra il toast "Movimento eliminato" con "Annulla" (vedi "Toast con un'azione").
@@ -152,7 +152,8 @@ Il riepilogo del mese risponde a una domanda: quanto posso ancora spendere? Dall
 
 ## Design system
 
-- Tema chiaro, palette monocromatica: neutri caldi più un marrone, in linea con il riso del nome.
+- Tema chiaro e tema scuro. I valori e i contrasti di questa sezione sono del tema chiaro; quelli del tema scuro sono in "Tema scuro".
+- Palette monocromatica: neutri caldi più un marrone, in linea con il riso del nome.
 - Primario `#5C3A21` (marrone scuro). Contrasto 10,09:1 su bianco, e lo stesso valore con testo bianco sul primario.
 - Tinte del marrone per i grafici: `#5C3A21` (10,09:1 su bianco) e `#B07C52` (3,59:1). Entrambe superano il 3:1 su bianco richiesto per i grafici. Distinguono i due bucket in tutta l'app: `#5C3A21` è Necessità, `#B07C52` Desideri, nelle barre del mese, nei mini-grafici di "Vai al mese" e nel cerchio delle icone delle categorie, dove le entrate sono verde Successo. Il loro uso è descritto in "Regole per i grafici".
 - Neutri: `#FFFFFF` (sfondo), `#F7F3EE` (superfici), `#E6DFD6` (separatori e fondo delle barre), `#5A5148` (testo secondario: 7,76:1 su bianco, 7,03:1 su `#F7F3EE`, 5,87:1 su `#E6DFD6`), `#1F1A16` (testo principale: 17,25:1 su bianco).
@@ -167,19 +168,77 @@ Il riepilogo del mese risponde a una domanda: quanto posso ancora spendere? Dall
 - Il verde Successo `#166534` (7,13:1 su bianco) colora anche gli importi delle entrate nell'elenco movimenti e il cerchio delle loro icone. Le uscite restano nel colore del testo: il rosso farebbe sembrare ogni spesa un errore e toglierebbe forza all'unico avviso vero, lo sforamento di un bucket. Il significato non dipende dal colore, perché ogni importo ha il segno "+" o "−".
 - Titoli in Space Mono, testi in Work Sans.
 - Con una sola tinta non si può affidare lo stato al colore. Ogni bucket oltre il budget ha un testo ("oltre il budget") e un'icona, oltre alle righe diagonali e al numero rosso.
-- Colori delle barre del mese: riempimento `--color-primary` (`#5C3A21`) per Necessità e `--color-chart-soft` (`#B07C52`) per Desideri; bordo della barra `--color-border` (`#857768`); tacca nel colore del testo `#1F1A16` con un alone di 1 px nel colore dello sfondo (`--color-bar-gap`); parte oltre il budget a righe diagonali `--color-bar-negative` (`#991B1B`) e `--color-bar-stripe` (`#FEF2F2`), rosso Errore e la sua tinta 50. I token `--color-bar-fill` e `--color-bar-box` sono stati tolti con `budget-left`. `#B07C52` non va schiarito: sotto 3:1 non supera WCAG 1.4.11. I valori del tema scuro li definirà `dark-theme`.
+- Colori delle barre del mese: riempimento `--color-primary` (`#5C3A21`) per Necessità e `--color-chart-soft` (`#B07C52`) per Desideri; bordo della barra `--color-border` (`#857768`); tacca nel colore del testo `#1F1A16` con un alone di 1 px nel colore dello sfondo (`--color-bar-gap`); parte oltre il budget a righe diagonali `--color-bar-negative` (`#991B1B`) e `--color-bar-stripe` (`#FEF2F2`), rosso Errore e la sua tinta 50. I token `--color-bar-fill` e `--color-bar-box` sono stati tolti con `budget-left`. `#B07C52` non va schiarito: sotto 3:1 non supera WCAG 1.4.11.
 - Il rosso Errore ha altri due usi oltre ai messaggi, entrambi per un pericolo vero. Il primo sono gli stati negativi del riepilogo del mese: la parte delle barre oltre il budget, il numero dell'eccesso e le icone di avviso (bucket oltre il budget, Risparmio sotto l'obiettivo). Il secondo sono le azioni distruttive: "Elimina" nel form del movimento è un pulsante con bordo e testo `#991B1B` e `TrashIcon`, non pieno perché l'azione principale della schermata resta "Salva"; il pulsante di conferma di `ConfirmDialog` ("Elimina", "Ripristina") è pieno `#991B1B` con testo bianco. Contrasto 8,31:1 in tutti e due i casi. Il colore non è l'unico segnale: etichetta, icona e dialog di conferma dicono già l'azione. Le classi sono `destructiveOutlineButtonClass` e `destructiveButtonClass` in `src/components/styles.ts`, accanto a `primaryButtonClass` e `secondaryButtonClass`.
 - Pulsanti disattivati, come in Material 3 con il colore del testo `#1F1A16` al posto di *on-surface*: i pulsanti pieni (primario e distruttivo) hanno sfondo al 12% e testo al 38%; quelli con bordo (secondario e distruttivo con bordo) hanno bordo al 12% e testo al 38%, con lo sfondo invariato. Il grigio toglie anche il colore dell'azione: un pulsante che non si può usare non segnala più un pericolo. WCAG 1.4.3 e 1.4.11 escludono i componenti inattivi dai requisiti di contrasto, e TalkBack annuncia lo stato grazie all'attributo `disabled` nativo. Scartato `opacity-50`: lascia visibile il rosso e su sfondi diversi dal bianco produce colori fuori dalla palette.
 - Contrasti delle barre, misurati con la formula WCAG: `#5C3A21` su bianco 10,09:1; `#B07C52` su bianco 3,59:1; bordo `#857768` su bianco 4,34:1; righe `#991B1B`/`#FEF2F2` 7,60:1, `#991B1B` su bianco 8,31:1. La tacca `#1F1A16` su bianco ha 17,25:1, ma sul riempimento di Necessità `#5C3A21` solo 1,71:1: l'alone bianco di 1 px la separa (bianco su `#5C3A21` 10,09:1, su `#B07C52` 3,59:1, su `#991B1B` 8,31:1).
 - Layout pensato per il telefono: una colonna, bersagli di tocco di almeno 44 px.
 - Raggi per ruolo, token `--radius-*` in `src/index.css`: pillola (`rounded-full`) per pulsanti, pulsanti con sola icona, segmented button (`first:rounded-l-full last:rounded-r-full`) e barre dei grafici; 0,75rem (`rounded-field`) per campi, menu, riquadri, celle (giorni del calendario, mesi di "Vai al mese"), messaggi di errore e toast; 1,75rem (`rounded-dialog`) per i dialog; 1rem (`rounded-fab`) per il "+". Lo switch resta tondo: lo stato si legge dalla posizione del cerchio. Ogni raggio ha un nome che dice il ruolo, così non si sceglie a occhio, e una classe `rounded` senza ruolo non si usa.
 - Il raggio unico di 0,25rem, deciso per evitare i "pilloloni" (un elemento a tutta larghezza che diventa una pillola), è stato sostituito nella 0.8.0 con le forme morbide provate nel prototipo. Il rischio non c'è: a pillola sono solo i pulsanti, larghi quanto il testo, il segmented button e le barre, che sono sottili. I campi a tutta larghezza hanno 0,75rem. Il contorno del focus segue il raggio dell'elemento.
-- Token di colore per ruolo, in `src/index.css`. Nei componenti non si scrivono colori: ogni colore passa da un token, così il tema scuro (`dark-theme`) cambierà solo i valori. Per ora i token hanno solo il valore del tema chiaro:
+- Token di colore per ruolo, in `src/index.css`. Nei componenti non si scrivono colori: ogni colore passa da un token, così il tema scuro cambia solo i valori. Valori del tema chiaro:
   - `--color-on-fill` `#FFFFFF`: testo e icone sui fondi pieni, al posto di `text-white`, comprese le icone nei cerchi delle categorie. Contrasti: 10,09:1 sul primario, 8,31:1 su Errore, 7,13:1 su Successo. Su `#B07C52` (Desideri) è 3,59:1: basta per icone e grafici (3:1), non per il testo.
   - `--color-text-tertiary` `#7A6D5F`: nome della categoria sotto la descrizione. 5,02:1 su bianco, 4,55:1 su `#F7F3EE`. Non va schiarito: sotto 4,5:1 non supera WCAG 1.4.3.
   - `--color-toolbar` `#F7F3EE` (barra del mese) e `--color-tone` `#E6DFD6` (pulsante tonale della barra). Il testo principale ha 15,61:1 sul primo e 13,05:1 sul secondo.
   - `--color-dialog` `#FFFFFF`: fondo di dialog e menu. `--color-dialog-selected` `#F7F3EE`: voce o cella scelta al loro interno.
   - `--color-scrim` `#1F1A16` al 50%: velo dietro i dialog.
+
+## Tema scuro
+
+La pagina "Aspetto" offre Sistema (predefinito), Chiaro e Scuro (change `dark-theme`, 0.8.0). La scelta si applica al tocco, senza "Salva". Riferimenti visivi: `openspec/mockups/0.8.0/`, da `7-conferme-e-aspetto.png` a `10-scuro-dialog-e-testo-200.png`.
+
+- La scelta sta in `localStorage`, chiave `kokufin-theme` (`system` | `light` | `dark`; se manca vale `system`), e non in `settings`. Dexie si legge in modo asincrono, e aspettarlo farebbe lampeggiare il bianco all'avvio. Così il tema resta anche fuori dal backup: è una preferenza del telefono, non un dato.
+- Uno script in `index.html`, prima del CSS, mette `data-theme="dark"` su `<html>`: il primo disegno è già scuro. `src/lib/theme.ts` ripete la stessa regola, salva la scelta e segue `prefers-color-scheme` quando vale `system`. `theme.test.ts` confronta i due esiti.
+- I valori scuri stanno nel blocco `:root[data-theme='dark']` di `src/index.css`, con `color-scheme: dark`. Niente varianti `dark:` nei componenti. `src/index.test.ts` controlla che ogni token di colore abbia un valore scuro. I token `--color-bar-*` rimandano ad altri token, quindi cambiano da soli.
+- Al buio le superfici rialzate si distinguono con un fondo più chiaro, non con l'ombra.
+- I tre pulsanti di opzione sono `input type="radio"` nativi disegnati con i token: quelli del browser al buio hanno un fondo grigio fuori dalla palette.
+- Barre di sistema: la WebView non arriva sotto le barre (niente `viewport-fit=cover`), quindi dietro si vede il `windowBackground` dell'activity. È il colore pieno `app_background`, in `values/colors.xml` e `values-night/colors.xml`, uguale a `--color-bg` (lo controlla `src/index.test.ts`).
+- Il plugin locale `NightMode` (`NightModePlugin.java`) dà all'activity il tema scelto: `light`, `dark` o `system`. Da Android 12 usa `UiModeManager.setApplicationNightMode`, che il sistema salva. Prima usa `SharedPreferences` e `AppCompatDelegate.setDefaultNightMode`, rimesso da `MainActivity` a ogni avvio; a ogni cambio ricalcola il tema dell'activity e avvisa la WebView, che altrimenti terrebbe il vecchio `prefers-color-scheme`.
+- Dopo il plugin `SystemBars.setStyle` di `@capacitor/core` sceglie icone chiare o scure. Si ripete quando cambia il tema del telefono.
+- Lo splash segue la scelta nell'app da Android 12. Prima segue il telefono, perché Android lo disegna prima che l'app parta.
+
+Valori:
+
+| Token | Scuro |
+| --- | --- |
+| `bg` / `surface` | `#1A1613` / `#262019` |
+| `toolbar`, `dialog` | `#332B23` |
+| `dialog-selected` / `tone` | `#3D3329` / `#4A3F34` |
+| `separator` / `border` | `#3A322A` / `#8F8172` |
+| `text` / `text-secondary` / `text-tertiary` | `#F3EDE4` / `#B8AB9C` / `#A89B8C` |
+| `primary` / `chart-soft` (Desideri) | `#E3B78C` / `#A8744B` |
+| `on-fill` | `#1A1613` |
+| `error` / `error-surface` | `#F2A39B` / `#3B1A18` |
+| `success` / `success-surface` | `#8FD3A6` / `#15301F` |
+| `warning` / `warning-surface` | `#FCD34D` / `#33240A` |
+| `info` / `info-surface` | `#93C5FD` / `#172A4A` |
+| `scrim` | nero al 60% |
+
+Contrasti delle coppie in uso, misurati con la formula WCAG il 2026-12-28 (minimo 4,5:1 per il testo, 3:1 per bordi, icone e grafici):
+
+| Coppia | Chiaro | Scuro |
+| --- | --- | --- |
+| `text` su `bg` / `surface` | 17,25 / 15,61 | 15,45 / 13,85 |
+| `text` su `toolbar` / `tone` | 15,61 / 13,05 | 11,95 / 8,79 |
+| `text` su `dialog` / `dialog-selected` | 17,25 / 15,61 | 11,95 / 10,59 |
+| `text-secondary` su `bg` / `surface` | 7,76 / 7,03 | 8,00 / 7,17 |
+| `text-secondary` su `dialog` / `dialog-selected` | 7,76 / 7,03 | 6,19 / 5,48 |
+| `text-tertiary` su `bg` | 5,02 | 6,62 |
+| `primary` su `bg` / `surface` | 10,09 / 9,13 | 9,78 / 8,76 |
+| `primary` su `dialog` / `dialog-selected` / `tone` | 10,09 / 9,13 / 7,63 | 7,56 / 6,70 / 5,57 |
+| `chart-soft` su `bg` / `surface` | 3,59 / 3,25 | 4,51 / 4,04 |
+| `chart-soft` su `dialog` / `dialog-selected` | 3,59 / 3,25 | 3,49 / 3,09 |
+| `border` su `bg` / `surface` / `separator` | 4,34 / 3,93 / 3,29 | 4,75 / 4,26 / 3,32 |
+| `border` su `dialog` / `dialog-selected` | 4,34 / 3,93 | 3,67 / 3,26 |
+| `on-fill` su `primary` / `error` / `success` | 10,09 / 8,31 / 7,13 | 9,78 / 8,98 / 10,30 |
+| `on-fill` su `chart-soft` (solo icone) | 3,59 | 4,51 |
+| `success` su `bg` / `success-surface` | 7,13 / 6,81 | 10,30 / 8,16 |
+| `error` su `bg` / `surface` / `error-surface` | 8,31 / 7,52 / 7,60 | 8,98 / 8,05 / 7,79 |
+| `error` su `dialog` / `dialog-selected` | 8,31 / 7,52 | 6,94 / 6,15 |
+| `warning` su `warning-surface` | 6,84 | 10,42 |
+| `info` su `info-surface` | 8,01 | 7,94 |
+
+- `dialog-selected` non va schiarito oltre `#3D3329`: bordo e Desideri scenderebbero sotto 3:1.
+- La tacca sul riempimento di Necessità ha 1,58:1 al buio (1,71:1 in chiaro): la separa l'alone nel colore dello sfondo, che sul riempimento ha 9,78:1. Necessità e Desideri affiancati hanno 2,17:1 (2,81:1 in chiaro): li separano i 2 px di stacco.
 
 ## Linee guida di interfaccia
 

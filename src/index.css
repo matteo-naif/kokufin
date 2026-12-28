@@ -47,10 +47,45 @@
   --color-info-surface: #eff6ff;
 
   /* Barre del mese: parte oltre il budget a righe rosse; alone attorno alla tacca, che la tiene visibile
-     dove coincide con la fine del riempimento. I valori del tema scuro li definirà il change dark-theme */
+     dove coincide con la fine del riempimento. Senza un valore scuro: seguono i token a cui puntano */
   --color-bar-negative: var(--color-error);
   --color-bar-stripe: var(--color-error-surface);
   --color-bar-gap: var(--color-bg);
+}
+
+/* Tema scuro: src/lib/theme.ts e lo script di index.html mettono data-theme su <html>. Cambiano solo i valori,
+   i componenti non usano varianti dark:. Contrasti in openspec/design.md */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #e3b78c;
+  --color-chart-soft: #a8744b;
+
+  --color-bg: #1a1613;
+  --color-surface: #262019;
+  --color-separator: #3a322a;
+  --color-border: #8f8172;
+  --color-text: #f3ede4;
+  --color-text-secondary: #b8ab9c;
+  --color-text-tertiary: #a89b8c;
+
+  --color-on-fill: #1a1613;
+  /* Al buio le superfici rialzate si distinguono con un fondo più chiaro, non con l'ombra */
+  --color-toolbar: #332b23;
+  --color-tone: #4a3f34;
+  --color-dialog: #332b23;
+  /* Non schiarire: bordo e Desideri scenderebbero sotto 3:1 (WCAG 1.4.11) */
+  --color-dialog-selected: #3d3329;
+  --color-scrim: rgb(0 0 0 / 60%);
+
+  --color-success: #8fd3a6;
+  --color-success-surface: #15301f;
+  --color-error: #f2a39b;
+  --color-error-surface: #3b1a18;
+  --color-warning: #fcd34d;
+  --color-warning-surface: #33240a;
+  --color-info: #93c5fd;
+  --color-info-surface: #172a4a;
 }
 
 @layer base {

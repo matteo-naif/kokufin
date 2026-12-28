@@ -18,11 +18,11 @@ Il sistema SHALL presentare testo, controlli e grafici in modo percepibile senza
 
 #### Scenario: Contrasto del testo
 - **WHEN** viene mostrato del testo
-- **THEN** il suo contrasto con lo sfondo è almeno 4,5:1 (3:1 per il testo grande, da 24 px, o da 19 px in grassetto)
+- **THEN** il suo contrasto con lo sfondo è almeno 4,5:1 in entrambi i temi (3:1 per il testo grande, da 24 px, o da 19 px in grassetto)
 
 #### Scenario: Contrasto dei componenti
 - **WHEN** viene mostrato un bordo di campo, un'icona informativa, una barra o un indicatore di focus
-- **THEN** il suo contrasto con lo sfondo adiacente è almeno 3:1
+- **THEN** il suo contrasto con lo sfondo adiacente è almeno 3:1 in entrambi i temi
 
 #### Scenario: Informazione non affidata al colore
 - **WHEN** Necessità o Desideri superano il loro budget
