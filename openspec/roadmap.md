@@ -41,7 +41,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Fatto |
 | 6 | `preference-models` | Modelli pronti per dividere le entrate, "Su misura" con due regolatori, sezione "Suoni" | Fatto |
 | 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Fatto |
-| 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Pianificato |
+| 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Fatto |
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Pianificato |
 | 10 | `demo-release` | Dati di esempio in Backup, APK allegato alle GitHub Releases, README | Pianificato |
 | 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Pianificato |
