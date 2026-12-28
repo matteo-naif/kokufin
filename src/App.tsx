@@ -8,6 +8,7 @@ import Toaster from '@/components/Toaster'
 import { db, type Transaction } from '@/data/db'
 import BackupScreen from '@/features/backup/BackupScreen'
 import MonthScreen, { type MonthTab } from '@/features/month/MonthScreen'
+import AppearanceScreen from '@/features/settings/AppearanceScreen'
 import PreferencesScreen from '@/features/settings/PreferencesScreen'
 import SettingsScreen from '@/features/settings/SettingsScreen'
 import TransactionForm from '@/features/transactions/TransactionForm'
@@ -143,6 +144,9 @@ function Views() {
       </Route>
       <Route path="/settings/preferences">
         <PreferencesScreen onSaved={toMonth} onBack={() => up('/settings')} />
+      </Route>
+      <Route path="/settings/appearance">
+        <AppearanceScreen onBack={() => up('/settings')} />
       </Route>
       <Route path="/settings/backup">
         <BackupScreen onRestored={toMonth} onBack={() => up('/settings')} />

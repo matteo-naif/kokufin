@@ -131,12 +131,17 @@ describe('App: navigazione', () => {
     expect(location.hash).toBe('#/')
   })
 
-  it('dalle impostazioni apre Preferenze e Backup; Indietro risale all\'indice e poi al mese', async () => {
+  it('dalle impostazioni apre Preferenze, Aspetto e Backup; Indietro risale all\'indice e poi al mese', async () => {
     const user = await start()
     await user.click(await screen.findByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Preferenze' }))
     expect(location.hash).toBe('#/settings/preferences')
     expect(await screen.findByRole('heading', { level: 1, name: 'Preferenze' })).toBeTruthy()
+
+    await back('Impostazioni')
+    await user.click(screen.getByRole('link', { name: 'Aspetto' }))
+    expect(location.hash).toBe('#/settings/appearance')
+    expect(h1()).toBe('Aspetto')
 
     await back('Impostazioni')
     await user.click(screen.getByRole('link', { name: 'Backup' }))
@@ -180,6 +185,7 @@ describe('App: navigazione', () => {
 
   it.each([
     ['#/settings/preferences', 'Impostazioni', '#/settings'],
+    ['#/settings/appearance', 'Impostazioni', '#/settings'],
     ['#/settings/backup', 'Impostazioni', '#/settings'],
     ['#/settings', 'Novembre 2026', '#/'],
     ['#/transactions/new', 'Novembre 2026', '#/'],

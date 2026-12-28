@@ -22,8 +22,12 @@ Il sistema SHALL offrire tre scelte nella pagina "Aspetto": Sistema, che segue i
 - **THEN** la prima schermata dell'app è già scura
 
 #### Scenario: Barre di sistema
-- **WHEN** l'app è scura su Android
-- **THEN** orologio, icone e barra dei gesti restano leggibili
+- **WHEN** l'app è scura su Android con il telefono sul tema chiaro, o chiara con il telefono sul tema scuro
+- **THEN** orologio, icone e barra dei gesti restano leggibili, su uno sfondo uguale a quello dell'app
+
+#### Scenario: Avvio a freddo con una scelta fissa
+- **WHEN** la scelta è Scuro, il telefono è sul tema chiaro e l'app si riapre dopo essere stata chiusa
+- **THEN** l'app e lo sfondo delle barre sono subito scuri; da Android 12 lo è anche lo splash
 
 #### Scenario: Scelta accessibile
 - **WHEN** lo screen reader o la tastiera raggiungono le tre voci

@@ -70,20 +70,28 @@ afterEach(() => {
   document.documentElement.style.fontSize = ''
 })
 
-describe('MonthPickerDialog, screenshot', () => {
+// Ogni caso nei due temi: il tema scuro cambia solo i token, con data-theme su <html>
+describe.each([
+  { theme: 'light', suffix: '' },
+  { theme: 'dark', suffix: '-scuro' },
+])('MonthPickerDialog, screenshot, tema $theme', ({ theme, suffix }) => {
+  beforeEach(() => {
+    document.documentElement.dataset.theme = theme
+  })
+
   it('360 px', async () => {
-    await expect(await shot()).toMatchScreenshot('360')
+    await expect(await shot()).toMatchScreenshot(`360${suffix}`)
   })
 
   it('320 px', async () => {
     await page.viewport(320, 800)
-    await expect(await shot()).toMatchScreenshot('320')
+    await expect(await shot()).toMatchScreenshot(`320${suffix}`)
   })
 
   // I testi sono in rem: il carattere ingrandito del telefono agisce sulla radice
   it('carattere al 200%: due colonne', async () => {
     document.documentElement.style.fontSize = '200%'
     await page.viewport(360, 2400)
-    await expect(await shot()).toMatchScreenshot('carattere-200')
+    await expect(await shot()).toMatchScreenshot(`carattere-200${suffix}`)
   })
 })

@@ -27,6 +27,6 @@ Nessuna.
 ## Impact
 
 - `src/index.css`, `index.html`, nuovo `src/lib/theme.ts`, nuovo `src/features/settings/AppearanceScreen.tsx`, `SettingsScreen.tsx`, `App.tsx`.
-- `android/app/src/main/res/values-night/styles.xml`.
+- Nuovo plugin locale `NightModePlugin.java`, `MainActivity.java`, `values/styles.xml`, `values/colors.xml` e `values-night/colors.xml`.
 - Screenshot di riferimento anche in scuro. `openspec/design.md`, `README.md`.
 - Nessuna dipendenza nuova: `SystemBars` è in `@capacitor/core` dalla versione 8.

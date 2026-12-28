@@ -64,6 +64,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 ### Prima di chiudere la release
 
 - Provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
+- Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Decidere se uniformarle (notato dall'utente il 2026-12-28, provando `dark-theme`).
 - Aggiungere su GitHub il segreto `DEBUG_KEYSTORE_BASE64` prima di creare il tag (vedi `demo-release`).
 - Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
 
