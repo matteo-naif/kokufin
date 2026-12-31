@@ -43,7 +43,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Fatto |
 | 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Fatto |
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Pianificato |
-| 10 | `demo-release` | Dati di esempio in Backup, APK allegato alle GitHub Releases, README | Pianificato |
+| 10 | `demo-release` | Dati di esempio in Backup e, solo nella demo web vuota, nella schermata del mese; APK allegato alle GitHub Releases, README | Pianificato |
 | 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Pianificato |
 
 ### Decisioni precedenti che cambiano
@@ -66,6 +66,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 - Provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
 - Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Decidere se uniformarle (notato dall'utente il 2026-12-28, provando `dark-theme`).
 - Aggiungere su GitHub il segreto `DEBUG_KEYSTORE_BASE64` prima di creare il tag (vedi `demo-release`).
+- Controllare in Settings > Pages la sorgente "GitHub Actions", il dominio `kokufin.matteonaif.it` ed "Enforce HTTPS": il merge in `main` pubblica la demo web.
 - Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
 
 ## Note per `budget-bars`

@@ -22,5 +22,5 @@ Il sistema SHALL offrire nella pagina Backup "Carica dati di esempio", che sosti
 - **THEN** nel mese corrente non ci sono movimenti dopo il 5
 
 #### Scenario: Prima apertura
-- **WHEN** l'app non ha movimenti
+- **WHEN** l'app Android non ha movimenti
 - **THEN** la schermata del mese non propone i dati di esempio
