@@ -2,47 +2,42 @@
 
 ## Purpose
 
-Mostra in quali categorie sono andate le spese del mese, in barre orizzontali divise tra Essenziali e Piacere.
+Mostra quanto si è speso nel mese e in quali categorie, in un'unica classifica dalla categoria più alta, con importo e percentuale sul totale speso.
 
 ## Requirements
 
-### Requirement: Ripartizione per categoria
-Il sistema SHALL mostrare, per il mese selezionato, un'unica vista con le spese per categoria in barre orizzontali, divisa in due sezioni con un titolo ciascuna: prima Necessità, poi Desideri, sempre in quest'ordine. Le regole sono le "Regole per i grafici" di `design.md`. La vista ha una sola scala: il 100% sono le spese totali del mese (Necessità più Desideri), così le barre sono confrontabili anche tra una sezione e l'altra. Ogni riga riporta l'icona e il nome della categoria e l'importo, senza percentuali: la proporzione la dà la lunghezza della barra.
+### Requirement: Spese per categoria
+Il sistema SHALL mostrare, per il mese selezionato, il totale speso e un elenco unico delle categorie con spese, dalla più alta. Ogni riga ha icona, nome, bucket, importo e percentuale sul totale speso. Se le categorie sono più di cinque si vedono le prime cinque e una riga che apre le altre.
 
-#### Scenario: Due sezioni in una vista
-- **WHEN** il mese ha spese
-- **THEN** la vista mostra la sezione Necessità e poi la sezione Desideri, ognuna con le proprie categorie con spese nel mese, ordinate dal valore più alto, senza controlli per scegliere il bucket
+#### Scenario: Titolo
+- **WHEN** il mese ha 1.162,59 € di spese in 12 categorie
+- **THEN** il titolo è "Hai speso 1.162,59 €" e sotto c'è "In 12 categorie. Percentuali sul totale speso."
 
-#### Scenario: Titolo della sezione
-- **WHEN** viene mostrata una sezione
-- **THEN** il titolo è il nome del bucket, e accanto c'è il totale speso nel bucket in grassetto, per distinguerlo dagli importi delle categorie, per esempio "Necessità" con "820,00 €". Sotto la riga del titolo c'è una linea sottile che collega nome e totale
+#### Scenario: Riga di una categoria
+- **WHEN** Casa vale 520 € su 1.162,59 €
+- **THEN** la riga ha l'icona, "Casa (affitto/mutuo)" con sotto "Necessità", e a destra "520,00 €" con sotto "45%"
 
-#### Scenario: Barre proporzionali
-- **WHEN** il grafico è mostrato
-- **THEN** ogni barra parte da zero e la sua larghezza è la quota della categoria sulle spese totali del mese, con 100% pari alla larghezza completa
+#### Scenario: Percentuale piccola
+- **WHEN** una categoria vale meno dello 0,5% del totale
+- **THEN** la percentuale dice "meno dell'1%"
 
-#### Scenario: Etichette dirette
-- **WHEN** il grafico è mostrato
-- **THEN** nome e importo sono scritti su ogni riga, e non ci sono percentuali, legenda, asse dei valori, griglia né tooltip
+#### Scenario: Altre categorie
+- **WHEN** il mese ha 12 categorie
+- **THEN** dopo le prime cinque c'è "Altre 7 categorie", con il loro totale e la loro percentuale
+- **AND** il tocco le mostra tutte e la riga diventa "Mostra solo le prime 5"
 
-#### Scenario: Icona della categoria
-- **WHEN** il grafico è mostrato
-- **THEN** ogni riga ha l'icona della categoria prima del nome, sulla stessa riga, nel colore del nome
-- **AND** l'icona è decorativa: lo screen reader legge solo nome e importo
-- **AND** le barre partono tutte dalla stessa linea di base, allineate a sinistra, anche con l'icona sopra
+#### Scenario: Poche categorie
+- **WHEN** il mese ha cinque categorie o meno
+- **THEN** si vedono tutte e non c'è la riga per aprire le altre
 
-#### Scenario: Colore
-- **WHEN** il grafico è mostrato
-- **THEN** la barra della categoria più alta del mese è `#5C3A21` e tutte le altre `#B07C52`
+#### Scenario: Cambio di mese
+- **WHEN** il mese cambia con l'elenco aperto
+- **THEN** la vista mostra il nuovo mese con l'elenco richiuso
 
-#### Scenario: Sezione senza spese
-- **WHEN** un solo bucket non ha spese nel mese
-- **THEN** la sua sezione resta, con il titolo e la scritta "Nessuna spesa." al posto delle barre
-
-#### Scenario: Nessuna spesa nel mese
+#### Scenario: Nessuna spesa
 - **WHEN** il mese non ha spese
-- **THEN** al posto delle sezioni compare un solo stato vuoto
+- **THEN** al posto dell'elenco c'è un solo testo che lo dice
 
-#### Scenario: Cambio mese
-- **WHEN** il mese cambia
-- **THEN** la statistica si aggiorna di conseguenza
+#### Scenario: Lettura
+- **WHEN** lo screen reader percorre la vista
+- **THEN** trova un elenco con nome, bucket, importo e percentuale di ogni categoria, e la riga finale come pulsante espanso o compresso

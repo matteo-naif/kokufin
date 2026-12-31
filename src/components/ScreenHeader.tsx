@@ -13,7 +13,7 @@ export default function ScreenHeader({ title, onBack }: Props) {
         type="button"
         aria-label="Torna indietro"
         onClick={onBack}
-        className="flex size-11 shrink-0 items-center justify-center rounded border border-border"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
       >
         <ArrowLeftIcon />
       </button>

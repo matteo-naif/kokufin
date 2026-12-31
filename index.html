@@ -3,7 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tema prima del CSS, così il primo disegno è già scuro. Stessa regola di src/lib/theme.ts (theme.test.ts le confronta) -->
+    <script>
+      {
+        const theme = localStorage.getItem('kokufin-theme')
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
     <title>Kokufin</title>
+    <meta name="description" content="I conti di casa mese per mese: quanto hai speso, dove sono finiti i soldi e quanto puoi ancora spendere." />
+    <!-- La versione web è una demo: fuori dai motori di ricerca. Niente robots.txt con Disallow, impedirebbe di leggere questo tag -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icon-vector.svg" />
+    <!-- Anteprima del link condiviso: gli indirizzi devono essere assoluti -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:url" content="https://kokufin.matteonaif.it/" />
+    <meta property="og:title" content="Kokufin" />
+    <meta property="og:description" content="I conti di casa mese per mese: quanto hai speso, dove sono finiti i soldi e quanto puoi ancora spendere." />
+    <meta property="og:image" content="https://kokufin.matteonaif.it/og-image.png" />
+    <meta property="og:image:alt" content="Icona di Kokufin" />
   </head>
   <body>
     <div id="root"></div>

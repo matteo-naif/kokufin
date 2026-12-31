@@ -26,14 +26,49 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 
 ## 0.8.0
 
-Change rimasti fuori dalla release 0.7.0, uscita il 2026-12-20.
+La release porta nell'app il nuovo aspetto provato nel prototipo, il tema scuro e le correzioni dell'audit WCAG 2.2 AA del 2026-12-24. Comprende anche i change rimasti fuori dalla 0.7.0, uscita il 2026-12-20.
 
-| Change | Contenuto | Stato |
-| --- | --- | --- |
-| `dark-theme` | Tema scuro | Da fare |
-| `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Da fare |
-| `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Da fare |
-| `demo-release` | APK allegato alle GitHub Releases da un workflow, funzione "Importa dati di esempio" nella sezione Backup, README aggiornato | Da fare |
+Riferimenti: schermate in `openspec/mockups/0.8.0/`, prototipo navigabile in https://claude.ai/artifact/Xx1aFZ9ejQFgcoouEpcPKU (privato). Dove il prototipo e le spec non coincidono valgono le spec.
+
+I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognuno sono scritte sulle spec aggiornate da quelli precedenti.
+
+| # | Change | Contenuto | Stato |
+| --- | --- | --- | --- |
+| 1 | `soft-shapes` | Raggi per ruolo e token di colore mancanti: la base degli altri change | Fatto |
+| 2 | `budget-left` | Riepilogo "Quanto resta": numero grande, barra con la tacca del budget, Risparmio in un riquadro | Fatto |
+| 3 | `month-toolbar` | Barra del mese in basso, "+" senza etichetta, nome del mese fisso, focus mai coperto né perso | Fatto |
+| 4 | `month-picker-bars` | Mini-grafici dei mesi in "Vai al mese" | Fatto |
+| 5 | `month-details` | Icone nel colore del bucket, categoria sotto la descrizione, classifica delle categorie con percentuali | Fatto |
+| 6 | `preference-models` | Modelli pronti per dividere le entrate, "Su misura" con due regolatori, sezione "Suoni" | Fatto |
+| 7 | `undo-delete` | "Annulla" dopo l'eliminazione di un movimento, senza scadenza | Fatto |
+| 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Fatto |
+| 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Fatto |
+| 10 | `demo-release` | Dati di esempio in Backup e, solo nella demo web vuota, nella schermata del mese; APK allegato alle GitHub Releases, README | Fatto |
+| 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Fatto |
+| 12 | `instant-preferences` | Preferenze salvate al tocco, senza "Salva", come "Aspetto"; requisito dei suoni accorciato | Fatto |
+
+### Decisioni precedenti che cambiano
+
+- **Raggio unico di 0,25rem** (design system): diventa un raggio per ruolo. `soft-shapes`.
+- **"Niente tacca", riquadro dell'obiettivo, tre barre dello stesso colore** (`budget-bars`): la tacca sostituisce il riquadro, Necessità e Desideri hanno due tinte, il Risparmio non ha la barra. `budget-left`.
+- **FAB esteso, titolo del mese come pulsante, frecce anche verso il futuro** (`go-to-month`): `month-toolbar`.
+- **Categoria solo per lo screen reader nelle righe con descrizione** (`compact-transaction-row`): torna visibile, in piccolo. `month-details`.
+- **Barre e niente percentuali nella ripartizione, niente legenda** (regole per i grafici): `month-details` e `month-picker-bars`.
+
+### Dove le spec si scostano dal prototipo
+
+- I nomi accessibili delle frecce restano "Vai a novembre 2026", più precisi di "Mese precedente".
+- Gli errori del form restano nel riquadro con icona, e il campo Data resta quello di `date-field`.
+- "Elimina" nel form mantiene il cestino.
+- I modelli delle Preferenze sono pulsanti di opzione nativi, non pulsanti premuti.
+
+### Prima di chiudere la release
+
+- Fatto il 2026-12-31: provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
+- Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Notato dall'utente il 2026-12-28, provando `dark-theme`. Deciso il 2026-12-31: tutto al tocco, con il change `instant-preferences`; pagina Preferenze riprovata sul telefono lo stesso giorno.
+- Dopo il tag `0.8.0`: verificare che l'APK sia allegato alla release e si installi sopra la 0.7.0 generata in locale senza perdere i dati (task 2.3 di `demo-release`, rimasto aperto). Il segreto `DEBUG_KEYSTORE_BASE64` è già su GitHub.
+- Controllare in Settings > Pages la sorgente "GitHub Actions", il dominio `kokufin.matteonaif.it` ed "Enforce HTTPS": il merge in `main` pubblica la demo web.
+- Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
 
 ## Note per `budget-bars`
 
@@ -135,14 +170,6 @@ Nato durante `category-icons`. Il campo Categoria del form diventa un select Bas
 - Da valutare nel change: stile del campo nativo (per esempio un'icona Phosphor `CalendarBlankIcon` al posto di quella del browser) oppure un campo che apre un selettore fatto a mano. Base UI non ha un selettore di date.
 - Si prova sul telefono, con TalkBack e con il carattere ingrandito, come per il select.
 
-## Note per `demo-release`
-
-Obiettivo: chi vede il repository su GitHub deve poter provare l'app senza generare l'APK da sé. Tutto in un solo change e in un solo branch (`feature/demo-release`).
-
-- **APK nelle release.** Un workflow GitHub Actions, avviato da un tag di versione (senza prefisso, es. `0.8.0`), genera l'APK e lo allega alla GitHub Release del tag. L'APK di debug è firmato con la chiave di debug, quindi Android avvisa all'installazione. Un APK release firmato richiede keystore e secret nel repository: da valutare nel change.
-- **Dati di esempio.** Nella sezione Backup delle impostazioni, una funzione "Importa dati di esempio" carica movimenti dimostrativi su più mesi, con entrate e spese in tutti e tre i bucket, così barre e categorie si vedono subito. Da decidere nel change: se sostituisce i dati esistenti o si aggiunge, e la conferma prima dell'import.
-- **README.** La sezione "Installare l'app" rimanda all'ultima release e spiega come caricare i dati di esempio.
-
 ## Note per `talkback-dialog`
 
 Su Android con TalkBack, quando si apre un `<dialog>` (`ConfirmDialog`, `MonthPickerDialog`) il titolo viene letto due volte. L'albero di accessibilità (da `chrome://inspect`) mostra il `dialog` con il nome preso da `aria-labelledby` e, al suo interno, un `heading` con lo stesso testo. Il focus va su "Annulla".
@@ -153,6 +180,11 @@ Prove già fatte sul telefono:
 2. **Annullata.** `aria-hidden="true"` sull'`h2`, con `aria-labelledby` lasciato sul dialog. Il titolo non si ripete più, ma in "Vai al mese" TalkBack legge quattro volte "2026, Annulla". Ipotesi: Chrome per Android non usa un nodo nascosto come nome e legge il testo del dialog.
 3. **Annullata.** `aria-label` sul dialog e `aria-hidden` sull'`h2`: il problema resta.
 
-Oggi il codice usa `aria-labelledby` con l'`h2` visibile agli screen reader, come prima delle prove 2 e 3.
+4. **Scartata** (change `talkback-dialog`, 2026-12-31). Focus iniziale sull'`h2`, senza `aria-labelledby`: il titolo si sente tre volte.
+5. **Scartata** (stesso change). `aria-label` sul dialog e titolo visibile come `p`: non cambia nulla.
+6. **Non eseguibile** (stesso change). Aggiornamento di WebView: la 159.0.8154.107 è già l'ultima offerta dal Play Store.
+7. **Adottata** (stesso change). `ModalDialog` su Base UI: il riquadro compare senza ruolo e dopo 150 ms riceve insieme `role="dialog"` e focus. Il titolo si sente una volta in tutti e cinque i dialog. Il `Dialog` di Base UI senza questo accorgimento non basta.
+
+Causa: la WebView annuncia il dialog quando compare e di nuovo quando il focus ci entra. I dettagli sono nel design del change.
 
 Le verifiche vanno fatte sul dispositivo: jsdom non riproduce gli annunci di TalkBack.

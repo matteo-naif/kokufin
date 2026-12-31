@@ -1,11 +1,22 @@
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
-import { type RefObject, useEffect, useId, useRef, useState } from 'react'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/styles'
-import { monthLabel } from '@/lib/dates'
+import { CaretLeftIcon, CaretRightIcon, WarningIcon } from '@phosphor-icons/react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
+import BucketBar, { BucketBarLegend } from '@/components/BucketBar'
+import ModalDialog from '@/components/ModalDialog'
+import { secondaryButtonClass } from '@/components/styles'
+import { BUCKETS, type Bucket, type SpendingBucket } from '@/config/categories'
+import { type Transaction, transactionsInYear } from '@/data/db'
+import { budgetRows, type SavingsStatus, type SpendingRow } from '@/features/month/budget'
+import { type MiniBar, miniBar } from '@/features/month/miniBar'
+import { STRIPES } from '@/features/month/stripes'
+import { monthTotals } from '@/features/month/summary'
+import { isMonthClosed, monthLabel } from '@/lib/dates'
+import { formatCents } from '@/lib/money'
 
 interface Props {
   open: boolean
   month: string // YYYY-MM mostrato nella schermata
+  /** Percentuali attuali, usate per tutti i mesi come nel riepilogo. */
+  pct: Record<Bucket, number>
   onSelect: (month: string) => void
   onClose: () => void
   /** Elemento che riceve di nuovo il focus alla chiusura. */
@@ -16,16 +27,81 @@ interface Props {
 const shortMonth = new Intl.DateTimeFormat('it-IT', { month: 'short' })
 const SHORT_MONTHS = Array.from({ length: 12 }, (_, i) => shortMonth.format(new Date(2026, i)).replace('.', ''))
 
-const iconButton = 'flex size-11 items-center justify-center rounded border border-border'
+const iconButton = 'flex size-11 items-center justify-center rounded-full border border-border'
+// Celle alte almeno 64 px: con o senza barra la griglia non salta quando arrivano i dati.
+// Il mese mostrato ha 2 px di bordo primario verso l'interno (bordo + ring), senza spostare il contenuto
+const cellClass = 'flex min-h-16 flex-col justify-between gap-1 rounded-field border p-2 text-left font-semibold'
+const currentCellClass = `${cellClass} border-primary bg-dialog-selected ring-1 ring-primary ring-inset`
+const otherCellClass = `${cellClass} border-border`
+// Tre colonne finché la cella è larga almeno 3,75rem, poi due: con il carattere oltre circa il 150%
+// tre non bastano. Mai una sola: la larghezza minima non supera metà riga
+const gridClass =
+  'grid grid-cols-[repeat(auto-fill,minmax(clamp((100%_-_1rem)/3,3.75rem,(100%_-_0.5rem)/2),1fr))] gap-2'
+
+const NAME = new Map(BUCKETS.map((b) => [b.id, b.name]))
+const SPENDING: SpendingBucket[] = ['essentials', 'pleasure']
+
+// Stesse parole del riepilogo del mese (MonthBudget)
+function spendingText(row: SpendingRow, closed: boolean): string {
+  const { status } = row
+  const caption =
+    status.kind === 'over' ? 'oltre il budget' : row.tick === 0 ? 'spesi' : closed ? 'non spesi' : 'da spendere'
+  return `${formatCents(status.cents)} ${caption}`
+}
+
+function savingsText(s: SavingsStatus): string {
+  if (s.kind === 'above') return `+${formatCents(s.cents)} sull'obiettivo`
+  if (s.kind === 'reached') return 'obiettivo raggiunto'
+  return `mancano ${formatCents(s.cents)}`
+}
+
+interface Cell {
+  /** Nome accessibile: comincia con mese e anno, così chi cerca un mese passa oltre senza ascoltare il resto. */
+  label: string
+  bar: MiniBar | null
+  noIncome: boolean
+}
+
+function monthCell(month: string, txs: Transaction[], pct: Record<Bucket, number>): Cell {
+  const name = monthLabel(month)
+  if (txs.length === 0) return { label: `${name}, nessun movimento`, bar: null, noIncome: false }
+  const totals = monthTotals(txs)
+  if (totals.income === 0) return { label: `${name}, nessuna entrata`, bar: null, noIncome: true }
+  const input = {
+    incomeCents: totals.income,
+    spentCents: { essentials: totals.buckets.essentials, pleasure: totals.buckets.pleasure },
+    pct,
+  }
+  const rows = budgetRows(input)
+  const closed = isMonthClosed(month)
+  const parts = [
+    ...SPENDING.map((b) => `${NAME.get(b)}, ${spendingText(rows[b], closed)}`),
+    `${NAME.get('savings')}, ${savingsText(rows.savings.status)}`,
+  ]
+  return { label: `${name}: ${parts.join('; ')}`, bar: miniBar(input), noIncome: false }
+}
+
+/** Barra del mese, lunga quanto le entrate: Necessità, Desideri, la spesa che intacca il risparmio a righe, poi il vuoto di ciò che resta. */
+function Bar({ bar }: { bar: MiniBar }) {
+  return (
+    <BucketBar
+      surface="dialog"
+      className="h-3"
+      segments={[
+        { id: 'essentials', width: bar.essentials, className: 'bg-primary' },
+        { id: 'pleasure', width: bar.pleasure, className: 'bg-chart-soft' },
+        { id: 'over', width: bar.over, className: '', style: STRIPES },
+      ]}
+    />
+  )
+}
 
 /**
  * Dialog "Vai al mese": anno con le frecce e i 12 mesi in tre colonne. Il focus entra sul mese
- * mostrato, resta nel dialog (showModal) e torna su returnFocusRef alla chiusura, con o senza scelta.
+ * mostrato, resta nel dialog e torna su returnFocusRef alla chiusura, con o senza scelta.
  */
-export default function MonthPickerDialog({ open, month, onSelect, onClose, returnFocusRef }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+export default function MonthPickerDialog({ open, month, pct, onSelect, onClose, returnFocusRef }: Props) {
   const gridRef = useRef<HTMLDivElement>(null)
-  const titleId = useId()
   const shownYear = Number(month.slice(0, 4))
   const [year, setYear] = useState(shownYear)
   // Testo della regione live: vuoto all'apertura, così l'anno si annuncia solo quando cambia con le frecce
@@ -41,40 +117,45 @@ export default function MonthPickerDialog({ open, month, onSelect, onClose, retu
     }
   }
 
+  // Movimenti dell'anno mostrato, letti all'apertura e a ogni cambio di anno.
+  // Finché non arrivano le celle hanno solo il nome
+  const [loaded, setLoaded] = useState<{ year: number; txs: Transaction[] } | null>(null)
+  useEffect(() => {
+    if (!open) return
+    let current = true // ignora risposte arrivate dopo un altro cambio di anno
+    transactionsInYear(year).then((txs) => {
+      if (current) setLoaded({ year, txs })
+    })
+    return () => {
+      current = false
+    }
+  }, [open, year])
+  const byMonth = new Map<string, Transaction[]>()
+  if (loaded?.year === year) {
+    for (const t of loaded.txs) {
+      const key = t.date.slice(0, 7)
+      byMonth.set(key, [...(byMonth.get(key) ?? []), t])
+    }
+  }
+
   function showYear(next: number) {
     setYear(next)
     setAnnounced(String(next))
   }
 
-  useEffect(() => {
-    if (!open) {
-      if (dialogRef.current!.open) dialogRef.current!.close()
-      return
-    }
-    if (dialogRef.current!.open) return // StrictMode esegue l'effetto due volte
-    // Focus sul mese evidenziato, o sul primo se l'anno non lo contiene. Con autofocus ci pensa showModal:
-    // un solo spostamento del focus. Un focus() dopo showModal lo sposterebbe due volte, e TalkBack
-    // rileggerebbe il dialog a ogni spostamento
-    const grid = gridRef.current!
-    grid.querySelector('[autofocus]')?.removeAttribute('autofocus')
-    ;(grid.querySelector('[aria-current]') ?? grid.querySelector('button'))!.setAttribute('autofocus', '')
-    dialogRef.current!.showModal()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onClose={() => {
-        onClose()
-        returnFocusRef.current?.focus()
-      }}
-      className="m-auto w-full max-w-sm rounded bg-bg p-6 text-text backdrop:bg-text/50"
+    <ModalDialog
+      open={open}
+      title="Vai al mese"
+      onClose={onClose}
+      // Il mese evidenziato, o il primo se l'anno non lo contiene
+      initialFocus={() =>
+        gridRef.current!.querySelector<HTMLElement>('[aria-current]') ?? gridRef.current!.querySelector('button')
+      }
+      returnFocusRef={returnFocusRef}
+      className="w-full"
     >
-      <h2 id={titleId} className="mb-4 text-xl font-bold">
-        Vai al mese
-      </h2>
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="my-4 flex items-center justify-between gap-2">
         <button type="button" aria-label={`Mostra il ${year - 1}`} onClick={() => showYear(year - 1)} className={iconButton}>
           <CaretLeftIcon />
         </button>
@@ -87,31 +168,41 @@ export default function MonthPickerDialog({ open, month, onSelect, onClose, retu
       <p aria-live="polite" className="sr-only">
         {announced}
       </p>
-      <div ref={gridRef} className="mb-6 grid grid-cols-3 gap-2">
+      <div ref={gridRef} className={`mb-4 ${gridClass}`}>
         {SHORT_MONTHS.map((short, i) => {
           const value = `${year}-${String(i + 1).padStart(2, '0')}`
           const current = value === month
+          const cell = loaded?.year === year ? monthCell(value, byMonth.get(value) ?? [], pct) : null
           return (
             <button
               key={value}
               type="button"
-              // Nome completo con l'anno: contiene il testo visibile (WCAG 2.5.3)
-              aria-label={monthLabel(value)}
+              // Nome completo con l'anno e lo stato del mese: contiene il testo visibile (WCAG 2.5.3)
+              aria-label={cell?.label ?? monthLabel(value)}
               aria-current={current ? 'true' : undefined}
               onClick={() => {
                 onSelect(value)
-                dialogRef.current!.close()
+                onClose()
               }}
-              className={current ? primaryButtonClass : secondaryButtonClass}
+              className={current ? currentCellClass : otherCellClass}
             >
-              {short}
+              <span className="flex w-full items-start justify-between gap-1">
+                {short}
+                {cell?.bar?.alert && <WarningIcon data-alert className="shrink-0 text-error" />}
+              </span>
+              {cell?.noIncome && <span className="text-xs font-normal text-text-secondary">nessuna entrata</span>}
+              {cell?.bar && <Bar bar={cell.bar} />}
             </button>
           )
         })}
       </div>
-      <button type="button" onClick={() => dialogRef.current!.close()} className={secondaryButtonClass}>
+      {/* Eccezione alla regola "niente legenda": nelle celle non c'è posto per le etichette */}
+      <div className="mb-6">
+        <BucketBarLegend surface="dialog" />
+      </div>
+      <button type="button" onClick={onClose} className={secondaryButtonClass}>
         Annulla
       </button>
-    </dialog>
+    </ModalDialog>
   )
 }

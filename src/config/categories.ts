@@ -72,3 +72,6 @@ export const INCOME_CATEGORIES: Category[] = [
 export const CATEGORY_NAME = new Map([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((c) => [c.id, c.name]))
 
 export const CATEGORY_ICON = new Map([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((c) => [c.id, c.icon]))
+
+/** Bucket di ogni categoria di spesa. Le categorie delle entrate non hanno bucket. */
+export const CATEGORY_BUCKET = new Map(EXPENSE_CATEGORIES.map((c) => [c.id, c.bucket]))

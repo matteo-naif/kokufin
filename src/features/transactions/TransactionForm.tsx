@@ -16,7 +16,8 @@ import { playSound } from '@/lib/sound'
 interface Props {
   transaction?: Transaction // assente = nuovo movimento
   initialKind?: Transaction['kind'] // tipo di partenza del nuovo movimento, di default Spesa
-  onDone: () => void // dopo Salva o Elimina
+  onDone: () => void // dopo Salva
+  onDeleted: (transaction: Transaction) => void // dopo Elimina, con il movimento eliminato: chi lo riceve mostra il toast con "Annulla"
   onBack: () => void
 }
 
@@ -33,7 +34,7 @@ const KINDS = [
   { value: 'income', label: 'Entrata' },
 ] as const
 
-export default function TransactionForm({ transaction, initialKind, onDone, onBack }: Props) {
+export default function TransactionForm({ transaction, initialKind, onDone, onDeleted, onBack }: Props) {
   const {
     register,
     handleSubmit,
@@ -70,8 +71,7 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
   async function remove() {
     await db.transactions.delete(transaction!.id)
     void getSettings().then((s) => s.soundsEnabled && playSound('delete')) // non ritarda l'azione
-    toast.success('Movimento eliminato')
-    onDone()
+    onDeleted(transaction!)
   }
 
   return (
@@ -120,7 +120,7 @@ export default function TransactionForm({ transaction, initialKind, onDone, onBa
             {KINDS.map((k) => (
               <label
                 key={k.value}
-                className="relative flex min-h-11 flex-1 items-center justify-center gap-2 border border-border px-4 first:rounded-l last:rounded-r not-first:-ml-px has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+                className="relative flex min-h-11 flex-1 items-center justify-center gap-2 border border-border px-4 first:rounded-l-full last:rounded-r-full not-first:-ml-px has-checked:border-primary has-checked:bg-primary has-checked:text-on-fill has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
               >
                 <input
                   type="radio"

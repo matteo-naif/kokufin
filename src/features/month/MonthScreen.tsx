@@ -1,21 +1,20 @@
-import {
-  CaretDownIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-  GearIcon,
-  PlusIcon,
-} from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { CaretRightIcon, GearIcon } from '@phosphor-icons/react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import CategoryIcon from '@/components/CategoryIcon'
+import { secondaryButtonClass } from '@/components/styles'
 import Tabs from '@/components/Tabs'
 import { CATEGORY_NAME } from '@/config/categories'
-import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
+import { db, DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
+import { loadSampleData } from '@/data/sampleData'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
-import MonthBars from '@/features/month/MonthBars'
+import MonthBudget from '@/features/month/MonthBudget'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
+import MonthToolbar from '@/features/month/MonthToolbar'
 import { newestFirst } from '@/features/month/summary'
 import { useMonthSwipe } from '@/features/month/useMonthSwipe'
-import { monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
+import { isMonthClosed, monthLabel, monthOf, shiftMonth, today } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import { playSound } from '@/lib/sound'
 
@@ -29,94 +28,63 @@ interface Props {
   onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
   onAddIncome: () => void // dal riepilogo di un mese senza entrate
+  onSampleLoaded: () => void // dati di esempio caricati dall'invito della demo web
+  revision: number // cresce quando i movimenti cambiano mentre la vista è aperta ("Annulla" del toast, dati di esempio): i dati si rileggono
+  tabRef: RefObject<HTMLButtonElement | null> // tab scelta, dove App riporta il focus
 }
 
-const iconButton = 'flex size-11 items-center justify-center rounded'
+const iconButton = 'flex size-11 items-center justify-center rounded-full'
 
-export default function MonthScreen({ month, onMonthChange, tab, onTabChange, onOpen, onSettings, onAddIncome }: Props) {
-  const [data, setData] = useState<{ month: string; txs: Transaction[]; settings: Settings } | null>(null)
-  const titleRef = useRef<HTMLButtonElement>(null)
-  const prevRef = useRef<HTMLButtonElement>(null)
+export default function MonthScreen({
+  month,
+  onMonthChange,
+  tab,
+  onTabChange,
+  onOpen,
+  onSettings,
+  onAddIncome,
+  onSampleLoaded,
+  revision,
+  tabRef,
+}: Props) {
+  const [data, setData] = useState<{ month: string; txs: Transaction[]; total: number; settings: Settings } | null>(null)
+  const calendarRef = useRef<HTMLButtonElement>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const currentMonth = monthOf(today())
+  const pinned = usePinned()
 
   useEffect(() => {
     let current = true // ignora risposte arrivate dopo un cambio di mese
-    Promise.all([transactionsInMonth(month), getSettings()]).then(([txs, settings]) => {
-      if (current) setData({ month, txs, settings })
+    Promise.all([transactionsInMonth(month), db.transactions.count(), getSettings()]).then(([txs, total, settings]) => {
+      if (current) setData({ month, txs, total, settings })
     })
     return () => {
       current = false
     }
-  }, [month])
+  }, [month, revision])
 
   // Fino all'arrivo dei dati del mese mostrato, data contiene ancora il mese precedente
   const loaded = data?.month === month
   const txs = loaded ? data.txs : []
   const settings = data?.settings ?? DEFAULT_SETTINGS
-  const swipe = useMonthSwipe((step) => onMonthChange(shiftMonth(month, step)))
+  // Frecce e swipe si fermano al mese corrente: i mesi futuri si aprono da "Vai al mese"
+  const swipe = useMonthSwipe((step) => onMonthChange(shiftMonth(month, step)), month < monthOf(today()))
 
   return (
     <>
-      {/* pb-24: spazio sotto l'ultimo movimento, così il FAB non copre l'importo.
+      {/* Fondo della pagina alto quanto barra del mese e "+", così non coprono l'ultimo movimento
+          (stessa misura di scroll-padding-bottom in index.css), più l'altezza di un toast con un'azione (--toast-space).
           Swipe su tutta la schermata: touch-pan-y lascia al browser solo lo scroll verticale;
           overflow-x-clip taglia il contenuto che esce di lato senza creare un contenitore di scroll (le tab restano sticky).
           min-h-dvh: con pochi movimenti main resta alto quanto lo schermo, così lo swipe funziona anche in basso */}
-      <main {...swipe.handlers} className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-24">
-        {/* Controlli del mese tutti nel nav, prima delle impostazioni: chi legge in sequenza li trova in gruppo.
-            L'ingranaggio sta in una colonna a parte a destra, così l'ordine visivo resta quello del DOM */}
+      <main
+        {...swipe.handlers}
+        className="mx-auto flex min-h-dvh max-w-md touch-pan-y flex-col gap-6 overflow-x-clip p-4 pb-[calc(6rem+var(--toast-space,0px)+env(safe-area-inset-bottom))]"
+      >
         <header className="flex items-start justify-between gap-4">
-          <nav aria-label="Mese" className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-2xl font-bold">
-              {/* Titolo come pulsante: apre "Vai al mese". Il nome comincia con il testo visibile (WCAG 2.5.3) */}
-              <button
-                ref={titleRef}
-                type="button"
-                aria-label={`${monthLabel(month)}, scegli il mese`}
-                aria-haspopup="dialog"
-                onClick={() => setPickerOpen(true)}
-                className="flex min-h-11 items-center gap-2 rounded text-left"
-              >
-                {/* aria-live solo sul mese: chi usa lo screen reader sente il nuovo mese, senza "scegli il mese" */}
-                <span aria-live="polite">{monthLabel(month)}</span>
-                <CaretDownIcon className="shrink-0" />
-              </button>
-            </h1>
-            {/* flex-wrap: "Mese corrente" va a capo invece di stringere le frecce sotto i 44 px */}
-            <div className="flex flex-wrap gap-2">
-              <button
-                ref={prevRef}
-                type="button"
-                // Nome con il verbo e il mese di arrivo: dice cosa fa il pulsante, non solo dove punta
-                aria-label={goTo(shiftMonth(month, -1))}
-                onClick={() => onMonthChange(shiftMonth(month, -1))}
-                className={`${iconButton} border border-border`}
-              >
-                <CaretLeftIcon />
-              </button>
-              <button
-                type="button"
-                aria-label={goTo(shiftMonth(month, 1))}
-                onClick={() => onMonthChange(shiftMonth(month, 1))}
-                className={`${iconButton} border border-border`}
-              >
-                <CaretRightIcon />
-              </button>
-              {month !== currentMonth && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onMonthChange(currentMonth)
-                    prevRef.current!.focus() // il pulsante sparisce: il focus non va perso
-                  }}
-                  className="min-h-11 rounded border border-border px-4 font-semibold"
-                >
-                  {/* Testo corto, senza verbo: accanto alle frecce sta su una riga. Nome visibile e accessibile coincidono */}
-                  Mese corrente
-                </button>
-              )}
-            </div>
-          </nav>
+          {/* aria-live sul titolo: lo screen reader annuncia una volta il nuovo mese, da qualunque controllo arrivi */}
+          <h1 aria-live="polite" className="flex min-h-11 min-w-0 items-center text-2xl font-bold">
+            {monthLabel(month)}
+          </h1>
           <button
             type="button"
             aria-label="Apri le impostazioni"
@@ -126,16 +94,32 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
             <GearIcon />
           </button>
         </header>
+        {/* Nome del mese fisso in alto dopo HEADER_PIN_SCROLL px di scroll, sopra le tab.
+            fixed: non occupa spazio, quindi la pagina non salta quando compare.
+            aria-hidden: lo screen reader ha già letto il titolo h1 */}
+        {pinned && (
+          <div
+            aria-hidden="true"
+            data-pinned-month
+            className="fixed inset-x-0 top-0 z-10 mx-auto flex h-[2.25rem] max-w-md items-center bg-bg px-4 font-heading font-bold"
+          >
+            {monthLabel(month)}
+          </div>
+        )}
 
-        {/* Barre sempre visibili: rispondono alla domanda principale, qualunque tab sia scelto */}
+        {/* Riepilogo sempre visibile: risponde alla domanda principale, qualunque tab sia scelto */}
         <div style={swipe.style} className="flex flex-col gap-6">
+          {/* Solo nella demo web e senza movimenti in nessun mese: chi apre il link vede subito cosa fa l'app */}
+          {loaded && data.total === 0 && !Capacitor.isNativePlatform() && <DemoInvite onLoaded={onSampleLoaded} />}
           {loaded && (
-            <MonthBars txs={txs} pct={settings.idealPct} onAddIncome={onAddIncome} />
+            <MonthBudget txs={txs} pct={settings.idealPct} closed={isMonthClosed(month)} onAddIncome={onAddIncome} />
           )}
 
           {/* Due letture dello stesso dettaglio: in ordine di tempo o per categoria */}
           <Tabs
             label="Vista del mese"
+            stickyTop="2.25rem" // sotto la riga fissa con il nome del mese
+            selectedRef={tabRef}
             selected={tab}
             onSelect={(id) => onTabChange(id as MonthTab)}
             tabs={[
@@ -162,19 +146,22 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
                                   className="flex min-h-11 w-full items-center gap-4 py-2 text-left"
                                 >
                                   {/* Leading icon di Material */}
-                                  <CategoryIcon id={t.categoryId} />
-                                  {/* Una sola colonna: la descrizione se c'è, altrimenti la categoria. `||` e non `??`:
-                                      anche una descrizione vuota (da un backup scritto a mano) ripiega sulla categoria.
-                                      Descrizione intera nella modifica. min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
-                                  <span className="line-clamp-2 min-w-0 flex-1 wrap-break-word">
+                                  <CategoryIcon id={t.categoryId} size={36} />
+                                  {/* La descrizione se c'è, al massimo due righe, con sotto la categoria in piccolo;
+                                      senza descrizione solo la categoria. `||` e non `??`: anche una descrizione vuota
+                                      (da un backup scritto a mano) ripiega sulla categoria. Descrizione intera nella modifica.
+                                      min-w-0: senza, una parola lunga allarga la riga oltre lo schermo */}
+                                  <span className="min-w-0 flex-1">
                                     {t.note ? (
                                       <>
-                                        {/* La categoria resta per lo screen reader, prima della descrizione: niente aria-label
-                                            sul button, che ripeterebbe a mano il testo visibile (WCAG 2.5.3) */}
-                                        <span className="sr-only">{CATEGORY_NAME.get(t.categoryId)}</span> {t.note}
+                                        <span className="line-clamp-2 wrap-break-word">{t.note}</span>
+                                        {/* Lo spazio separa descrizione e categoria nel nome letto dallo screen reader */}{' '}
+                                        <span className="block text-sm wrap-break-word text-text-tertiary">
+                                          {CATEGORY_NAME.get(t.categoryId)}
+                                        </span>
                                       </>
                                     ) : (
-                                      CATEGORY_NAME.get(t.categoryId)
+                                      <span className="line-clamp-2 wrap-break-word">{CATEGORY_NAME.get(t.categoryId)}</span>
                                     )}
                                   </span>
                                   {/* Entrate in verde, uscite neutre: nessun allarme; il segno porta il significato */}
@@ -200,12 +187,16 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
           />
         </div>
 
-        <AddFab
-          onClick={() => {
+        <MonthToolbar
+          month={month}
+          onMonthChange={onMonthChange}
+          onPick={() => setPickerOpen(true)}
+          onAdd={() => {
             // Prima del caricamento delle impostazioni non si sa se i suoni sono attivi: nessun suono
             if (data?.settings.soundsEnabled) playSound('add')
             onOpen()
           }}
+          calendarRef={calendarRef}
         />
       </main>
       {/* Fuori da main: gli eventi React risalgono l'albero dei componenti, e un trascinamento
@@ -213,60 +204,58 @@ export default function MonthScreen({ month, onMonthChange, tab, onTabChange, on
       <MonthPickerDialog
         open={pickerOpen}
         month={month}
+        pct={settings.idealPct}
         onSelect={onMonthChange}
         onClose={() => setPickerOpen(false)}
-        returnFocusRef={titleRef}
+        returnFocusRef={calendarRef}
       />
     </>
   )
 }
 
-/** Oltre questa distanza dall'inizio della pagina lo scroll verso il basso stringe il FAB. */
-const FAB_COLLAPSE_SCROLL = 100
+/** Invito della demo web: avviso sui dati e caricamento dei dati di esempio, senza conferma perché non c'è nulla da sostituire. */
+function DemoInvite({ onLoaded }: { onLoaded: () => void }) {
+  // Tocco in corso: senza, un doppio tocco caricherebbe i dati due volte.
+  // Dopo il caricamento resta vero: l'invito sparisce appena i dati si rileggono
+  const pending = useRef(false)
 
-/**
- * FAB esteso di Material 3 (spec navigation): si stringe al solo "+" scorrendo verso il basso
- * oltre FAB_COLLAPSE_SCROLL e torna esteso scorrendo verso l'alto. Non si nasconde mai.
- */
-function AddFab({ onClick }: { onClick: () => void }) {
-  const [extended, setExtended] = useState(true)
-
-  useEffect(() => {
-    let lastY = window.scrollY
-    const onScroll = () => {
-      const y = window.scrollY
-      setExtended(y <= FAB_COLLAPSE_SCROLL || y < lastY)
-      lastY = y
+  async function load() {
+    if (pending.current) return
+    pending.current = true
+    try {
+      await loadSampleData()
+    } catch {
+      pending.current = false
+      toast.error('Caricamento non riuscito. Riprova.')
+      return
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    toast.success('Dati di esempio caricati')
+    onLoaded()
+  }
 
   return (
-    <button
-      type="button"
-      // Nome fisso: da stretto l'etichetta non si vede, ma il pulsante resta lo stesso
-      aria-label="Aggiungi movimento"
-      onClick={onClick}
-      // z-20: sopra la riga delle tab (sticky, z-10), che a inizio pagina può passare dietro il FAB
-      className="fixed right-4 z-20 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex h-14 min-w-14 items-center justify-center rounded bg-primary px-4 font-semibold text-white shadow-lg"
-    >
-      <PlusIcon />
-      <span
-        data-testid="fab-label"
-        className={`overflow-hidden whitespace-nowrap transition-all duration-200 motion-reduce:transition-none ${
-          extended ? 'ml-3 max-w-32 opacity-100' : 'ml-0 max-w-0 opacity-0'
-        }`}
-      >
-        Aggiungi
-      </span>
-    </button>
+    <div className="flex flex-col items-start gap-3 rounded-field bg-surface p-4">
+      <p>Demo: i dati restano in questo browser e possono andare persi.</p>
+      <button type="button" onClick={load} className={`${secondaryButtonClass} bg-bg`}>
+        Carica dati di esempio
+      </button>
+    </div>
   )
 }
 
-/** Nome dei pulsanti freccia: "2026-10" → "Vai a ottobre 2026". */
-function goTo(month: string): string {
-  return `Vai a ${monthLabel(month).toLowerCase()}`
+/** Scroll oltre il quale il nome del mese resta fisso in alto. */
+const HEADER_PIN_SCROLL = 48
+
+/** true quando la pagina è scorsa oltre HEADER_PIN_SCROLL. */
+function usePinned(): boolean {
+  const [pinned, setPinned] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setPinned(window.scrollY > HEADER_PIN_SCROLL)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return pinned
 }
 
 /** Movimenti già ordinati → gruppi consecutivi con la stessa data, nello stesso ordine. */

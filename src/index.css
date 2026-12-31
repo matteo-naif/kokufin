@@ -10,7 +10,6 @@
   --font-sans: 'Work Sans', sans-serif;
 
   --color-primary: #5c3a21;
-  --color-chart-strong: #5c3a21;
   --color-chart-soft: #b07c52;
 
   --color-bg: #ffffff;
@@ -19,6 +18,23 @@
   --color-border: #857768;
   --color-text: #1f1a16;
   --color-text-secondary: #5a5148;
+  /* Nome della categoria sotto la descrizione: 5,0:1 su bianco, non schiarire (WCAG 1.4.3) */
+  --color-text-tertiary: #7a6d5f;
+
+  /* Testo e icone sui fondi pieni: primario, Desideri, successo ed errore */
+  --color-on-fill: #ffffff;
+  /* Barra del mese e suo pulsante tonale */
+  --color-toolbar: #f7f3ee;
+  --color-tone: #e6dfd6;
+  /* Fondo di dialog e menu, voce o cella scelta al loro interno, velo dietro i dialog */
+  --color-dialog: #ffffff;
+  --color-dialog-selected: #f7f3ee;
+  --color-scrim: rgb(31 26 22 / 50%);
+
+  /* Raggi per ruolo: i pulsanti usano rounded-full (pillola) */
+  --radius-field: 0.75rem; /* campi, menu, riquadri, celle, toast, errori */
+  --radius-dialog: 1.75rem;
+  --radius-fab: 1rem;
 
   /* Colori semantici (tinte 800 e 50 di Tailwind), solo per i messaggi come i toast */
   --color-success: #166534;
@@ -30,22 +46,57 @@
   --color-info: #1e40af;
   --color-info-surface: #eff6ff;
 
-  /* Barre del mese: riempimento, bordo del riquadro dell'obiettivo, stati negativi a righe rosse.
-     Il filo attorno al riquadro tiene visibile il bordo dove la barra lo attraversa (#857768 su #b07c52 è 1,21:1).
-     I valori del tema scuro li definirà il change dark-theme */
-  --color-bar-fill: #b07c52;
-  --color-bar-box: var(--color-border);
+  /* Barre del mese: parte oltre il budget a righe rosse; alone attorno alla tacca, che la tiene visibile
+     dove coincide con la fine del riempimento. Senza un valore scuro: seguono i token a cui puntano */
   --color-bar-negative: var(--color-error);
   --color-bar-stripe: var(--color-error-surface);
   --color-bar-gap: var(--color-bg);
 }
 
+/* Tema scuro: src/lib/theme.ts e lo script di index.html mettono data-theme su <html>. Cambiano solo i valori,
+   i componenti non usano varianti dark:. Contrasti in openspec/design.md */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #e3b78c;
+  --color-chart-soft: #a8744b;
+
+  --color-bg: #1a1613;
+  --color-surface: #262019;
+  --color-separator: #3a322a;
+  --color-border: #8f8172;
+  --color-text: #f3ede4;
+  --color-text-secondary: #b8ab9c;
+  --color-text-tertiary: #a89b8c;
+
+  --color-on-fill: #1a1613;
+  /* Al buio le superfici rialzate si distinguono con un fondo più chiaro, non con l'ombra */
+  --color-toolbar: #332b23;
+  --color-tone: #4a3f34;
+  --color-dialog: #332b23;
+  /* Non schiarire: bordo e Desideri scenderebbero sotto 3:1 (WCAG 1.4.11) */
+  --color-dialog-selected: #3d3329;
+  --color-scrim: rgb(0 0 0 / 60%);
+
+  --color-success: #8fd3a6;
+  --color-success-surface: #15301f;
+  --color-error: #f2a39b;
+  --color-error-surface: #3b1a18;
+  --color-warning: #fcd34d;
+  --color-warning-surface: #33240a;
+  --color-info: #93c5fd;
+  --color-info-surface: #172a4a;
+}
+
 @layer base {
-  /* Il focus non resta sotto le tab fisse in alto (2.75rem più il bordo) né sotto il FAB in basso
-     (3.5rem più 1rem di margine): il browser scorre l'elemento a fuoco fuori da queste fasce (WCAG 2.4.11) */
+  /* Il focus non resta sotto le fasce fisse: in alto la riga con il nome del mese (2.25rem) e le tab (3rem),
+     più lo spazio per il contorno del focus; in basso la barra del mese e il "+" (64 px più 16 di margine,
+     arrotondati a 6rem) e l'area sicura. Il browser scorre l'elemento a fuoco fuori da queste fasce (WCAG 2.4.11).
+     Il fondo della schermata del mese ha la stessa misura */
   html {
-    scroll-padding-top: 3.5rem;
-    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    scroll-padding-top: 5.5rem;
+    /* --toast-space: altezza di un toast con un'azione aperto (ToastActions) */
+    scroll-padding-bottom: calc(6rem + var(--toast-space, 0px) + env(safe-area-inset-bottom));
   }
 
   body {

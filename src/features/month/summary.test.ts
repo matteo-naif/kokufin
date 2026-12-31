@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '@/data/db'
-import { categoryTotals, idealCents, monthTotals, newestFirst } from '@/features/month/summary'
+import { categoryRanking, idealCents, monthTotals, newestFirst, shareLabel } from '@/features/month/summary'
 
 let nextId = 1
 function tx(date: string, amountCents: number, categoryId: string, kind: Transaction['kind'] = 'expense'): Transaction {
@@ -60,26 +60,40 @@ describe('monthTotals', () => {
   })
 })
 
-describe('categoryTotals', () => {
-  const txs = [
-    tx('2026-11-01', 200000, 'salary', 'income'),
-    tx('2026-11-02', 1000, 'entertainment'),
-    tx('2026-11-03', 4200, 'restaurants'),
-    tx('2026-11-04', 800, 'restaurants'),
-    tx('2026-11-05', 4000, 'travel'),
-    tx('2026-11-06', 9999, 'housing'),
-  ]
-
-  it('mostra solo le categorie del bucket con spese, dalla più alta', () => {
-    expect(categoryTotals(txs, 'pleasure')).toEqual([
-      { categoryId: 'restaurants', cents: 5000 },
-      { categoryId: 'travel', cents: 4000 },
-      { categoryId: 'entertainment', cents: 1000 },
+describe('categoryRanking', () => {
+  it('un solo elenco con le categorie di tutti i bucket, dalla più alta, senza le entrate', () => {
+    const txs = [
+      tx('2026-11-01', 200000, 'salary', 'income'),
+      tx('2026-11-02', 1000, 'entertainment'),
+      tx('2026-11-03', 4200, 'restaurants'),
+      tx('2026-11-04', 800, 'restaurants'),
+      tx('2026-11-05', 4000, 'travel'),
+      tx('2026-11-06', 9999, 'housing'),
+    ]
+    expect(categoryRanking(txs)).toEqual([
+      { categoryId: 'housing', bucket: 'essentials', cents: 9999 },
+      { categoryId: 'restaurants', bucket: 'pleasure', cents: 5000 },
+      { categoryId: 'travel', bucket: 'pleasure', cents: 4000 },
+      { categoryId: 'entertainment', bucket: 'pleasure', cents: 1000 },
     ])
-    expect(categoryTotals(txs, 'essentials')).toEqual([{ categoryId: 'housing', cents: 9999 }])
   })
 
-  it('bucket senza spese → elenco vuoto', () => {
-    expect(categoryTotals([tx('2026-11-01', 100, 'gifts')], 'essentials')).toEqual([])
+  it('mese senza spese → elenco vuoto', () => {
+    expect(categoryRanking([tx('2026-11-01', 100, 'salary', 'income')])).toEqual([])
+  })
+})
+
+describe('shareLabel', () => {
+  // Spec category-breakdown, scenario "Riga di una categoria": 520 € su 1.162,59 € = 44,73%
+  it('percentuale sul totale, arrotondata all\'intero', () => {
+    expect(shareLabel(52000, 116259)).toBe('45%')
+    expect(shareLabel(1, 2)).toBe('50%')
+    expect(shareLabel(100, 100)).toBe('100%')
+  })
+
+  // Spec category-breakdown, scenario "Percentuale piccola"
+  it('sotto lo 0,5% dice "meno dell\'1%", da 0,5% dice 1%', () => {
+    expect(shareLabel(49, 10000)).toBe("meno dell'1%")
+    expect(shareLabel(50, 10000)).toBe('1%')
   })
 })

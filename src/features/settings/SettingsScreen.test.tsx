@@ -28,14 +28,15 @@ describe('SettingsScreen', () => {
   })
 
   // Spec settings, scenario "Voci accessibili": link con nome e descrizione
-  it('elenca le sezioni Preferenze e Backup come link con nome e descrizione', () => {
+  it('elenca le sezioni Preferenze, Aspetto e Backup come link con nome e descrizione', () => {
     setup()
     const links = within(screen.getByRole('list', { name: 'Sezioni' })).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual(['PreferenzePercentuali ideali e suoni', 'BackupEsporta e importa i dati'])
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['#/settings/preferences', '#/settings/backup'])
+    expect(links.map((l) => l.textContent)).toEqual(['PreferenzePercentuali ideali e suoni', 'AspettoTema chiaro o scuro', 'BackupEsporta, importa e cancella i dati'])
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['#/settings/preferences', '#/settings/appearance', '#/settings/backup'])
     expect(links.map((l) => [l.getAttribute('aria-labelledby'), l.getAttribute('aria-describedby')].map((id) => document.getElementById(id!)!.textContent))).toEqual([
       ['Preferenze', 'Percentuali ideali e suoni'],
-      ['Backup', 'Esporta e importa i dati'],
+      ['Aspetto', 'Tema chiaro o scuro'],
+      ['Backup', 'Esporta, importa e cancella i dati'],
     ])
     expect(screen.getByRole('link', { name: 'Preferenze' }).className).toContain('min-h-11')
   })
@@ -43,6 +44,7 @@ describe('SettingsScreen', () => {
   // Spec settings, scenario "Apertura di una sezione"
   it.each([
     ['Preferenze', '/settings/preferences'],
+    ['Aspetto', '/settings/appearance'],
     ['Backup', '/settings/backup'],
   ])('toccando %s apre la sezione', async (name, path) => {
     const { user, onOpen } = setup()
