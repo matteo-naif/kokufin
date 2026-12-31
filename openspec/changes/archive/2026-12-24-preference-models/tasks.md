@@ -17,7 +17,7 @@
 ## 4. Verifica finale
 
 - [x] 4.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate preference-models --strict` passano
-- [ ] 4.2 Sul telefono: TalkBack legge modello e percentuali per nome, un solo annuncio a ogni passo, carattere al massimo
+- [x] 4.2 Sul telefono: TalkBack legge modello e percentuali per nome, un solo annuncio a ogni passo, carattere al massimo
 
 ## Workflow follow-up
 

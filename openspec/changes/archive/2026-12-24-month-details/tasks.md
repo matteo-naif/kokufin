@@ -22,7 +22,7 @@
 ## 5. Verifica finale
 
 - [x] 5.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate month-details --strict` passano
-- [ ] 5.2 Sul telefono, con dati veri: elenco lungo, TalkBack su una riga con descrizione, apertura e chiusura delle altre categorie, carattere al massimo
+- [x] 5.2 Sul telefono, con dati veri: elenco lungo, TalkBack su una riga con descrizione, apertura e chiusura delle altre categorie, carattere al massimo
 
 ## Workflow follow-up
 

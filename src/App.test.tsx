@@ -115,7 +115,8 @@ describe('App: navigazione', () => {
   })
 
   it('aperta direttamente una vista secondaria, Salva porta al mese senza uscire dall\'app', async () => {
-    const user = await start('#/settings/preferences')
+    const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
+    const user = await start(`#/transactions/${id}`)
     await user.click(await screen.findByRole('button', { name: 'Salva' }))
 
     await waitFor(() => expect(h1()).toBe('Novembre 2026'))
@@ -143,20 +144,25 @@ describe('App: navigazione', () => {
     await back('Novembre 2026')
   })
 
-  it('Salva in Preferenze torna al mese, con mese e tab di prima, togliendo le impostazioni dalla cronologia', async () => {
+  // Spec settings, scenario "Uscita senza salvare"
+  it('un modello scelto in Preferenze vale subito nel riepilogo; Indietro torna al mese e alla tab di prima', async () => {
+    await db.transactions.add({ date: '2026-10-01', amountCents: 100000, kind: 'income', categoryId: 'salary' })
     const user = await start()
     await goToOctober(user)
-    await user.click(screen.getByRole('tab', { name: 'Categorie' }))
+    await user.click(await screen.findByRole('tab', { name: 'Categorie' }))
     await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
     await user.click(await screen.findByRole('link', { name: 'Preferenze' }))
-    await user.click(await screen.findByRole('button', { name: 'Salva' }))
+    await user.click(await screen.findByRole('radio', { name: /^Casa al primo posto/ }))
+    expect(h1()).toBe('Preferenze')
 
-    const length = history.length
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
+    await waitFor(() => expect(h1()).toBe('Impostazioni'))
+    await user.click(screen.getByRole('button', { name: 'Torna indietro' }))
     await waitFor(() => expect(h1()).toBe('Ottobre 2026'))
-    expect(location.hash).toBe('#/')
     expect(screen.getByRole('tab', { name: 'Categorie' }).getAttribute('aria-selected')).toBe('true')
-    // tornati indietro di due voci, nessuna nuova voce: Indietro non riapre le impostazioni
-    expect(history.length).toBe(length)
+    const buckets = await screen.findByRole('list', { name: 'Bucket del mese' })
+    const ticks = [...buckets.querySelectorAll<HTMLElement>('[data-tick]')].map((t) => t.style.left)
+    expect(ticks).toEqual(['60%', '20%'])
   })
 
   it('la freccia Indietro risale da Backup all\'indice e poi al mese, come il tasto Indietro', async () => {
