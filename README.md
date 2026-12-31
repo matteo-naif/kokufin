@@ -29,6 +29,12 @@ Cosa fa l'app:
 
 L'interfaccia è in italiano e rispetta le linee guida di accessibilità WCAG 2.2 livello AA.
 
+## Provare l'app nel browser
+
+La demo è su [kokufin.matteonaif.it](https://kokufin.matteonaif.it) e si aggiorna a ogni release. È la stessa app dell'APK, pensata per lo schermo del telefono.
+
+I movimenti che inserisci restano nel tuo browser e nessun server li riceve. Il browser però può cancellarli, per esempio se svuoti i dati dei siti: per i tuoi conti veri usa l'app Android.
+
 ## Installare l'app
 
 Kokufin non è sul Play Store: si installa a mano da un file APK.
@@ -111,6 +117,7 @@ src/
   lib/           funzioni per importi, date, suoni, tema e tasto Indietro
   config/        categorie e bucket
 public/sounds/   suoni dei pulsanti (Kenney, CC0)
+.github/         pubblicazione della demo web
 android/         progetto Android generato da Capacitor
 openspec/        specifiche e decisioni di progetto
 ```

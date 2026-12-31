@@ -67,6 +67,16 @@ Requisiti, installati con Homebrew su macOS:
 
 In alternativa basta Android Studio, che include JDK e SDK: in quel caso `JAVA_HOME` è `/Applications/Android Studio.app/Contents/jbr/Contents/Home` e `ANDROID_HOME` è `~/Library/Android/sdk`.
 
+## Pubblicazione web
+
+La stessa build dell'APK è pubblicata come demo su https://kokufin.matteonaif.it, con GitHub Pages. Il workflow è `.github/workflows/pages.yml`: a ogni push su `main`, quindi a ogni release o hotfix, esegue lint, test e build e pubblica `dist/`. Si può avviare anche a mano dalla scheda Actions.
+
+- Il dominio si imposta in Settings > Pages del repository, con sorgente "GitHub Actions" ed "Enforce HTTPS". Con questa sorgente GitHub ignora un eventuale file `CNAME`.
+- Gli indirizzi di asset e suoni partono da `/`: l'app funziona solo alla radice di un dominio, non sotto `matteo-naif.github.io/kokufin/`.
+- `index.html` ha `noindex`: la demo si raggiunge dal link, non dai motori di ricerca. Non va aggiunto un `robots.txt` con `Disallow`, perché i crawler non leggerebbero più il tag.
+- I tag Open Graph danno l'anteprima del link condiviso. L'immagine è `public/og-image.png`, copia di `assets/icon-only.png`: serve un indirizzo fisso e assoluto, che un asset con l'hash nel nome non ha. La favicon è `assets/icon-vector.svg`.
+- I dati stanno in IndexedDB nel browser del visitatore. Il browser può cancellarli: Safari lo fa dopo 7 giorni d'uso senza interazioni con il sito.
+
 ## Icona e splash screen
 
 I sorgenti grafici sono in `assets/`: `icon-vector.svg` (il simbolo), `icon-foreground.png` e `icon-only.png` (1024×1024). Le risorse Android sono fatte a mano, senza generatori:

@@ -10,7 +10,7 @@ Riferimenti visivi: `openspec/mockups/0.8.0/6-preferenze-e-backup.png` e `7-conf
 
 **Goals:** provare l'app in pochi minuti; aggiornamenti installabili sopra la versione precedente.
 
-**Non-Goals:** Play Store; APK di produzione ridotto; dati di esempio alla prima apertura.
+**Non-Goals:** Play Store; APK di produzione ridotto; dati di esempio alla prima apertura dell'APK; dati di esempio caricati da soli, senza un tocco dell'utente.
 
 ## Decisions
 
@@ -18,7 +18,13 @@ Riferimenti visivi: `openspec/mockups/0.8.0/6-preferenze-e-backup.png` e `7-conf
 
 **Workflow.** Parte da un tag `X.Y.Z` senza prefisso. Passi: controllo che il tag sia uguale a `version` di `package.json`, `npm ci`, `npm run lint`, `npm test`, `npm run apk`, creazione della release con l'APK. JDK 21, permesso `contents: write` e nessun altro.
 
-**Dati di esempio solo in Backup.** Chi apre l'app per la prima volta vuole inserire i suoi dati, quindi la schermata vuota non li propone (deciso con l'utente).
+**Nell'APK dati di esempio solo in Backup.** Chi installa l'app vuole inserire i suoi dati, quindi la schermata vuota non li propone (deciso con l'utente).
+
+**Nel web anche nella schermata del mese.** Chi apre la demo vuole vedere cosa fa l'app e non sa che i dati di esempio sono in Backup (deciso con l'utente il 2026-12-31). Si distingue con `!Capacitor.isNativePlatform()`, senza una build separata. L'invito compare solo se il database non ha nessun movimento, in nessun mese: `db.transactions.count()`, letto insieme ai dati del mese. Un mese vuoto con movimenti in altri mesi non lo mostra. Non serve conferma, perché non c'è nulla da sostituire.
+
+**Avviso nello stesso blocco.** "Demo: i dati restano in questo browser e possono andare persi." sta accanto al pulsante, prima che il visitatore inserisca qualcosa. Sparisce con il primo movimento: un avviso fisso toglierebbe spazio al riepilogo.
+
+**Codice condiviso in `src/data/sampleData.ts`.** Lo usano `backup` e `month`, e una feature non importa da un'altra. Dopo il caricamento dalla schermata del mese, `App` passa al mese corrente, fa rileggere i dati con `revision` e sposta il focus sulla tab scelta, perché il pulsante toccato non c'è più.
 
 **Sostituiscono e non si aggiungono.** Mescolati ai dati veri non si potrebbero più separare. Con movimenti presenti serve la conferma; senza, si caricano subito. Percentuali, suoni e tema restano.
 
