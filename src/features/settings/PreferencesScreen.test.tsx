@@ -1,39 +1,30 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Toaster from '@/components/Toaster'
-import { db, DEFAULT_SETTINGS, getSettings } from '@/data/db'
+import { db, getSettings, type Settings } from '@/data/db'
 import PreferencesScreen from '@/features/settings/PreferencesScreen'
 import { axeViolations } from '@/lib/axe'
 
 beforeEach(async () => {
   await db.settings.clear()
 })
-// Lo stato dei toast di sonner è globale: senza dismiss un toast passa al test successivo
-afterEach(() => {
-  cleanup()
-  toast.dismiss()
-})
+afterEach(cleanup)
 
 async function setup() {
-  const onSaved = vi.fn()
   const onBack = vi.fn()
-  render(
-    <>
-      <PreferencesScreen onSaved={onSaved} onBack={onBack} />
-      <Toaster />
-    </>,
-  )
+  render(<PreferencesScreen onBack={onBack} />)
   await screen.findByRole('group', { name: 'Che mese vuoi?' })
-  return { user: userEvent.setup(), onSaved, onBack }
+  return { user: userEvent.setup(), onBack }
 }
 
 async function saved(essentials: number, pleasure: number, savings: number) {
   await db.settings.put({ id: 'default', idealPct: { essentials, pleasure, savings }, soundsEnabled: true })
 }
+
+/** La pagina non aspetta la scrittura: si attende che il valore salvato sia quello atteso. */
+const expectSaved = (expected: Partial<Settings>) => waitFor(async () => expect(await getSettings()).toMatchObject(expected))
 
 const radio = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) }) as HTMLInputElement
 const checkedName = () => screen.getAllByRole('radio').find((r) => (r as HTMLInputElement).checked)!.closest('label')!.querySelector('[data-name]')!.textContent
@@ -110,11 +101,9 @@ describe('PreferencesScreen', () => {
   // Spec settings, scenario "Percentuali già salvate"
   it('con 30 / 20 / 50 salvate è scelto "Su misura" con quei valori, e non si arrotondano', async () => {
     await saved(30, 20, 50)
-    const { user, onSaved } = await setup()
+    await setup()
     expect(checkedName()).toBe('Su misura')
     expect(pcts()).toEqual(['30%', '20%', '50%'])
-    await user.click(button('Salva'))
-    expect(onSaved).toHaveBeenCalled()
     expect((await getSettings()).idealPct).toEqual({ essentials: 30, pleasure: 20, savings: 50 })
   })
 
@@ -151,42 +140,76 @@ describe('PreferencesScreen', () => {
   })
 
   // Spec settings, scenario "Scelta di un modello"
-  it('scelto "Metto da parte" e salvato, le percentuali diventano 50 / 20 / 30', async () => {
-    const { user, onSaved } = await setup()
+  it('scelto "Metto da parte", le percentuali salvate diventano subito 50 / 20 / 30 e la pagina resta aperta', async () => {
+    const { user, onBack } = await setup()
     await user.click(radio('Metto da parte'))
-    await user.click(button('Salva'))
 
-    expect(onSaved).toHaveBeenCalled()
-    expect(await screen.findByText('Impostazioni salvate')).toBeTruthy()
-    expect(await getSettings()).toEqual({ id: 'default', idealPct: { essentials: 50, pleasure: 20, savings: 30 }, soundsEnabled: true })
+    await expectSaved({ idealPct: { essentials: 50, pleasure: 20, savings: 30 }, soundsEnabled: true })
+    expect(checkedName()).toBe('Metto da parte')
+    expect(onBack).not.toHaveBeenCalled()
   })
 
-  it('salva i suoni disattivati', async () => {
+  it('non c\'è il pulsante "Salva"', async () => {
+    await setup()
+    expect(screen.queryByRole('button', { name: 'Salva' })).toBeNull()
+  })
+
+  // Spec sounds, scenario "Disattivazione"
+  it('i suoni si salvano al tocco, senza cambiare le percentuali', async () => {
+    await saved(30, 20, 50)
     const { user } = await setup()
-    await user.click(screen.getByRole('switch', { name: 'Suoni al tocco' }))
-    await user.click(button('Salva'))
-    await screen.findByText('Impostazioni salvate')
-    expect((await getSettings()).soundsEnabled).toBe(false)
+    const toggle = screen.getByRole('switch', { name: 'Suoni al tocco' }) as HTMLInputElement
+    await user.click(toggle)
+    expect(toggle.checked).toBe(false)
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    await expectSaved({ idealPct: { essentials: 30, pleasure: 20, savings: 50 }, soundsEnabled: false })
   })
 
   // Spec settings, scenario "Uscita senza salvare"
-  it('la freccia Indietro torna indietro senza salvare; non c\'è il pulsante Annulla', async () => {
-    const { user, onSaved, onBack } = await setup()
-    expect(screen.queryByRole('button', { name: 'Annulla' })).toBeNull()
+  it('la freccia Indietro torna indietro e la scelta resta salvata', async () => {
+    const { user, onBack } = await setup()
     await user.click(radio('Casa al primo posto'))
     await user.click(button('Torna indietro'))
 
     expect(onBack).toHaveBeenCalled()
-    expect(onSaved).not.toHaveBeenCalled()
-    expect(await getSettings()).toEqual(DEFAULT_SETTINGS)
+    await expectSaved({ idealPct: { essentials: 60, pleasure: 20, savings: 20 } })
   })
 
+  // Spec settings, scenario "Prima volta in "Su misura""
   it('"Su misura" parte dalle percentuali del modello scelto prima', async () => {
     const { user } = await setup()
     await user.click(radio('Casa al primo posto'))
     await user.click(radio('Su misura'))
     expect(pcts()).toEqual(['60%', '20%', '20%'])
     expect(screen.getByRole('radio', { name: /^Su misura Necessità 60%, Desideri 20%, Risparmio 20%\./ })).toBeTruthy()
+  })
+
+  // Spec settings, scenario "Ritorno a "Su misura""
+  it('"Su misura" ricorda le percentuali salvate all\'apertura dopo la prova di un modello', async () => {
+    await saved(35, 25, 40)
+    const { user } = await setup()
+    await user.click(radio('Equilibrio'))
+    await expectSaved({ idealPct: { essentials: 50, pleasure: 30, savings: 20 } })
+    await user.click(radio('Su misura'))
+    expect(pcts()).toEqual(['35%', '25%', '40%'])
+    await expectSaved({ idealPct: { essentials: 35, pleasure: 25, savings: 40 } })
+  })
+
+  it('"Su misura" ricorda gli ultimi valori impostati con i regolatori', async () => {
+    const { user } = await setup()
+    await user.click(radio('Su misura'))
+    await user.click(button('Diminuisci Necessità'))
+    await user.click(radio('Casa al primo posto'))
+    await user.click(radio('Su misura'))
+    expect(pcts()).toEqual(['45%', '30%', '25%'])
+  })
+
+  it('"Su misura" aperto senza toccare i regolatori non crea valori da ricordare', async () => {
+    const { user } = await setup()
+    await user.click(radio('Su misura'))
+    await user.click(radio('Metto da parte'))
+    await user.click(radio('Su misura'))
+    expect(pcts()).toEqual(['50%', '20%', '30%'])
   })
 
   describe('regolatori', () => {
@@ -198,9 +221,16 @@ describe('PreferencesScreen', () => {
       expect(pcts()).toEqual(['60%', '25%', '15%'])
       await user.click(button('Diminuisci Desideri'))
       expect(pcts()).toEqual(['60%', '20%', '20%'])
-      await user.click(button('Salva'))
-      await screen.findByText('Impostazioni salvate')
-      expect((await getSettings()).idealPct).toEqual({ essentials: 60, pleasure: 20, savings: 20 })
+      await expectSaved({ idealPct: { essentials: 60, pleasure: 20, savings: 20 } })
+    })
+
+    // Spec settings, scenario "Tocchi ravvicinati"
+    it('due tocchi di seguito valgono due passi, e resta salvato l\'ultimo valore', async () => {
+      const { user } = await setup()
+      await user.click(radio('Su misura'))
+      await user.dblClick(button('Aumenta Necessità'))
+      expect(pcts()).toEqual(['60%', '30%', '10%'])
+      await expectSaved({ idealPct: { essentials: 60, pleasure: 30, savings: 10 } })
     })
 
     // Spec settings, scenario "Valore non multiplo di 5"

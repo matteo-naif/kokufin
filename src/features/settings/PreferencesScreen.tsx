@@ -1,24 +1,11 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
-import { toast } from 'sonner'
 import BucketBar, { BucketBarLegend } from '@/components/BucketBar'
 import ScreenHeader from '@/components/ScreenHeader'
-import { primaryButtonClass } from '@/components/styles'
 import type { SpendingBucket } from '@/config/categories'
 import { db, getSettings, type Settings } from '@/data/db'
 
-interface Props {
-  onSaved: () => void
-  onBack: () => void
-}
-
 type Pct = Settings['idealPct']
-
-interface FormValues {
-  idealPct: Pct
-  soundsEnabled: boolean
-}
 
 // Modelli pronti. Il modello scelto non si salva: all'apertura si riconosce dalle percentuali
 const MODELS: { id: string; name: string; description: string; pct: Pct }[] = [
@@ -42,8 +29,8 @@ function stepPct(value: number, direction: 1 | -1, max: number): number {
   return Math.min(Math.max(next, 0), max)
 }
 
-/** Carica le impostazioni salvate, poi mostra il form con quei valori. */
-export default function PreferencesScreen(props: Props) {
+/** Carica le impostazioni salvate, poi mostra le scelte con quei valori (spec settings). */
+export default function PreferencesScreen({ onBack }: { onBack: () => void }) {
   const [settings, setSettings] = useState<Settings | null>(null)
 
   useEffect(() => {
@@ -52,52 +39,47 @@ export default function PreferencesScreen(props: Props) {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 p-4">
-      <ScreenHeader title="Preferenze" onBack={props.onBack} />
-      {settings && <SettingsForm settings={settings} onSaved={props.onSaved} />}
+      <ScreenHeader title="Preferenze" onBack={onBack} />
+      {settings && <SettingsControls settings={settings} />}
     </main>
   )
 }
 
-function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+function SettingsControls({ settings }: { settings: Settings }) {
   const introId = useId()
   const soundsId = useId()
   const soundsDescriptionId = useId()
   const [model, setModel] = useState(() => MODELS.find((m) => sameModel(m.pct, settings.idealPct))?.id ?? CUSTOM)
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { isSubmitting },
-  } = useForm<FormValues>({
-    defaultValues: { idealPct: settings.idealPct, soundsEnabled: settings.soundsEnabled },
-  })
-  const pct = useWatch({ control, name: 'idealPct' })
-  const soundsEnabled = useWatch({ control, name: 'soundsEnabled' })
+  const [current, setCurrent] = useState(settings)
+  // Valori di "Su misura" da ricordare finché la pagina è aperta, dopo la prova di un modello
+  const [customPct, setCustomPct] = useState(model === CUSTOM ? settings.idealPct : null)
+  const pct = current.idealPct
+
+  /** Ogni scelta si salva al tocco, senza attendere la scrittura. */
+  function update(changes: Partial<Settings>) {
+    const next = { ...current, ...changes }
+    setCurrent(next)
+    void db.settings.put(next)
+  }
 
   function choose(id: string) {
     setModel(id)
-    // "Su misura" parte dalle percentuali del modello scelto prima
-    const chosen = MODELS.find((m) => m.id === id)
-    if (chosen) setValue('idealPct', chosen.pct)
+    // "Su misura" riprende i suoi valori; se non ne ha, parte dalle percentuali del modello scelto prima
+    update({ idealPct: MODELS.find((m) => m.id === id)?.pct ?? customPct ?? pct })
   }
 
   // Il Risparmio è quello che resta: la somma è sempre 100
   function step(bucket: SpendingBucket, direction: 1 | -1) {
-    const next = stepPct(pct[bucket], direction, pct[bucket] + pct.savings)
-    setValue('idealPct', { ...pct, [bucket]: next, savings: pct.savings + pct[bucket] - next })
-  }
-
-  async function save({ idealPct, soundsEnabled }: FormValues) {
-    await db.settings.put({ id: 'default', idealPct, soundsEnabled })
-    toast.success('Impostazioni salvate')
-    onSaved()
+    const value = stepPct(pct[bucket], direction, pct[bucket] + pct.savings)
+    const next = { ...pct, [bucket]: value, savings: pct.savings + pct[bucket] - value }
+    setCustomPct(next)
+    update({ idealPct: next })
   }
 
   const options = [...MODELS, { id: CUSTOM, name: 'Su misura', description: 'Decidi tu le percentuali', pct }]
 
   return (
-    <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <fieldset aria-describedby={introId} className="flex flex-col gap-3">
         {/* h2 nel legend: nome del gruppo e titolo di sezione, raggiungibile con la navigazione per titoli */}
         <legend className="mb-2">
@@ -185,22 +167,16 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
           <input
             type="checkbox"
             role="switch"
-            aria-checked={soundsEnabled}
+            checked={current.soundsEnabled}
+            aria-checked={current.soundsEnabled}
             aria-describedby={soundsDescriptionId}
-            {...register('soundsEnabled')}
+            onChange={(e) => update({ soundsEnabled: e.target.checked })}
             // Stato indicato dalla posizione del cerchio, non solo dal colore
             className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-border bg-separator before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:border before:border-border before:bg-bg checked:border-primary checked:bg-primary checked:before:translate-x-5"
           />
         </label>
       </section>
-
-      <div className="flex flex-wrap gap-3 border-t border-separator pt-6">
-        {/* Disattivato durante il salvataggio: un doppio tocco tornerebbe indietro due volte */}
-        <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
-          Salva
-        </button>
-      </div>
-    </form>
+    </div>
   )
 }
 

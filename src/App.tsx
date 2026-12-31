@@ -157,7 +157,7 @@ function Views() {
         <SettingsScreen onOpen={open} onBack={() => up('/')} />
       </Route>
       <Route path="/settings/preferences">
-        <PreferencesScreen onSaved={toMonth} onBack={() => up('/settings')} />
+        <PreferencesScreen onBack={() => up('/settings')} />
       </Route>
       <Route path="/settings/appearance">
         <AppearanceScreen onBack={() => up('/settings')} />

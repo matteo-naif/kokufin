@@ -45,6 +45,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Fatto |
 | 10 | `demo-release` | Dati di esempio in Backup e, solo nella demo web vuota, nella schermata del mese; APK allegato alle GitHub Releases, README | Fatto |
 | 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Fatto |
+| 12 | `instant-preferences` | Preferenze salvate al tocco, senza "Salva", come "Aspetto"; requisito dei suoni accorciato | Da fare |
 
 ### Decisioni precedenti che cambiano
 
@@ -63,8 +64,8 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 
 ### Prima di chiudere la release
 
-- Provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
-- Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Decidere se uniformarle (notato dall'utente il 2026-12-28, provando `dark-theme`).
+- Fatto il 2026-12-31: provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
+- Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Notato dall'utente il 2026-12-28, provando `dark-theme`. Deciso il 2026-12-31: tutto al tocco, con il change `instant-preferences`; pagina Preferenze riprovata sul telefono lo stesso giorno.
 - Dopo il tag `0.8.0`: verificare che l'APK sia allegato alla release e si installi sopra la 0.7.0 generata in locale senza perdere i dati (task 2.3 di `demo-release`, rimasto aperto). Il segreto `DEBUG_KEYSTORE_BASE64` è già su GitHub.
 - Controllare in Settings > Pages la sorgente "GitHub Actions", il dominio `kokufin.matteonaif.it` ed "Enforce HTTPS": il merge in `main` pubblica la demo web.
 - Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
