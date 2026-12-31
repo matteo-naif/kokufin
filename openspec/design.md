@@ -68,6 +68,15 @@ Requisiti, installati con Homebrew su macOS:
 
 In alternativa basta Android Studio, che include JDK e SDK: in quel caso `JAVA_HOME` è `/Applications/Android Studio.app/Contents/jbr/Contents/Home` e `ANDROID_HOME` è `~/Library/Android/sdk`.
 
+### APK nelle release
+
+A ogni tag `X.Y.Z` senza prefisso il workflow `.github/workflows/release.yml` genera l'APK e lo allega alla release su GitHub (change `demo-release`, 0.8.0). Prima controlla che il tag sia uguale a `version` di `package.json`, poi esegue lint, test e `npm run apk`. Se un passo fallisce la release non si crea.
+
+- Tutti gli APK hanno la stessa chiave di firma: Android rifiuta un aggiornamento firmato con una chiave diversa, e disinstallare l'app cancella i dati. Un runner di GitHub creerebbe ogni volta una chiave nuova. Il workflow ricrea quindi `debug.keystore` dal segreto `DEBUG_KEYSTORE_BASE64`, che contiene `~/.android/debug.keystore` del computer che ha generato i primi APK. Se il segreto manca il workflow si ferma.
+- `ANDROID_USER_HOME` indica a Gradle la cartella della chiave: sui runner la variabile `XDG_CONFIG_HOME` potrebbe spostarla.
+- La chiave non va nel repository. Chi la perde non può più aggiornare l'app installata: va conservata una copia fuori dal computer.
+- L'APK resta di debug: niente Play Store e niente APK di produzione.
+
 ## Pubblicazione web
 
 La stessa build dell'APK è pubblicata come demo su https://kokufin.matteonaif.it, con GitHub Pages. Il workflow è `.github/workflows/pages.yml`: a ogni push su `main`, quindi a ogni release o hotfix, esegue lint, test e build e pubblica `dist/`. Si può avviare anche a mano dalla scheda Actions.
@@ -76,6 +85,8 @@ La stessa build dell'APK è pubblicata come demo su https://kokufin.matteonaif.i
 - Gli indirizzi di asset e suoni partono da `/`: l'app funziona solo alla radice di un dominio, non sotto `matteo-naif.github.io/kokufin/`.
 - `index.html` ha `noindex`: la demo si raggiunge dal link, non dai motori di ricerca. Non va aggiunto un `robots.txt` con `Disallow`, perché i crawler non leggerebbero più il tag.
 - I tag Open Graph danno l'anteprima del link condiviso. L'immagine è `public/og-image.png`, copia di `assets/icon-only.png`: serve un indirizzo fisso e assoluto, che un asset con l'hash nel nome non ha. La favicon è `assets/icon-vector.svg`.
+- Senza movimenti in nessun mese la schermata del mese mostra, sopra il riepilogo, l'invito della demo: "Demo: i dati restano in questo browser e possono andare persi." e "Carica dati di esempio" (`DemoInvite` in `MonthScreen`, change `demo-release`). Chi apre il link vuole vedere cosa fa l'app e non sa che i dati di esempio sono in Backup. L'avviso sta accanto al pulsante e sparisce con il primo movimento: fisso toglierebbe spazio al riepilogo.
+- L'invito si riconosce con `!Capacitor.isNativePlatform()`, senza una build separata. Nell'APK non compare: chi installa l'app vuole inserire i suoi dati.
 - I dati stanno in IndexedDB nel browser del visitatore. Il browser può cancellarli: Safari lo fa dopo 7 giorni d'uso senza interazioni con il sito.
 
 ## Icona e splash screen
@@ -93,13 +104,13 @@ Il codice è organizzato per feature. Ogni feature ha una cartella in `src/featu
 
 - `month/`: vista del mese (`MonthScreen`), riepilogo "Quanto resta" (`MonthBudget`, con i calcoli di resti, stati e frazioni delle barre in `budget.ts`), spese per categoria (`CategoryBreakdown`, classifica e percentuali da `summary.ts`), barra del mese in basso (`MonthToolbar`), dialog "Vai al mese" (`MonthPickerDialog`, con le frazioni dei mini-grafici in `miniBar.ts`), righe rosse dello sforamento condivise dalle due barre (`stripes.ts`), calcoli del mese (`summary.ts`) e swipe per cambiare mese (`useMonthSwipe.ts`).
 - `transactions/`: form di inserimento e modifica (`TransactionForm`) e menu delle categorie (`CategorySelect`).
-- `backup/`: esportazione, ripristino e cancellazione dei movimenti (`BackupScreen`, `backup.ts`, `saveFile.ts`).
+- `backup/`: esportazione, ripristino, dati di esempio e cancellazione dei movimenti (`BackupScreen`, `backup.ts`, `saveFile.ts`).
 - `settings/`: indice delle impostazioni (`SettingsScreen`), preferenze (`PreferencesScreen`, con i modelli e i regolatori delle percentuali) e aspetto (`AppearanceScreen`, scelta del tema).
 
 Il codice usato da più feature resta fuori da `features/`:
 
 - `src/components/`: componenti di interfaccia generici, anche se oggi li usa una sola feature (per esempio `Tabs`, `DatePicker`, il campo Data del form, e `ToastActions`, azione e chiusura di un toast), e quelli usati da più feature, come la barra a tratti dei bucket con la sua legenda (`BucketBar`), che serve a "Vai al mese" e alle Preferenze.
-- `src/data/`: database (`db.ts`): modelli, tabelle e query (`transactionsInMonth`, `transactionsInYear`).
+- `src/data/`: database (`db.ts`): modelli, tabelle e query (`transactionsInMonth`, `transactionsInYear`); dati di esempio (`sampleData.ts`), usati da `backup` e `month`.
 - `src/lib/`: funzioni senza accesso ai dati: importi (`money.ts`), date, mesi e mese chiuso (`dates.ts`), riproduzione dei suoni (`sound.ts`), tema (`theme.ts`), tasto Indietro di Android (`backButton.ts`).
 - `src/config/`: categorie e bucket.
 
@@ -112,6 +123,14 @@ Il codice usato da più feature resta fuori da `features/`:
 - Il mese non è salvato: si ricava dalla data del movimento.
 - I risparmi non si registrano: si calcolano. Risparmio del mese = entrate − spese Necessità − spese Desideri. Il valore può essere negativo, quando le spese superano le entrate.
 - Le categorie di spesa appartengono solo a Necessità (`essentials`) o Desideri (`pleasure`).
+
+### Dati di esempio
+
+`sampleTransactions(today)` in `src/data/sampleData.ts` è una funzione pura che dà movimenti finti su sei mesi, fino a quello corrente e senza date future (change `demo-release`, 0.8.0). Un mese ha i Desideri oltre il budget, uno le Necessità oltre il budget e uno non ha entrate, così ogni stato si vede.
+
+- `loadSampleData` sostituisce i movimenti in un'unica transazione e non li aggiunge: mescolati ai dati veri non si potrebbero più separare. Percentuali, suoni e tema restano.
+- Da Backup, con movimenti presenti, serve una conferma con il conteggio di ciò che si perde; senza movimenti si caricano subito. Dopo il caricamento l'app mostra il mese corrente.
+- Dall'invito della demo web (vedi "Pubblicazione web") il focus va alla tab scelta, perché il pulsante toccato non c'è più. Il toast "Movimento eliminato", se è aperto, si chiude: "Annulla" aggiungerebbe un movimento vero a quelli finti.
 
 ## Categorie
 
@@ -180,7 +199,7 @@ Il riepilogo del mese risponde a una domanda: quanto posso ancora spendere? Dall
 - Titoli in Space Mono, testi in Work Sans.
 - Con una sola tinta non si può affidare lo stato al colore. Ogni bucket oltre il budget ha un testo ("oltre il budget") e un'icona, oltre alle righe diagonali e al numero rosso.
 - Colori delle barre del mese: riempimento `--color-primary` (`#5C3A21`) per Necessità e `--color-chart-soft` (`#B07C52`) per Desideri; bordo della barra `--color-border` (`#857768`); tacca nel colore del testo `#1F1A16` con un alone di 1 px nel colore dello sfondo (`--color-bar-gap`); parte oltre il budget a righe diagonali `--color-bar-negative` (`#991B1B`) e `--color-bar-stripe` (`#FEF2F2`), rosso Errore e la sua tinta 50. I token `--color-bar-fill` e `--color-bar-box` sono stati tolti con `budget-left`. `#B07C52` non va schiarito: sotto 3:1 non supera WCAG 1.4.11.
-- Il rosso Errore ha altri due usi oltre ai messaggi, entrambi per un pericolo vero. Il primo sono gli stati negativi del riepilogo del mese: la parte delle barre oltre il budget, il numero dell'eccesso e le icone di avviso (bucket oltre il budget, Risparmio sotto l'obiettivo). Il secondo sono le azioni distruttive: "Elimina" nel form del movimento è un pulsante con bordo e testo `#991B1B` e `TrashIcon`, non pieno perché l'azione principale della schermata resta "Salva"; il pulsante di conferma di `ConfirmDialog` ("Elimina", "Ripristina", "Esporta e cancella", "Cancella senza backup") è pieno `#991B1B` con testo bianco; "Esporta e cancella" e "Cancella senza backup" nella pagina Backup hanno il bordo rosso, senza icona. Contrasto 8,31:1 in tutti e due i casi. Il colore non è l'unico segnale: etichetta, icona e dialog di conferma dicono già l'azione. Le classi sono `destructiveOutlineButtonClass` e `destructiveButtonClass` in `src/components/styles.ts`, accanto a `primaryButtonClass` e `secondaryButtonClass`.
+- Il rosso Errore ha altri due usi oltre ai messaggi, entrambi per un pericolo vero. Il primo sono gli stati negativi del riepilogo del mese: la parte delle barre oltre il budget, il numero dell'eccesso e le icone di avviso (bucket oltre il budget, Risparmio sotto l'obiettivo). Il secondo sono le azioni distruttive: "Elimina" nel form del movimento è un pulsante con bordo e testo `#991B1B` e `TrashIcon`, non pieno perché l'azione principale della schermata resta "Salva"; il pulsante di conferma di `ConfirmDialog` ("Elimina", "Ripristina", "Sostituisci", "Esporta e cancella", "Cancella senza backup") è pieno `#991B1B` con testo bianco; "Esporta e cancella" e "Cancella senza backup" nella pagina Backup hanno il bordo rosso, senza icona. Contrasto 8,31:1 in tutti e due i casi. Il colore non è l'unico segnale: etichetta, icona e dialog di conferma dicono già l'azione. Le classi sono `destructiveOutlineButtonClass` e `destructiveButtonClass` in `src/components/styles.ts`, accanto a `primaryButtonClass` e `secondaryButtonClass`.
 - `ConfirmDialog` ha un testo facoltativo sotto il titolo, `description`, collegato con `aria-describedby` (change `reset-data`, 0.8.0). Ha sempre due soli pulsanti, conferma e "Annulla", con il focus su "Annulla". Durante l'azione sono disattivati tutti e due: chiudere il dialog non fermerebbe l'azione. Se un'azione ha più varianti, ognuna ha il suo pulsante nella pagina e la sua conferma: un dialog con "Esporta e cancella" e "Cancella senza backup" vicini, provato sul telefono, ha portato a un tocco sbagliato che cancellava senza rimedio.
 - Dialog modali (`ConfirmDialog` e "Vai al mese", costruiti su `ModalDialog`): larghi al massimo 24rem, con almeno 24 px liberi per lato sugli schermi stretti. Margine e padding (24 px) sono in px e non in `rem`: con il carattere al 200% lo spazio resta al contenuto, e in "Vai al mese" icone e testi non escono dalle celle. La classe comune è `dialogClass` in `src/components/styles.ts`.
 - Pulsanti disattivati, come in Material 3 con il colore del testo `#1F1A16` al posto di *on-surface*: i pulsanti pieni (primario e distruttivo) hanno sfondo al 12% e testo al 38%; quelli con bordo (secondario e distruttivo con bordo) hanno bordo al 12% e testo al 38%, con lo sfondo invariato. Il grigio toglie anche il colore dell'azione: un pulsante che non si può usare non segnala più un pericolo. WCAG 1.4.3 e 1.4.11 escludono i componenti inattivi dai requisiti di contrasto, e TalkBack annuncia lo stato grazie all'attributo `disabled` nativo. Scartato `opacity-50`: lascia visibile il rosso e su sfondi diversi dal bianco produce colori fuori dalla palette.

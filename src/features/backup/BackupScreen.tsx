@@ -5,6 +5,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import ErrorMessage from '@/components/ErrorMessage'
 import ScreenHeader from '@/components/ScreenHeader'
 import { destructiveOutlineButtonClass, secondaryButtonClass } from '@/components/styles'
+import { loadSampleData } from '@/data/sampleData'
 import {
   type Backup,
   clearTransactions,
@@ -20,11 +21,13 @@ interface Props {
   onRestored: () => void
   /** Movimenti cancellati. */
   onCleared: () => void
+  /** Dati di esempio caricati. */
+  onSampleLoaded: () => void
   onBack: () => void
 }
 
-/** Esporta e importa tutti i dati in un file JSON e cancella i movimenti (spec backup). */
-export default function BackupScreen({ onRestored, onCleared, onBack }: Props) {
+/** Esporta e importa tutti i dati in un file JSON, carica i dati di esempio e cancella i movimenti (spec backup). */
+export default function BackupScreen({ onRestored, onCleared, onSampleLoaded, onBack }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const importRef = useRef<HTMLButtonElement>(null)
   // Backup letto dal file e in attesa di conferma
@@ -36,6 +39,11 @@ export default function BackupScreen({ onRestored, onCleared, onBack }: Props) {
   const [count, setCount] = useState<{ transactions: number; months: number }>()
   // Conferma di cancellazione aperta: con o senza backup
   const [clearing, setClearing] = useState<'export' | 'direct' | null>(null)
+
+  const sampleRef = useRef<HTMLButtonElement>(null)
+  const [confirmingSample, setConfirmingSample] = useState(false)
+  // Tocco in corso: senza, un doppio tocco caricherebbe i dati e tornerebbe al mese due volte
+  const samplePending = useRef(false)
 
   useEffect(() => {
     countTransactions().then(setCount)
@@ -115,6 +123,29 @@ export default function BackupScreen({ onRestored, onCleared, onBack }: Props) {
     else setClearing(null) // senza il backup non si cancella nulla
   }
 
+  /** Con movimenti presenti chiede conferma, senza carica subito: non c'è nulla da sostituire. */
+  async function askSample() {
+    if (samplePending.current) return
+    samplePending.current = true
+    const current = await countTransactions()
+    setCount(current)
+    if (current.transactions > 0) setConfirmingSample(true)
+    else await loadSample()
+    samplePending.current = false
+  }
+
+  async function loadSample() {
+    try {
+      await loadSampleData()
+    } catch {
+      toast.error('Caricamento non riuscito. I movimenti non sono stati modificati.')
+      setConfirmingSample(false) // chiude la conferma
+      return
+    }
+    toast.success('Dati di esempio caricati')
+    onSampleLoaded()
+  }
+
   async function chooseFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = '' // così si può scegliere di nuovo lo stesso file
@@ -166,6 +197,15 @@ export default function BackupScreen({ onRestored, onCleared, onBack }: Props) {
           Il file scelto non è un backup di Kokufin valido. I dati non sono stati modificati.
         </ErrorMessage>
       )}
+      <section aria-labelledby="sample-title" className="flex flex-col items-start gap-2 border-t border-separator pt-6">
+        <h2 id="sample-title" className="font-heading text-xl font-bold">
+          Dati di esempio
+        </h2>
+        <p>Carica movimenti finti su sei mesi, per provare l'app. Prendono il posto dei movimenti attuali.</p>
+        <button ref={sampleRef} type="button" onClick={askSample} className={secondaryButtonClass}>
+          Carica dati di esempio
+        </button>
+      </section>
       <section aria-labelledby="clear-title" className="flex flex-col gap-2 border-t border-separator pt-6">
         <h2 id="clear-title" className="font-heading text-xl font-bold">
           Cancella i movimenti
@@ -195,6 +235,15 @@ export default function BackupScreen({ onRestored, onCleared, onBack }: Props) {
         onConfirm={restore}
         onClose={() => setPending(null)}
         returnFocusRef={importRef}
+      />
+      <ConfirmDialog
+        open={confirmingSample}
+        title="Sostituire i movimenti con quelli di esempio?"
+        description={count && `Perderai ${countLabel(count)}, se non hai un backup. Percentuali e suoni restano.`}
+        confirmLabel="Sostituisci"
+        onConfirm={loadSample}
+        onClose={() => setConfirmingSample(false)}
+        returnFocusRef={sampleRef}
       />
       <ConfirmDialog
         open={clearing === 'export'}

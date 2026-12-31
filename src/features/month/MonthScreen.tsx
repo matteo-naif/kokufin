@@ -1,9 +1,13 @@
+import { Capacitor } from '@capacitor/core'
 import { CaretRightIcon, GearIcon } from '@phosphor-icons/react'
 import { type RefObject, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import CategoryIcon from '@/components/CategoryIcon'
+import { secondaryButtonClass } from '@/components/styles'
 import Tabs from '@/components/Tabs'
 import { CATEGORY_NAME } from '@/config/categories'
-import { DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
+import { db, DEFAULT_SETTINGS, getSettings, type Settings, type Transaction, transactionsInMonth } from '@/data/db'
+import { loadSampleData } from '@/data/sampleData'
 import CategoryBreakdown from '@/features/month/CategoryBreakdown'
 import MonthBudget from '@/features/month/MonthBudget'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
@@ -24,7 +28,8 @@ interface Props {
   onOpen: (tx?: Transaction) => void // senza argomento = nuovo movimento
   onSettings: () => void
   onAddIncome: () => void // dal riepilogo di un mese senza entrate
-  revision: number // cresce quando i movimenti cambiano mentre la vista è aperta ("Annulla" del toast): i dati si rileggono
+  onSampleLoaded: () => void // dati di esempio caricati dall'invito della demo web
+  revision: number // cresce quando i movimenti cambiano mentre la vista è aperta ("Annulla" del toast, dati di esempio): i dati si rileggono
   tabRef: RefObject<HTMLButtonElement | null> // tab scelta, dove App riporta il focus
 }
 
@@ -38,18 +43,19 @@ export default function MonthScreen({
   onOpen,
   onSettings,
   onAddIncome,
+  onSampleLoaded,
   revision,
   tabRef,
 }: Props) {
-  const [data, setData] = useState<{ month: string; txs: Transaction[]; settings: Settings } | null>(null)
+  const [data, setData] = useState<{ month: string; txs: Transaction[]; total: number; settings: Settings } | null>(null)
   const calendarRef = useRef<HTMLButtonElement>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const pinned = usePinned()
 
   useEffect(() => {
     let current = true // ignora risposte arrivate dopo un cambio di mese
-    Promise.all([transactionsInMonth(month), getSettings()]).then(([txs, settings]) => {
-      if (current) setData({ month, txs, settings })
+    Promise.all([transactionsInMonth(month), db.transactions.count(), getSettings()]).then(([txs, total, settings]) => {
+      if (current) setData({ month, txs, total, settings })
     })
     return () => {
       current = false
@@ -103,6 +109,8 @@ export default function MonthScreen({
 
         {/* Riepilogo sempre visibile: risponde alla domanda principale, qualunque tab sia scelto */}
         <div style={swipe.style} className="flex flex-col gap-6">
+          {/* Solo nella demo web e senza movimenti in nessun mese: chi apre il link vede subito cosa fa l'app */}
+          {loaded && data.total === 0 && !Capacitor.isNativePlatform() && <DemoInvite onLoaded={onSampleLoaded} />}
           {loaded && (
             <MonthBudget txs={txs} pct={settings.idealPct} closed={isMonthClosed(month)} onAddIncome={onAddIncome} />
           )}
@@ -202,6 +210,36 @@ export default function MonthScreen({
         returnFocusRef={calendarRef}
       />
     </>
+  )
+}
+
+/** Invito della demo web: avviso sui dati e caricamento dei dati di esempio, senza conferma perché non c'è nulla da sostituire. */
+function DemoInvite({ onLoaded }: { onLoaded: () => void }) {
+  // Tocco in corso: senza, un doppio tocco caricherebbe i dati due volte.
+  // Dopo il caricamento resta vero: l'invito sparisce appena i dati si rileggono
+  const pending = useRef(false)
+
+  async function load() {
+    if (pending.current) return
+    pending.current = true
+    try {
+      await loadSampleData()
+    } catch {
+      pending.current = false
+      toast.error('Caricamento non riuscito. Riprova.')
+      return
+    }
+    toast.success('Dati di esempio caricati')
+    onLoaded()
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-field bg-surface p-4">
+      <p>Demo: i dati restano in questo browser e possono andare persi.</p>
+      <button type="button" onClick={load} className={`${secondaryButtonClass} bg-bg`}>
+        Carica dati di esempio
+      </button>
+    </div>
   )
 }
 

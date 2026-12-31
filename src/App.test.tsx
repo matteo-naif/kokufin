@@ -235,6 +235,62 @@ describe('App: navigazione', () => {
   })
 })
 
+describe('App: dati di esempio', () => {
+  const LOAD = 'Carica dati di esempio'
+
+  // Spec monthly-overview, scenario "Caricamento dei dati"
+  it("dall'invito della demo mostra il mese corrente con i dati, il toast e il focus sulla tab scelta", async () => {
+    const user = await start()
+    await goToOctober(user)
+    await user.click(screen.getByRole('tab', { name: 'Categorie' }))
+    await user.click(await screen.findByRole('button', { name: LOAD }))
+
+    expect(await screen.findByText('Dati di esempio caricati')).toBeTruthy()
+    await waitFor(() => expect(h1()).toBe('Novembre 2026'))
+    expect(await screen.findByRole('heading', { name: /^Hai speso/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: LOAD })).toBeNull()
+    expect(screen.queryByText(/^Demo:/)).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Categorie', selected: true }))
+  })
+
+  it("dall'invito, nel mese corrente, i dati si rileggono", async () => {
+    const user = await start()
+    await user.click(await screen.findByRole('button', { name: LOAD }))
+    expect(await screen.findByRole('button', { name: /^Stipendio/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: LOAD })).toBeNull()
+  })
+
+  it('caricarli dopo aver eliminato l\'ultimo movimento chiude il toast con "Annulla"', async () => {
+    await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries', note: 'mio' })
+    const user = await start()
+    await user.click(await screen.findByRole('button', { name: /mio/ }))
+    await user.click(await screen.findByRole('button', { name: 'Elimina' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+    await screen.findByText('Movimento eliminato')
+    await user.click(await screen.findByRole('button', { name: LOAD }))
+
+    await screen.findByText('Dati di esempio caricati')
+    await waitFor(() => expect(screen.queryByText('Movimento eliminato')).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole('tab', { selected: true }))
+  })
+
+  // Spec backup, scenario "Dopo il caricamento"
+  it('da Backup torna al mese corrente con i dati e il toast', async () => {
+    await db.transactions.add({ date: '2026-10-03', amountCents: 4590, kind: 'expense', categoryId: 'restaurants' })
+    const user = await start()
+    await goToOctober(user)
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
+    await user.click(await screen.findByRole('link', { name: 'Backup' }))
+    await user.click(await screen.findByRole('button', { name: LOAD }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sostituisci' }))
+
+    await waitFor(() => expect(h1()).toBe('Novembre 2026'))
+    expect(location.hash).toBe('#/')
+    expect(await screen.findByText('Dati di esempio caricati')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Stipendio/ })).toBeTruthy()
+  })
+})
+
 // Spec transactions, "Modificare ed eliminare", e user-messages, "Toast con un'azione"
 describe('App: cancellare tutti i movimenti', () => {
   // Spec backup, scenari "Senza backup" e "Impostazioni conservate"

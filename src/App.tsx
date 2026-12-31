@@ -51,7 +51,7 @@ function Views() {
   // Mese e tab scelti restano gli stessi quando si torna da una vista secondaria
   const [month, setMonth] = useState(() => monthOf(today()))
   const [tab, setTab] = useState<MonthTab>('transactions')
-  // Cresce dopo "Annulla": la schermata del mese, già aperta, rilegge i movimenti
+  // Cresce dopo "Annulla" e dopo i dati di esempio: la schermata del mese, già aperta, rilegge i movimenti
   const [revision, setRevision] = useState(0)
   const tabRef = useRef<HTMLButtonElement>(null)
   const focusTab = () => tabRef.current?.focus({ preventScroll: true })
@@ -120,6 +120,13 @@ function Views() {
     setTab('transactions')
     toMonth()
   }
+  // Dati di esempio dall'invito della demo: il pulsante toccato sparisce, il focus va alla tab scelta.
+  // changeMonth chiude anche il toast "Movimento eliminato": "Annulla" aggiungerebbe un movimento vero a quelli finti
+  const onSampleLoaded = () => {
+    changeMonth(monthOf(today()))
+    setRevision((r) => r + 1)
+    focusTab()
+  }
   // Freccia indietro: come il tasto Indietro. Se la vista è stata aperta direttamente
   // dall'indirizzo si sostituisce la voce con la vista madre.
   const up = (parent: string) => (navState() ? history.back() : navigate(parent, { replace: true }))
@@ -135,6 +142,7 @@ function Views() {
           onOpen={(tx) => open(tx ? `/transactions/${tx.id}` : '/transactions/new')}
           onSettings={() => open('/settings')}
           onAddIncome={() => open('/transactions/new', 'income')}
+          onSampleLoaded={onSampleLoaded}
           revision={revision}
           tabRef={tabRef}
         />
@@ -155,7 +163,15 @@ function Views() {
         <AppearanceScreen onBack={() => up('/settings')} />
       </Route>
       <Route path="/settings/backup">
-        <BackupScreen onRestored={toMonth} onCleared={onCleared} onBack={() => up('/settings')} />
+        <BackupScreen
+          onRestored={toMonth}
+          onCleared={onCleared}
+          onSampleLoaded={() => {
+            setMonth(monthOf(today()))
+            toMonth()
+          }}
+          onBack={() => up('/settings')}
+        />
       </Route>
       <Route>
         <Redirect to="/" replace />
