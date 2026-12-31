@@ -37,7 +37,7 @@ Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietr
 - **THEN** l'app si chiude, come ogni app Android dalla schermata principale
 
 #### Scenario: Ritorno dopo Salva, Elimina o ripristino
-- **WHEN** l'utente salva o elimina un movimento, salva le preferenze o conferma il ripristino di un backup
+- **WHEN** l'utente salva o elimina un movimento o conferma il ripristino di un backup
 - **THEN** l'app torna alla schermata del mese, con lo stesso mese e la stessa tab di prima, togliendo dalla cronologia le viste aperte dopo il mese, così un Indietro successivo non le riapre
 
 #### Scenario: Indietro con un dialog aperto
@@ -53,11 +53,11 @@ Il sistema SHALL riportare alla vista da cui si è arrivati con il tasto Indietr
 - **THEN** il focus va una sola volta su "Annulla", senza passare dal pulsante dell'azione
 
 ### Requirement: Freccia indietro
-Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del movimento, indice delle impostazioni, Preferenze, Aspetto, Backup) un pulsante con la freccia indietro, accanto al titolo. Il pulsante fa come il tasto Indietro ed è l'unico modo visibile per uscire senza salvare: i form non hanno un pulsante Annulla.
+Il sistema SHALL mostrare nell'intestazione di ogni vista secondaria (form del movimento, indice delle impostazioni, Preferenze, Aspetto, Backup) un pulsante con la freccia indietro, accanto al titolo. Il pulsante fa come il tasto Indietro e nel form del movimento è l'unico modo visibile per uscire senza salvare: non c'è un pulsante Annulla.
 
 #### Scenario: Tocco della freccia
 - **WHEN** l'utente tocca la freccia indietro
-- **THEN** l'app torna alla vista da cui era arrivato, come con il tasto Indietro, senza salvare le modifiche e togliendo la vista dalla cronologia
+- **THEN** l'app torna alla vista da cui era arrivato, come con il tasto Indietro, senza salvare le modifiche del form e togliendo la vista dalla cronologia
 
 #### Scenario: Vista aperta direttamente dall'indirizzo
 - **WHEN** la vista è stata aperta direttamente dal suo indirizzo e l'utente tocca la freccia

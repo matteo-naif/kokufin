@@ -45,7 +45,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Fatto |
 | 10 | `demo-release` | Dati di esempio in Backup e, solo nella demo web vuota, nella schermata del mese; APK allegato alle GitHub Releases, README | Fatto |
 | 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Fatto |
-| 12 | `instant-preferences` | Preferenze salvate al tocco, senza "Salva", come "Aspetto"; requisito dei suoni accorciato | Da fare |
+| 12 | `instant-preferences` | Preferenze salvate al tocco, senza "Salva", come "Aspetto"; requisito dei suoni accorciato | Fatto |
 
 ### Decisioni precedenti che cambiano
 
