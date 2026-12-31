@@ -21,4 +21,5 @@ Nessuna.
 
 ## Impact
 
-- `src/components/ConfirmDialog.tsx`, `src/features/month/MonthPickerDialog.tsx`, `openspec/design.md`.
+- Nuovo `src/components/ModalDialog.tsx`, su Base UI (già tra le dipendenze); lo usano `src/components/ConfirmDialog.tsx` e `src/features/month/MonthPickerDialog.tsx`.
+- `src/lib/backButton.ts`, `src/components/styles.ts`, i test dei dialog, `openspec/design.md`.

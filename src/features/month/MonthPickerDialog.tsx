@@ -1,7 +1,8 @@
 import { CaretLeftIcon, CaretRightIcon, WarningIcon } from '@phosphor-icons/react'
-import { type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import BucketBar, { BucketBarLegend } from '@/components/BucketBar'
-import { dialogClass, secondaryButtonClass } from '@/components/styles'
+import ModalDialog from '@/components/ModalDialog'
+import { secondaryButtonClass } from '@/components/styles'
 import { BUCKETS, type Bucket, type SpendingBucket } from '@/config/categories'
 import { type Transaction, transactionsInYear } from '@/data/db'
 import { budgetRows, type SavingsStatus, type SpendingRow } from '@/features/month/budget'
@@ -97,12 +98,10 @@ function Bar({ bar }: { bar: MiniBar }) {
 
 /**
  * Dialog "Vai al mese": anno con le frecce e i 12 mesi in tre colonne. Il focus entra sul mese
- * mostrato, resta nel dialog (showModal) e torna su returnFocusRef alla chiusura, con o senza scelta.
+ * mostrato, resta nel dialog e torna su returnFocusRef alla chiusura, con o senza scelta.
  */
 export default function MonthPickerDialog({ open, month, pct, onSelect, onClose, returnFocusRef }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
-  const titleId = useId()
   const shownYear = Number(month.slice(0, 4))
   const [year, setYear] = useState(shownYear)
   // Testo della regione live: vuoto all'apertura, così l'anno si annuncia solo quando cambia con le frecce
@@ -144,35 +143,19 @@ export default function MonthPickerDialog({ open, month, pct, onSelect, onClose,
     setAnnounced(String(next))
   }
 
-  useEffect(() => {
-    if (!open) {
-      if (dialogRef.current!.open) dialogRef.current!.close()
-      return
-    }
-    if (dialogRef.current!.open) return // StrictMode esegue l'effetto due volte
-    // Focus sul mese evidenziato, o sul primo se l'anno non lo contiene. Con autofocus ci pensa showModal:
-    // un solo spostamento del focus. Un focus() dopo showModal lo sposterebbe due volte, e TalkBack
-    // rileggerebbe il dialog a ogni spostamento
-    const grid = gridRef.current!
-    grid.querySelector('[autofocus]')?.removeAttribute('autofocus')
-    ;(grid.querySelector('[aria-current]') ?? grid.querySelector('button'))!.setAttribute('autofocus', '')
-    dialogRef.current!.showModal()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onClose={() => {
-        onClose()
-        returnFocusRef.current?.focus()
-      }}
-      className={`w-full ${dialogClass}`}
+    <ModalDialog
+      open={open}
+      title="Vai al mese"
+      onClose={onClose}
+      // Il mese evidenziato, o il primo se l'anno non lo contiene
+      initialFocus={() =>
+        gridRef.current!.querySelector<HTMLElement>('[aria-current]') ?? gridRef.current!.querySelector('button')
+      }
+      returnFocusRef={returnFocusRef}
+      className="w-full"
     >
-      <h2 id={titleId} className="mb-4 text-xl font-bold">
-        Vai al mese
-      </h2>
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="my-4 flex items-center justify-between gap-2">
         <button type="button" aria-label={`Mostra il ${year - 1}`} onClick={() => showYear(year - 1)} className={iconButton}>
           <CaretLeftIcon />
         </button>
@@ -199,7 +182,7 @@ export default function MonthPickerDialog({ open, month, pct, onSelect, onClose,
               aria-current={current ? 'true' : undefined}
               onClick={() => {
                 onSelect(value)
-                dialogRef.current!.close()
+                onClose()
               }}
               className={current ? currentCellClass : otherCellClass}
             >
@@ -217,9 +200,9 @@ export default function MonthPickerDialog({ open, month, pct, onSelect, onClose,
       <div className="mb-6">
         <BucketBarLegend surface="dialog" />
       </div>
-      <button type="button" onClick={() => dialogRef.current!.close()} className={secondaryButtonClass}>
+      <button type="button" onClick={onClose} className={secondaryButtonClass}>
         Annulla
       </button>
-    </dialog>
+    </ModalDialog>
   )
 }

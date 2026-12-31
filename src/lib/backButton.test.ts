@@ -12,32 +12,14 @@ afterEach(() => {
 })
 
 describe('handleBackButton', () => {
-  it('con un dialog aperto chiude solo il dialog', () => {
-    const dialog = document.createElement('dialog')
-    dialog.open = true
-    dialog.close = vi.fn()
-    document.body.append(dialog)
-    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
-
-    handleBackButton(true)
-    handleBackButton(false)
-
-    expect(dialog.close).toHaveBeenCalledTimes(2)
-    expect(back).not.toHaveBeenCalled()
-    expect(CapacitorApp.exitApp).not.toHaveBeenCalled()
-  })
-
-  it('con la lista di un select aperta la chiude con Esc, prima del dialog e senza tornare indietro', () => {
-    const dialog = document.createElement('dialog')
-    dialog.open = true
-    dialog.close = vi.fn()
+  it('con la lista di un select aperta la chiude con Esc, senza tornare indietro', () => {
     const list = document.createElement('div')
     list.setAttribute('role', 'listbox')
     list.setAttribute('data-open', '')
     const option = document.createElement('div')
     option.tabIndex = -1
     list.append(option)
-    document.body.append(dialog, list)
+    document.body.append(list)
     option.focus()
     const keys: string[] = []
     document.addEventListener('keydown', (e) => keys.push(e.key), { once: true })
@@ -46,7 +28,6 @@ describe('handleBackButton', () => {
     handleBackButton(true)
 
     expect(keys).toEqual(['Escape'])
-    expect(dialog.close).not.toHaveBeenCalled()
     expect(back).not.toHaveBeenCalled()
     expect(CapacitorApp.exitApp).not.toHaveBeenCalled()
   })
@@ -64,8 +45,8 @@ describe('handleBackButton', () => {
     expect(back).toHaveBeenCalledOnce()
   })
 
-  it('con il calendario di un popover aperto lo chiude con Esc, senza tornare indietro', () => {
-    // Il popup del Popover di Base UI è un div con role="dialog", non un <dialog>
+  it('con un dialog o il calendario aperto lo chiude con Esc, senza tornare indietro', () => {
+    // I popup di Dialog e Popover di Base UI sono div con role="dialog"
     const popup = document.createElement('div')
     popup.setAttribute('role', 'dialog')
     popup.setAttribute('data-open', '')

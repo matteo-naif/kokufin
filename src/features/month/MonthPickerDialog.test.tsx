@@ -10,18 +10,6 @@ import { db, type Transaction } from '@/data/db'
 import MonthPickerDialog from '@/features/month/MonthPickerDialog'
 import { axeViolations } from '@/lib/axe'
 
-// jsdom non implementa <dialog>: stub minimo, come nei test del form
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true
-    // Come il browser: focus sull'elemento con autofocus, altrimenti sul primo pulsante
-    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false
-    this.dispatchEvent(new Event('close'))
-  }
-})
 afterEach(cleanup)
 
 beforeAll(() => {
@@ -64,6 +52,7 @@ async function setup(pct = PCT) {
   render(<Harness onSelect={onSelect} pct={pct} />, { wrapper: IconProvider })
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Apri' }))
+  await screen.findByRole('dialog') // il ruolo arriva poco dopo l'apertura (ModalDialog)
   return { user, onSelect, dialog: () => screen.getByRole('dialog', { name: 'Vai al mese' }) }
 }
 
@@ -120,16 +109,8 @@ describe('MonthPickerDialog', () => {
     expect(live().textContent).toBe('2025')
     await user.click(within(dialog()).getByRole('button', { name: 'Annulla' }))
     await user.click(screen.getByRole('button', { name: 'Apri' }))
+    await screen.findByRole('dialog')
     expect(live().textContent).toBe('')
-  })
-
-  it('il focus si sposta una volta sola, con autofocus su un solo mese', async () => {
-    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
-    const { dialog } = await setup()
-    // focus del pulsante Apri (click) escluso: conta solo dentro il dialog
-    expect(focus.mock.contexts.filter((el) => dialog().contains(el as Node))).toHaveLength(1)
-    expect(dialog().querySelectorAll('[autofocus]')).toHaveLength(1)
-    focus.mockRestore()
   })
 
   it('il tocco su un mese lo sceglie, chiude e riporta il focus', async () => {
@@ -138,7 +119,7 @@ describe('MonthPickerDialog', () => {
     await user.click(screen.getByRole('button', { name: /^Giugno 2025\b/ }))
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('2025-06')
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri' })))
   })
 
   it('"Annulla" chiude senza scegliere e riporta il focus', async () => {
@@ -146,14 +127,14 @@ describe('MonthPickerDialog', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Annulla' }))
     expect(onSelect).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri' })))
   })
 
-  // Esc e tasto Indietro chiudono il dialog nativo con close(): lo stub lo riproduce
-  it('la chiusura nativa (Esc, Indietro) non sceglie nessun mese', async () => {
-    const { onSelect, dialog } = await setup()
-    ;(dialog() as HTMLDialogElement).close()
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  // Il tasto Indietro manda un Esc (backButton.ts)
+  it('Esc chiude senza scegliere nessun mese', async () => {
+    const { user, onSelect } = await setup()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(onSelect).not.toHaveBeenCalled()
   })
 
@@ -162,6 +143,7 @@ describe('MonthPickerDialog', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Mostra il 2025' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Annulla' }))
     await user.click(screen.getByRole('button', { name: 'Apri' }))
+    await screen.findByRole('dialog')
     expect(within(dialog()).getByText('2026')).toBeTruthy()
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Novembre 2026\b/)
   })
