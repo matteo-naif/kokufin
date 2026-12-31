@@ -17,18 +17,6 @@ import { playSound } from '@/lib/sound'
 // jsdom non riproduce audio: si controlla solo quale suono parte
 vi.mock('@/lib/sound', () => ({ playSound: vi.fn() }))
 
-// jsdom non implementa <dialog>: stub minimo
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true
-    // Come il browser: focus sull'elemento con autofocus, altrimenti sul primo pulsante
-    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false
-    this.dispatchEvent(new Event('close'))
-  }
-})
 
 // Data fissa: il toast dipende dal mese chiuso. Solo Date: timer veri per Dexie e user-event
 beforeAll(() => vi.useFakeTimers({ toFake: ['Date'] }))
@@ -118,6 +106,7 @@ describe('TransactionForm', () => {
     const { user } = setup((await db.transactions.get(id))!)
     expect(await axeViolations()).toEqual([])
     await user.click(screen.getByRole('button', { name: 'Elimina' }))
+    await screen.findByRole('dialog')
     expect(await axeViolations()).toEqual([])
   })
 
@@ -394,16 +383,16 @@ describe('TransactionForm', () => {
 
     const deleteButton = screen.getByRole('button', { name: 'Elimina' })
     await user.click(deleteButton)
-    const dialog = screen.getByRole('dialog', { name: 'Eliminare questo movimento?' })
+    const dialog = await screen.findByRole('dialog', { name: 'Eliminare questo movimento?' })
     expect(dialog.contains(document.activeElement)).toBe(true)
 
     await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
-    expect(document.activeElement).toBe(deleteButton)
+    await vi.waitFor(() => expect(document.activeElement).toBe(deleteButton))
     expect(await db.transactions.count()).toBe(1)
     expect(screen.queryByText('Movimento eliminato')).toBeNull()
 
     await user.click(deleteButton)
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
     // Il toast con "Annulla" lo mostra App (App.test.tsx)
     await vi.waitFor(() => expect(onDeleted).toHaveBeenCalledWith(tx))
     expect(onDone).not.toHaveBeenCalled()
@@ -453,7 +442,7 @@ describe('TransactionForm', () => {
     const id = await db.transactions.add({ date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries' })
     const { user, onDeleted } = setup((await db.transactions.get(id))!)
     await user.click(screen.getByRole('button', { name: 'Elimina' }))
-    await user.dblClick(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+    await user.dblClick(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
 
     await vi.waitFor(() => expect(onDeleted).toHaveBeenCalled())
     expect(onDeleted).toHaveBeenCalledTimes(1)
@@ -486,7 +475,7 @@ describe('TransactionForm', () => {
       const { user } = setup((await db.transactions.get(id))!)
       await user.click(screen.getByRole('button', { name: 'Elimina' }))
       expect(playSound).not.toHaveBeenCalled()
-      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
       await vi.waitFor(() => expect(playSound).toHaveBeenCalledExactlyOnceWith('delete'))
     })
 
@@ -500,7 +489,7 @@ describe('TransactionForm', () => {
       const id = (await db.transactions.toCollection().first())!.id
       const deleting = setup((await db.transactions.get(id))!)
       await deleting.user.click(screen.getByRole('button', { name: 'Elimina' }))
-      await deleting.user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+      await deleting.user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
       await vi.waitFor(() => expect(deleting.onDeleted).toHaveBeenCalled())
       // La lettura delle impostazioni non blocca l'azione: si attende che sia finita
       await db.settings.get('default')

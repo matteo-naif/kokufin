@@ -21,18 +21,6 @@ beforeAll(() => {
 })
 afterAll(() => vi.useRealTimers())
 
-// jsdom non implementa <dialog>: stub minimo, come nei test del form
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true
-    // Come il browser: focus sull'elemento con autofocus, altrimenti sul primo pulsante
-    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false
-    this.dispatchEvent(new Event('close'))
-  }
-})
 
 // jsdom non ha matchMedia: di default nessuna riduzione delle animazioni
 let reducedMotion = false
@@ -117,7 +105,7 @@ const next = () => screen.getAllByRole('button', { name: /^Vai a / })[1]
 /** Cambio di mese con il dialog "Vai al mese": calendario, frecce dell'anno fino all'anno giusto, mese. */
 async function pick(user: ReturnType<typeof userEvent.setup>, label: string) {
   await user.click(calendar())
-  const dialog = screen.getByRole('dialog', { name: 'Vai al mese' })
+  const dialog = await screen.findByRole('dialog', { name: 'Vai al mese' })
   const target = Number(label.slice(-4))
   for (;;) {
     const year = Number(within(dialog).getByText(/^\d{4}$/, { selector: 'p:not([aria-live])' }).textContent)
@@ -527,7 +515,7 @@ describe('MonthScreen', () => {
     it('calendario, anno precedente e giugno portano a giugno 2025, con il focus di ritorno sul calendario', async () => {
       const user = await setup()
       await user.click(calendar())
-      const dialog = screen.getByRole('dialog', { name: 'Vai al mese' })
+      const dialog = await screen.findByRole('dialog', { name: 'Vai al mese' })
       await user.click(within(dialog).getByRole('button', { name: 'Mostra il 2025' }))
       await user.click(within(dialog).getByRole('button', { name: /^Giugno 2025\b/ }))
       expect(title()).toBe('Giugno 2025')
@@ -538,8 +526,8 @@ describe('MonthScreen', () => {
     it('"Annulla" chiude senza cambiare mese', async () => {
       const user = await setup()
       await user.click(calendar())
-      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mostra il 2025' }))
-      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annulla' }))
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mostra il 2025' }))
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Annulla' }))
       expect(title()).toBe('Novembre 2026')
       expect(document.activeElement).toBe(calendar())
     })
@@ -547,7 +535,7 @@ describe('MonthScreen', () => {
     it('uno swipe sul dialog aperto non cambia mese', async () => {
       const user = await setup()
       await user.click(calendar())
-      const dialog = screen.getByRole('dialog')
+      const dialog = await screen.findByRole('dialog')
       const at = (x: number) => ({ pointerId: 1, pointerType: 'touch', clientX: x, clientY: 300 })
       Object.defineProperty(screen.getByRole('main'), 'offsetWidth', { value: 400, configurable: true })
       fireEvent.pointerDown(dialog, at(300))
@@ -579,6 +567,7 @@ describe('MonthScreen', () => {
     it('nessuna violazione axe con il dialog aperto', async () => {
       const user = await setup()
       await user.click(calendar())
+      await screen.findByRole('dialog')
       expect(await axeViolations()).toEqual([])
     })
   })

@@ -179,6 +179,11 @@ Prove già fatte sul telefono:
 2. **Annullata.** `aria-hidden="true"` sull'`h2`, con `aria-labelledby` lasciato sul dialog. Il titolo non si ripete più, ma in "Vai al mese" TalkBack legge quattro volte "2026, Annulla". Ipotesi: Chrome per Android non usa un nodo nascosto come nome e legge il testo del dialog.
 3. **Annullata.** `aria-label` sul dialog e `aria-hidden` sull'`h2`: il problema resta.
 
-Oggi il codice usa `aria-labelledby` con l'`h2` visibile agli screen reader, come prima delle prove 2 e 3.
+4. **Scartata** (change `talkback-dialog`, 2026-12-31). Focus iniziale sull'`h2`, senza `aria-labelledby`: il titolo si sente tre volte.
+5. **Scartata** (stesso change). `aria-label` sul dialog e titolo visibile come `p`: non cambia nulla.
+6. **Non eseguibile** (stesso change). Aggiornamento di WebView: la 159.0.8154.107 è già l'ultima offerta dal Play Store.
+7. **Adottata** (stesso change). `ModalDialog` su Base UI: il riquadro compare senza ruolo e dopo 150 ms riceve insieme `role="dialog"` e focus. Il titolo si sente una volta in tutti e cinque i dialog. Il `Dialog` di Base UI senza questo accorgimento non basta.
+
+Causa: la WebView annuncia il dialog quando compare e di nuovo quando il focus ci entra. I dettagli sono nel design del change.
 
 Le verifiche vanno fatte sul dispositivo: jsdom non riproduce gli annunci di TalkBack.

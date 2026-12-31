@@ -18,16 +18,7 @@ beforeAll(() => {
 })
 afterAll(() => vi.useRealTimers())
 
-// jsdom non implementa <dialog>: stub che sposta il focus come il browser
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true
-    ;(this.querySelector<HTMLElement>('[autofocus]') ?? this.querySelector<HTMLElement>('button'))?.focus()
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false
-    this.dispatchEvent(new Event('close'))
-  }
   // jsdom non implementa la cattura del puntatore, che sonner usa al tocco di un toast
   Element.prototype.setPointerCapture = () => {}
 })
@@ -55,7 +46,7 @@ function h1() {
 /** Dal mese corrente (novembre 2026) a ottobre 2026 con il dialog "Vai al mese". */
 async function goToOctober(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Novembre 2026, scegli il mese' }))
-  await user.click(within(screen.getByRole('dialog', { name: 'Vai al mese' })).getByRole('button', { name: /^Ottobre 2026\b/ }))
+  await user.click(within(await screen.findByRole('dialog', { name: 'Vai al mese' })).getByRole('button', { name: /^Ottobre 2026\b/ }))
 }
 
 /** Tasto Indietro: history.back() è asincrono, si aspetta la vista attesa. */
@@ -279,7 +270,7 @@ describe('App: annullare un\'eliminazione', () => {
     const user = await start()
     await user.click(await screen.findByRole('button', { name: /mercato/ }))
     await user.click(await screen.findByRole('button', { name: 'Elimina' }))
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Elimina' }))
     await screen.findByText('Movimento eliminato')
     await waitFor(() => expect(h1()).toBe('Novembre 2026'))
     await waitFor(() => expect(screen.queryByRole('button', { name: /mercato/ })).toBeNull())
@@ -307,10 +298,11 @@ describe('App: annullare un\'eliminazione', () => {
     const user = await start()
     await user.click(await screen.findByRole('button', { name: /mercato/ }))
     await user.click(await screen.findByRole('button', { name: 'Elimina' }))
+    const dialog = await screen.findByRole('dialog')
     // Timer finti solo da qui: prima servono veri a Dexie e user-event. Il toast parte con loro
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
     try {
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }).click()
+      within(dialog).getByRole('button', { name: 'Elimina' }).click()
       await vi.waitFor(() => expect(screen.getByText('Movimento eliminato')).toBeTruthy())
       // Due passi: la scadenza toglie il toast, e dopo il render sonner lo smonta con un altro timer
       await vi.advanceTimersByTimeAsync(60_000)

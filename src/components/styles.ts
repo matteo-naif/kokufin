@@ -14,4 +14,6 @@ export const destructiveOutlineButtonClass = `${buttonClass} inline-flex items-c
 // Dialog modali: larghi al massimo 24rem, con 24 px liberi per lato sugli schermi stretti.
 // Margine e padding in px: con il carattere ingrandito lo spazio resta al contenuto
 export const dialogClass =
-  'm-auto max-w-[min(24rem,calc(100%-48px))] rounded-dialog bg-dialog p-[24px] text-text backdrop:bg-scrim'
+  'fixed inset-0 z-30 m-auto h-fit max-h-[calc(100%-48px)] w-fit max-w-[min(24rem,calc(100%-48px))] overflow-y-auto rounded-dialog bg-dialog p-[24px] text-text'
+// Velo dietro i dialog, sopra la barra del mese (z-20)
+export const scrimClass = 'fixed inset-0 z-30 bg-scrim'

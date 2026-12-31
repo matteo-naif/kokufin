@@ -2,18 +2,18 @@
 
 ## 1. Prove sul telefono
 
-- [ ] 1.1 Registrare il comportamento attuale di tutti i dialog della 0.8.0, con le versioni di Android, WebView e TalkBack
-- [ ] 1.2 Provare le soluzioni del design in ordine e annotare l'esito di ognuna nel design
+- [x] 1.1 Registrare il comportamento attuale di tutti i dialog della 0.8.0, con le versioni di Android, WebView e TalkBack
+- [x] 1.2 Provare le soluzioni del design in ordine e annotare l'esito di ognuna nel design
 
 ## 2. Esito
 
-- [ ] 2.1 Se una prova funziona: applicarla ai due dialog, con test su nome accessibile, focus iniziale e axe
-- [ ] 2.2 Se nessuna funziona: togliere il delta di spec, documentare il limite in `openspec/design.md` e chiudere il change con `openspec archive talkback-dialog --skip-specs`
+- [x] 2.1 Se una prova funziona: applicarla ai due dialog, con test su nome accessibile, focus iniziale e axe
+- [x] 2.2 (non si applica: la prova 4 funziona) Se nessuna funziona: togliere il delta di spec, documentare il limite in `openspec/design.md` e chiudere il change con `openspec archive talkback-dialog --skip-specs`
 
 ## 3. Verifica finale
 
-- [ ] 3.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate talkback-dialog --strict` passano
-- [ ] 3.2 Aggiornare le note di `talkback-dialog` in `openspec/roadmap.md`
+- [x] 3.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate talkback-dialog --strict` passano
+- [x] 3.2 Aggiornare le note di `talkback-dialog` in `openspec/roadmap.md`
 
 ## Workflow follow-up
 
