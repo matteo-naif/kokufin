@@ -245,6 +245,31 @@ describe('App: navigazione', () => {
 })
 
 // Spec transactions, "Modificare ed eliminare", e user-messages, "Toast con un'azione"
+describe('App: cancellare tutti i movimenti', () => {
+  // Spec backup, scenari "Senza backup" e "Impostazioni conservate"
+  it('torna al mese corrente sulla tab "Movimenti" e conserva impostazioni e tema', async () => {
+    const settings = { id: 'default' as const, idealPct: { essentials: 60, pleasure: 20, savings: 20 }, soundsEnabled: false }
+    await db.settings.put(settings)
+    localStorage.setItem('kokufin-theme', 'dark')
+    await db.transactions.add({ id: 1, date: '2026-10-03', amountCents: 4590, kind: 'expense', categoryId: 'restaurants' })
+    const user = await start()
+    await goToOctober(user)
+    await user.click(screen.getByRole('tab', { name: 'Categorie' }))
+    await user.click(screen.getByRole('button', { name: 'Apri le impostazioni' }))
+    await user.click(await screen.findByRole('link', { name: 'Backup' }))
+    await user.click(await screen.findByRole('button', { name: 'Cancella senza backup' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancella senza backup' }))
+
+    await waitFor(() => expect(h1()).toBe('Novembre 2026'))
+    expect(await screen.findByText('Movimenti cancellati')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Movimenti' }).getAttribute('aria-selected')).toBe('true')
+    expect(await db.transactions.count()).toBe(0)
+    expect(await db.settings.toArray()).toEqual([settings])
+    expect(localStorage.getItem('kokufin-theme')).toBe('dark')
+    localStorage.clear()
+  })
+})
+
 describe('App: annullare un\'eliminazione', () => {
   const groceries = { date: '2026-11-03', amountCents: 500, kind: 'expense', categoryId: 'groceries', note: 'mercato' } as const
 

@@ -31,12 +31,12 @@ describe('SettingsScreen', () => {
   it('elenca le sezioni Preferenze, Aspetto e Backup come link con nome e descrizione', () => {
     setup()
     const links = within(screen.getByRole('list', { name: 'Sezioni' })).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual(['PreferenzePercentuali ideali e suoni', 'AspettoTema chiaro o scuro', 'BackupEsporta e importa i dati'])
+    expect(links.map((l) => l.textContent)).toEqual(['PreferenzePercentuali ideali e suoni', 'AspettoTema chiaro o scuro', 'BackupEsporta, importa e cancella i dati'])
     expect(links.map((l) => l.getAttribute('href'))).toEqual(['#/settings/preferences', '#/settings/appearance', '#/settings/backup'])
     expect(links.map((l) => [l.getAttribute('aria-labelledby'), l.getAttribute('aria-describedby')].map((id) => document.getElementById(id!)!.textContent))).toEqual([
       ['Preferenze', 'Percentuali ideali e suoni'],
       ['Aspetto', 'Tema chiaro o scuro'],
-      ['Backup', 'Esporta e importa i dati'],
+      ['Backup', 'Esporta, importa e cancella i dati'],
     ])
     expect(screen.getByRole('link', { name: 'Preferenze' }).className).toContain('min-h-11')
   })

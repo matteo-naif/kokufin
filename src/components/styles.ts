@@ -11,3 +11,7 @@ export const secondaryButtonClass = `${buttonClass} border border-border ${outli
 // Azioni distruttive: rosso Errore (8,31:1 su bianco e con il testo sui fondi pieni)
 export const destructiveButtonClass = `${buttonClass} bg-error text-on-fill ${filledDisabledClass}`
 export const destructiveOutlineButtonClass = `${buttonClass} inline-flex items-center gap-2 border border-error text-error ${outlineDisabledClass}`
+// Dialog modali: larghi al massimo 24rem, con 24 px liberi per lato sugli schermi stretti.
+// Margine e padding in px: con il carattere ingrandito lo spazio resta al contenuto
+export const dialogClass =
+  'm-auto max-w-[min(24rem,calc(100%-48px))] rounded-dialog bg-dialog p-[24px] text-text backdrop:bg-scrim'

@@ -24,6 +24,7 @@ Cosa fa l'app:
 - **Mostra quanto resta da spendere**: per Necessità e Desideri un numero grande dice quanto puoi ancora spendere nel mese ("non spesi" a mese chiuso), oppure, in rosso con un'icona di avviso, di quanto hai superato il budget. Sotto c'è una barra lunga quanto le entrate del mese, con una tacca sul budget: la parte oltre la tacca è a righe rosse. Se le entrate rimaste non coprono il budget, una nota lo spiega. Il Risparmio sta in un riquadro a parte, con l'importo e quanto manca all'obiettivo o quanto lo supera. Si cambia mese dalla barra in basso, a portata di pollice: le frecce e lo swipe orizzontale vanno indietro fino a qualsiasi mese passato e avanti fino al mese corrente, il calendario apre "Vai al mese" per scegliere un mese qualsiasi, anche futuro, e ogni mese ha una piccola barra con Necessità, Desideri e ciò che resta delle entrate, con un'icona di avviso se è andato oltre il budget, e il pulsante con il mese corrente (per esempio "Dic") riporta a oggi. Accanto alla barra il "+" aggiunge un movimento.
 - **Divide il dettaglio in due tab, sotto il riepilogo**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione con sotto, in piccolo, il nome della categoria (o solo il nome, se la descrizione manca) e l'importo, e "Categorie", il totale speso e la classifica delle categorie, dalla più alta, con importo e percentuale sul totale: si vedono le prime cinque, le altre si aprono con un tocco.
 - **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
+- **Riparte da zero**: dalla pagina Backup cancelli tutti i movimenti, salvando prima un backup oppure senza, sempre dopo una conferma. Percentuali, suoni e tema restano.
 - **Ha un tema chiaro e uno scuro**: segue quello del telefono, oppure resta su quello scelto dalle impostazioni, in Aspetto.
 - **Suona al tocco dei pulsanti di azione** (Aggiungi, Salva, Elimina), con suoni brevi inclusi nell'app. Si disattivano dalle impostazioni.
 
@@ -110,7 +111,7 @@ src/
   features/      una cartella per ogni funzione dell'app
     month/         riepilogo del mese e spese per categoria
     transactions/  form per aggiungere e modificare i movimenti
-    backup/        esportazione e ripristino
+    backup/        esportazione, ripristino e cancellazione dei movimenti
     settings/      impostazioni
   components/    componenti di interfaccia generici
   data/          database (Dexie): modelli e query

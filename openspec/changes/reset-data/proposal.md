@@ -6,8 +6,8 @@ Chi ha provato l'app con dati finti, o vuole ripartire, oggi deve disinstallarla
 
 ## What Changes
 
-- Nella pagina Backup, sezione "Cancella i movimenti" con "Cancella tutti i movimenti".
-- La conferma dice quanti movimenti e quanti mesi si perdono e offre tre scelte: "Esporta e cancella", "Cancella senza backup", "Annulla".
+- Nella pagina Backup, sezione "Cancella i movimenti" con due pulsanti: "Esporta e cancella" e "Cancella senza backup".
+- Ogni pulsante ha la sua conferma, che dice quanti movimenti e quanti mesi si perdono.
 - Con "Esporta e cancella", se il backup non viene salvato non si cancella nulla.
 - Percentuali, suoni e tema restano.
 

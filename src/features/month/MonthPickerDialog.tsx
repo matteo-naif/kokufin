@@ -1,7 +1,7 @@
 import { CaretLeftIcon, CaretRightIcon, WarningIcon } from '@phosphor-icons/react'
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import BucketBar, { BucketBarLegend } from '@/components/BucketBar'
-import { secondaryButtonClass } from '@/components/styles'
+import { dialogClass, secondaryButtonClass } from '@/components/styles'
 import { BUCKETS, type Bucket, type SpendingBucket } from '@/config/categories'
 import { type Transaction, transactionsInYear } from '@/data/db'
 import { budgetRows, type SavingsStatus, type SpendingRow } from '@/features/month/budget'
@@ -167,7 +167,7 @@ export default function MonthPickerDialog({ open, month, pct, onSelect, onClose,
         onClose()
         returnFocusRef.current?.focus()
       }}
-      className="m-auto w-full max-w-sm rounded-dialog bg-dialog p-6 text-text backdrop:bg-scrim"
+      className={`w-full ${dialogClass}`}
     >
       <h2 id={titleId} className="mb-4 text-xl font-bold">
         Vai al mese
