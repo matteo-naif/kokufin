@@ -46,15 +46,16 @@ afterEach(() => {
 
 async function setup() {
   const onRestored = vi.fn()
+  const onCleared = vi.fn()
   const onBack = vi.fn()
   render(
     <>
-      <BackupScreen onRestored={onRestored} onBack={onBack} />
+      <BackupScreen onRestored={onRestored} onCleared={onCleared} onBack={onBack} />
       <Toaster />
     </>,
   )
   await screen.findByRole('heading', { level: 1, name: 'Backup' })
-  return { user: userEvent.setup(), onRestored, onBack }
+  return { user: userEvent.setup(), onRestored, onCleared, onBack }
 }
 
 describe('BackupScreen', () => {
@@ -308,5 +309,120 @@ describe('BackupScreen', () => {
 
     await vi.waitFor(() => expect(click).toHaveBeenCalled())
     expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+  })
+
+  // Spec backup, requisito "Cancellazione di tutti i movimenti"
+  describe('cancella i movimenti', () => {
+    const EXPORT = 'Esporta e cancella'
+    const DIRECT = 'Cancella senza backup'
+
+    /** Avvia l'app Android simulata con `txs` e apre la conferma del pulsante `name`. */
+    async function openConfirm(name: string, txs = [OLD_TX, TX]) {
+      native.isNativePlatform.mockReturnValue(true)
+      await db.transactions.bulkAdd(txs)
+      const view = await setup()
+      await view.user.click(await screen.findByRole('button', { name }))
+      return { ...view, dialog: await screen.findByRole('dialog') }
+    }
+
+    const many = (n: number, months: number): Transaction[] =>
+      Array.from({ length: n }, (_, i) => ({ ...TX, id: i + 1, date: `2026-0${(i % months) + 1}-10` }))
+
+    const EXPORT_TITLE = 'Esportare e cancellare tutti i movimenti?'
+    const DIRECT_TITLE = 'Cancellare tutti i movimenti senza backup?'
+    it.each([
+      [EXPORT, many(47, 6), EXPORT_TITLE, "Salverai un backup, poi l'app cancellerà 47 movimenti di 6 mesi."],
+      [EXPORT, many(1, 1), EXPORT_TITLE, "Salverai un backup, poi l'app cancellerà 1 movimento."],
+      [DIRECT, many(47, 6), DIRECT_TITLE, 'Stai per cancellare 47 movimenti di 6 mesi. Non potrai recuperarli.'],
+      [DIRECT, many(3, 1), DIRECT_TITLE, 'Stai per cancellare 3 movimenti. Non potrai recuperarli.'],
+      [DIRECT, many(1, 1), DIRECT_TITLE, 'Stai per cancellare 1 movimento. Non potrai recuperarlo.'],
+    ])('la conferma di "%s" dice cosa si perde (%#)', async (name, txs, title, text) => {
+      const { dialog } = await openConfirm(name, txs)
+      expect(within(dialog).getByRole('heading').textContent).toBe(title)
+      expect(document.getElementById(dialog.getAttribute('aria-describedby')!)!.textContent).toBe(text)
+      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual([name, 'Annulla'])
+      expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Annulla' }))
+      expect(await axeViolations()).toEqual([])
+    })
+
+    it.each([EXPORT, DIRECT])('Annulla non cancella nulla e riporta il focus su "%s"', async (name) => {
+      const { user, dialog, onCleared } = await openConfirm(name)
+      await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
+      expect(document.activeElement).toBe(screen.getByRole('button', { name }))
+      expect(onCleared).not.toHaveBeenCalled()
+      expect(await db.transactions.count()).toBe(2)
+    })
+
+    it('"Esporta e cancella" salva il file, poi cancella, con un solo toast', async () => {
+      const { user, dialog, onCleared } = await openConfirm(EXPORT)
+      // Al momento del salvataggio i movimenti ci sono ancora
+      native.save.mockImplementation(async () => {
+        expect(await db.transactions.count()).toBe(2)
+        return { saved: true }
+      })
+      await user.click(within(dialog).getByRole('button', { name: 'Esporta e cancella' }))
+
+      expect(await screen.findByText('Backup salvato, movimenti cancellati')).toBeTruthy()
+      expect(screen.queryByText('Backup salvato')).toBeNull()
+      expect(JSON.parse(native.save.mock.calls[0][0].data).transactions).toEqual([TX, OLD_TX])
+      expect(onCleared).toHaveBeenCalledTimes(1)
+      expect(await db.transactions.count()).toBe(0)
+    })
+
+    it.each([
+      ['la finestra viene chiusa', () => native.save.mockResolvedValue({ saved: false }), false],
+      ['il file non si scrive', () => native.save.mockRejectedValue(new Error('Write failed')), true],
+    ])('"Esporta e cancella" non cancella nulla se %s', async (_, mockSave, showsError) => {
+      const { user, dialog, onCleared } = await openConfirm(EXPORT)
+      mockSave()
+      await user.click(within(dialog).getByRole('button', { name: 'Esporta e cancella' }))
+
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(native.save).toHaveBeenCalled()
+      if (showsError) expect(await screen.findByText('Esportazione non riuscita. Riprova.')).toBeTruthy()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: EXPORT }))
+      expect(onCleared).not.toHaveBeenCalled()
+      expect(await db.transactions.count()).toBe(2)
+    })
+
+    it('nel browser "Esporta e cancella" non cancella nulla se la condivisione viene annullata', async () => {
+      const { user, dialog, onCleared } = await openConfirm(EXPORT)
+      native.isNativePlatform.mockReturnValue(false)
+      const share = vi.fn().mockRejectedValue(new DOMException('Share canceled', 'AbortError'))
+      vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share })
+      await user.click(within(dialog).getByRole('button', { name: 'Esporta e cancella' }))
+
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(share).toHaveBeenCalled()
+      expect(onCleared).not.toHaveBeenCalled()
+      expect(await db.transactions.count()).toBe(2)
+    })
+
+    it('"Cancella senza backup" cancella senza esportare', async () => {
+      const { user, dialog, onCleared } = await openConfirm(DIRECT)
+      await user.click(within(dialog).getByRole('button', { name: 'Cancella senza backup' }))
+
+      expect(await screen.findByText('Movimenti cancellati')).toBeTruthy()
+      expect(native.save).not.toHaveBeenCalled()
+      expect(onCleared).toHaveBeenCalledTimes(1)
+      expect(await db.transactions.count()).toBe(0)
+    })
+
+    it('se la cancellazione fallisce mostra un errore e resta nella pagina', async () => {
+      const { user, dialog, onCleared } = await openConfirm(DIRECT)
+      vi.spyOn(db.transactions, 'clear').mockRejectedValue(new Error('UnknownError'))
+      await user.click(within(dialog).getByRole('button', { name: 'Cancella senza backup' }))
+
+      expect(await screen.findByText('Cancellazione non riuscita. I movimenti non sono stati modificati.')).toBeTruthy()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(onCleared).not.toHaveBeenCalled()
+    })
+
+    it('senza movimenti al posto del pulsante c\'è un testo', async () => {
+      await setup()
+      expect(await screen.findByText('Non ci sono movimenti da cancellare.')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: DIRECT })).toBeNull()
+      expect(screen.queryByRole('button', { name: EXPORT })).toBeNull()
+    })
   })
 })

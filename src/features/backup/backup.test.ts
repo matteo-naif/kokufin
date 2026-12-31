@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, DEFAULT_SETTINGS, getSettings, type Transaction } from '@/data/db'
-import { createBackup, parseBackup, restoreBackup } from '@/features/backup/backup'
+import { clearTransactions, countTransactions, createBackup, parseBackup, restoreBackup } from '@/features/backup/backup'
 
 const TX: Transaction[] = [
   { id: 1, date: '2026-11-01', amountCents: 250000, kind: 'income', categoryId: 'salary' },
@@ -71,6 +71,25 @@ describe('restoreBackup', () => {
     await restoreBackup(parseBackup(backupText())!)
     expect(await db.transactions.toArray()).toEqual(TX)
     expect(await getSettings()).toEqual({ id: 'default', ...SETTINGS })
+  })
+})
+
+describe('countTransactions', () => {
+  it('conta i movimenti e i mesi diversi', async () => {
+    expect(await countTransactions()).toEqual({ transactions: 0, months: 0 })
+    await db.transactions.bulkAdd([...TX, { ...TX[1], id: 3, date: '2025-11-03' }])
+    expect(await countTransactions()).toEqual({ transactions: 3, months: 2 })
+  })
+})
+
+describe('clearTransactions', () => {
+  // Spec backup, scenario "Impostazioni conservate"
+  it('cancella i movimenti e lascia le impostazioni', async () => {
+    await db.transactions.bulkAdd(TX)
+    await db.settings.put({ id: 'default', ...SETTINGS })
+    await clearTransactions()
+    expect(await db.transactions.count()).toBe(0)
+    expect(await db.settings.toArray()).toEqual([{ id: 'default', ...SETTINGS }])
   })
 })
 

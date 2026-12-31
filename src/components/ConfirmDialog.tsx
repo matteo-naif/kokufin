@@ -1,13 +1,15 @@
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
-import { destructiveButtonClass, secondaryButtonClass } from '@/components/styles'
+import { destructiveButtonClass, dialogClass, secondaryButtonClass } from '@/components/styles'
 
 interface Props {
   open: boolean
   title: string
+  /** Testo sotto il titolo, letto dallo screen reader come descrizione del dialog. */
+  description?: string
   confirmLabel: string
   /**
-   * Il pulsante di conferma resta disattivato dopo il tocco: al termine il genitore cambia vista.
-   * Si riattiva se la promessa fallisce o se il dialog si chiude.
+   * I pulsanti restano disattivati dopo il tocco: al termine il genitore cambia vista o chiude il dialog.
+   * Si riattivano se la promessa fallisce o se il dialog si chiude.
    */
   onConfirm: () => Promise<void>
   onClose: () => void
@@ -21,10 +23,19 @@ interface Props {
  * Il focus entra su "Annulla", resta nel dialog finché è aperto
  * (comportamento nativo di showModal) e torna su returnFocusRef alla chiusura.
  */
-export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, onClose, returnFocusRef }: Props) {
+export default function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  onClose,
+  returnFocusRef,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
+  const descriptionId = useId()
   // Conferma in corso: un doppio tocco non esegue l'azione due volte
   const [busy, setBusy] = useState(false)
 
@@ -56,21 +67,33 @@ export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, on
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       onClose={() => {
         setBusy(false)
         onClose()
         returnFocusRef.current?.focus()
       }}
-      className="m-auto max-w-sm rounded-dialog bg-dialog p-6 text-text backdrop:bg-scrim"
+      className={dialogClass}
     >
-      <h2 id={titleId} className="mb-6 text-xl font-bold">
+      <h2 id={titleId} className={`${description ? 'mb-2' : 'mb-6'} text-xl font-bold`}>
         {title}
       </h2>
+      {description && (
+        <p id={descriptionId} className="mb-6">
+          {description}
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={confirm} disabled={busy} className={destructiveButtonClass}>
           {confirmLabel}
         </button>
-        <button ref={cancelRef} type="button" onClick={() => dialogRef.current!.close()} className={secondaryButtonClass}>
+        <button
+          ref={cancelRef}
+          type="button"
+          onClick={() => dialogRef.current!.close()}
+          disabled={busy}
+          className={secondaryButtonClass}
+        >
           Annulla
         </button>
       </div>

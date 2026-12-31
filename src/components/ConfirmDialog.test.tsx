@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useRef, useState } from 'react'
+import { type ComponentProps, useRef, useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
@@ -18,7 +18,7 @@ beforeAll(() => {
 })
 afterEach(cleanup)
 
-function Harness() {
+function Harness(props: Partial<ComponentProps<typeof ConfirmDialog>>) {
   const [open, setOpen] = useState(false)
   const openerRef = useRef<HTMLButtonElement>(null)
   return (
@@ -33,6 +33,7 @@ function Harness() {
         onConfirm={async () => {}}
         onClose={() => setOpen(false)}
         returnFocusRef={openerRef}
+        {...props}
       />
     </>
   )
@@ -68,5 +69,30 @@ describe('ConfirmDialog', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
     await user.click(confirm)
     expect((confirm as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('senza description il dialog non ha una descrizione', async () => {
+    render(<Harness />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Apri' }))
+    expect(screen.getByRole('dialog').hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('con description il testo è la descrizione del dialog', async () => {
+    render(<Harness description="Non si torna indietro." />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Apri' }))
+    const dialog = screen.getByRole('dialog', { name: 'Eliminare?' })
+    expect(document.getElementById(dialog.getAttribute('aria-describedby')!)!.textContent).toBe('Non si torna indietro.')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
+  })
+
+  it('durante la conferma tutti i pulsanti sono disattivati', async () => {
+    const onConfirm = vi.fn(() => new Promise<void>(() => {})) // non finisce mai
+    render(<Harness onConfirm={onConfirm} />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Apri' }))
+    await user.dblClick(screen.getByRole('button', { name: 'Elimina' }))
+    const buttons = within(screen.getByRole('dialog')).getAllByRole('button') as HTMLButtonElement[]
+    expect(buttons.map((b) => b.disabled)).toEqual([true, true])
+    expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 })

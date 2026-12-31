@@ -114,6 +114,12 @@ function Views() {
     if (depth) history.go(-depth)
     else navigate('/', { replace: true })
   }
+  // Senza più movimenti si riparte dal mese corrente, sulla tab "Movimenti"
+  const onCleared = () => {
+    setMonth(monthOf(today()))
+    setTab('transactions')
+    toMonth()
+  }
   // Freccia indietro: come il tasto Indietro. Se la vista è stata aperta direttamente
   // dall'indirizzo si sostituisce la voce con la vista madre.
   const up = (parent: string) => (navState() ? history.back() : navigate(parent, { replace: true }))
@@ -149,7 +155,7 @@ function Views() {
         <AppearanceScreen onBack={() => up('/settings')} />
       </Route>
       <Route path="/settings/backup">
-        <BackupScreen onRestored={toMonth} onBack={() => up('/settings')} />
+        <BackupScreen onRestored={toMonth} onCleared={onCleared} onBack={() => up('/settings')} />
       </Route>
       <Route>
         <Redirect to="/" replace />

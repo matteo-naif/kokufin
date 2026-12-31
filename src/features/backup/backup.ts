@@ -1,5 +1,6 @@
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/config/categories'
 import { db, getSettings, type Settings, type Transaction } from '@/data/db'
+import { monthOf } from '@/lib/dates'
 
 /** Contenuto del file di backup. Le impostazioni sono salvate senza la chiave del record. */
 export interface Backup {
@@ -45,6 +46,17 @@ export function restoreBackup({ transactions, settings }: Backup): Promise<void>
     // Solo i campi noti: una chiave id nel file sposterebbe le impostazioni su un altro record
     await db.settings.put({ id: 'default', idealPct: settings.idealPct, soundsEnabled: settings.soundsEnabled })
   })
+}
+
+/** Quanti movimenti ci sono e in quanti mesi diversi. */
+export async function countTransactions(): Promise<{ transactions: number; months: number }> {
+  const dates = (await db.transactions.orderBy('date').keys()) as string[]
+  return { transactions: dates.length, months: new Set(dates.map(monthOf)).size }
+}
+
+/** Cancella tutti i movimenti; le impostazioni restano. */
+export function clearTransactions(): Promise<void> {
+  return db.transactions.clear()
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

@@ -10,7 +10,7 @@ interface Props {
 const SECTIONS = [
   { id: 'preferences', name: 'Preferenze', description: 'Percentuali ideali e suoni' },
   { id: 'appearance', name: 'Aspetto', description: 'Tema chiaro o scuro' },
-  { id: 'backup', name: 'Backup', description: 'Esporta e importa i dati' },
+  { id: 'backup', name: 'Backup', description: 'Esporta, importa e cancella i dati' },
 ]
 
 /** Indice delle impostazioni, come su Android: ogni voce apre la pagina della sezione (spec settings). */
