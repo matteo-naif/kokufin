@@ -21,7 +21,7 @@
 ## 5. Verifica finale
 
 - [x] 5.1 `npm run lint`, `npm run build`, `npm test` e `npx openspec validate reset-data --strict` passano
-- [ ] 5.2 Sul telefono: "Esporta e cancella" con salvataggio, poi con la finestra chiusa senza salvare; ripristino del file appena creato; TalkBack legge titolo e testo
+- [x] 5.2 Sul telefono: "Esporta e cancella" con salvataggio, poi con la finestra chiusa senza salvare; ripristino del file appena creato; TalkBack legge titolo e testo
 
 ## Workflow follow-up
 
