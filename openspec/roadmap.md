@@ -44,7 +44,7 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 | 8 | `dark-theme` | Tema scuro e pagina "Aspetto" | Fatto |
 | 9 | `reset-data` | Cancellazione di tutti i movimenti, con conferma e backup prima | Fatto |
 | 10 | `demo-release` | Dati di esempio in Backup e, solo nella demo web vuota, nella schermata del mese; APK allegato alle GitHub Releases, README | Pianificato |
-| 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Pianificato |
+| 11 | `talkback-dialog` | TalkBack legge due volte il titolo dei dialog all'apertura | Fatto |
 
 ### Decisioni precedenti che cambiano
 

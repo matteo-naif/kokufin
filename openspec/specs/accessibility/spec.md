@@ -104,3 +104,14 @@ Il sistema SHALL mostrare ogni pulsante disattivato con un aspetto diverso da qu
 #### Scenario: Pulsante con bordo disattivato
 - **WHEN** un pulsante con bordo, come "Elimina" del form, è disattivato
 - **THEN** bordo e testo sono grigi e lo sfondo resta quello della schermata
+
+### Requirement: Titolo dei dialog letto una volta
+Il sistema SHALL far leggere a TalkBack il titolo di un dialog una sola volta all'apertura.
+
+#### Scenario: Apertura di una conferma
+- **WHEN** si apre "Eliminare questo movimento?" con TalkBack attivo
+- **THEN** TalkBack legge il titolo una volta e poi l'elemento a fuoco
+
+#### Scenario: Apertura di Vai al mese
+- **WHEN** si apre "Vai al mese" con TalkBack attivo
+- **THEN** TalkBack legge "Vai al mese" una volta e poi il mese a fuoco
