@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
+import { Capacitor } from '@capacitor/core'
 import { BriefcaseIcon, ForkKnifeIcon } from '@phosphor-icons/react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -61,6 +62,7 @@ function Harness({
       onOpen={onOpen}
       onSettings={() => {}}
       onAddIncome={onAddIncome}
+      onSampleLoaded={() => {}}
       revision={0}
       tabRef={{ current: null }}
     />
@@ -114,6 +116,35 @@ async function pick(user: ReturnType<typeof userEvent.setup>, label: string) {
   }
   await user.click(within(dialog).getByRole('button', { name: new RegExp(`^${label}\\b`) }))
 }
+
+// Spec monthly-overview, requisito "Invito della demo web". Il caricamento è in App.test.tsx
+describe('invito della demo web', () => {
+  const WARNING = 'Demo: i dati restano in questo browser e possono andare persi.'
+  const button = () => screen.queryByRole('button', { name: 'Carica dati di esempio' })
+
+  it('compare nel web senza movimenti', async () => {
+    await setup()
+    expect(screen.getByText(WARNING)).toBeTruthy()
+    expect(button()).toBeTruthy()
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('non compare in un mese vuoto se ci sono movimenti in altri mesi', async () => {
+    await add('2026-10-10', 1000, 'groceries')
+    await setup()
+    expect(screen.getByText('Nessun movimento in questo mese.')).toBeTruthy()
+    expect(screen.queryByText(WARNING)).toBeNull()
+    expect(button()).toBeNull()
+  })
+
+  it("non compare nell'app Android", async () => {
+    const native = vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true)
+    await setup()
+    expect(screen.queryByText(WARNING)).toBeNull()
+    expect(button()).toBeNull()
+    native.mockRestore()
+  })
+})
 
 describe('MonthScreen', () => {
   it('nessuna violazione axe nelle due tab, anche con sforamento e nota', async () => {

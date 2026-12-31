@@ -1,0 +1,53 @@
+name: APK nella release
+
+on:
+  # Tag di versione senza prefisso, creati da git flow (es. 0.8.0)
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+# Solo per creare la release
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Controlla che il tag sia la versione di package.json
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Il tag è $GITHUB_REF_NAME, la versione di package.json è $version"
+            exit 1
+          fi
+      # Sempre la stessa chiave: Android rifiuta un aggiornamento firmato con una chiave diversa.
+      # Senza il file Gradle ne creerebbe una nuova, quindi se il segreto manca ci si ferma
+      - name: Ricrea la chiave di firma
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Manca il segreto DEBUG_KEYSTORE_BASE64"
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          # Cartella esplicita: con XDG_CONFIG_HOME, presente sui runner, Gradle potrebbe cercare la chiave altrove
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run apk
+      - name: Crea la release con l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "apk/kokufin-$GITHUB_REF_NAME-debug.apk" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

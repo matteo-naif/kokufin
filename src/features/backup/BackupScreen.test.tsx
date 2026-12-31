@@ -35,15 +35,16 @@ afterEach(() => {
 async function setup() {
   const onRestored = vi.fn()
   const onCleared = vi.fn()
+  const onSampleLoaded = vi.fn()
   const onBack = vi.fn()
   render(
     <>
-      <BackupScreen onRestored={onRestored} onCleared={onCleared} onBack={onBack} />
+      <BackupScreen onRestored={onRestored} onCleared={onCleared} onSampleLoaded={onSampleLoaded} onBack={onBack} />
       <Toaster />
     </>,
   )
   await screen.findByRole('heading', { level: 1, name: 'Backup' })
-  return { user: userEvent.setup(), onRestored, onCleared, onBack }
+  return { user: userEvent.setup(), onRestored, onCleared, onSampleLoaded, onBack }
 }
 
 describe('BackupScreen', () => {
@@ -297,6 +298,72 @@ describe('BackupScreen', () => {
 
     await vi.waitFor(() => expect(click).toHaveBeenCalled())
     expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+  })
+
+  // Spec backup, requisito "Dati di esempio"
+  describe('dati di esempio', () => {
+    const LOAD = 'Carica dati di esempio'
+    const SETTINGS = { id: 'default' as const, idealPct: { essentials: 60, pleasure: 20, savings: 20 }, soundsEnabled: false }
+
+    async function openConfirm(txs: Transaction[]) {
+      await db.transactions.bulkAdd(txs)
+      const view = await setup()
+      await view.user.click(screen.getByRole('button', { name: LOAD }))
+      return { ...view, dialog: await screen.findByRole('dialog', { name: 'Sostituire i movimenti con quelli di esempio?' }) }
+    }
+
+    it('con movimenti presenti la conferma dice cosa si perde, con il focus su "Annulla"', async () => {
+      const txs = Array.from({ length: 47 }, (_, i) => ({ ...TX, id: i + 1, date: `2026-0${(i % 6) + 1}-10` }))
+      const { dialog } = await openConfirm(txs)
+      expect(document.getElementById(dialog.getAttribute('aria-describedby')!)!.textContent).toBe(
+        'Perderai 47 movimenti di 6 mesi, se non hai un backup. Percentuali e suoni restano.',
+      )
+      await vi.waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Annulla' })))
+      expect(await axeViolations()).toEqual([])
+    })
+
+    it('la conferma sostituisce i movimenti e conserva le impostazioni', async () => {
+      await db.settings.put(SETTINGS)
+      const { user, dialog, onSampleLoaded } = await openConfirm([OLD_TX])
+      await user.click(within(dialog).getByRole('button', { name: 'Sostituisci' }))
+
+      expect(await screen.findByText('Dati di esempio caricati')).toBeTruthy()
+      expect(onSampleLoaded).toHaveBeenCalledTimes(1)
+      expect(await db.transactions.get(OLD_TX.id)).toBeUndefined()
+      expect(await db.transactions.count()).toBeGreaterThan(20)
+      expect(await db.settings.toArray()).toEqual([SETTINGS])
+    })
+
+    it('Annulla lascia i movimenti e riporta il focus sul pulsante', async () => {
+      const { user, dialog, onSampleLoaded } = await openConfirm([OLD_TX])
+      await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
+
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: LOAD }))
+      expect(onSampleLoaded).not.toHaveBeenCalled()
+      expect(await db.transactions.toArray()).toEqual([OLD_TX])
+    })
+
+    it('senza movimenti carica subito, una volta sola anche con un doppio tocco', async () => {
+      const { user, onSampleLoaded } = await setup()
+      await user.dblClick(screen.getByRole('button', { name: LOAD }))
+
+      expect(await screen.findByText('Dati di esempio caricati')).toBeTruthy()
+      await new Promise((r) => setTimeout(r, 50))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(onSampleLoaded).toHaveBeenCalledTimes(1)
+      expect(await db.transactions.count()).toBeGreaterThan(20)
+    })
+
+    it('se il caricamento fallisce mostra un errore e i movimenti restano', async () => {
+      const { user, dialog, onSampleLoaded } = await openConfirm([OLD_TX])
+      vi.spyOn(db.transactions, 'bulkAdd').mockRejectedValue(new Error('QuotaExceededError'))
+      await user.click(within(dialog).getByRole('button', { name: 'Sostituisci' }))
+
+      expect(await screen.findByText('Caricamento non riuscito. I movimenti non sono stati modificati.')).toBeTruthy()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(onSampleLoaded).not.toHaveBeenCalled()
+      expect(await db.transactions.toArray()).toEqual([OLD_TX])
+    })
   })
 
   // Spec backup, requisito "Cancellazione di tutti i movimenti"
