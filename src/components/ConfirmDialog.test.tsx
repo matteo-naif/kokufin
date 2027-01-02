@@ -38,7 +38,7 @@ describe('ConfirmDialog', () => {
     expect(confirm.className).toContain('bg-error')
     expect(confirm.className).toContain('text-on-fill')
     expect(confirm.className).toContain('disabled:bg-text/12')
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' })))
     await user.click(confirm)
     expect((confirm as HTMLButtonElement).disabled).toBe(true)
   })
@@ -56,7 +56,7 @@ describe('ConfirmDialog', () => {
     await screen.findByRole('dialog')
     const dialog = screen.getByRole('dialog', { name: 'Eliminare?' })
     expect(document.getElementById(dialog.getAttribute('aria-describedby')!)!.textContent).toBe('Non si torna indietro.')
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annulla' })))
   })
 
   it('durante la conferma tutti i pulsanti sono disattivati', async () => {

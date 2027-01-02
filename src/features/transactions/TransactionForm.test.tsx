@@ -384,7 +384,7 @@ describe('TransactionForm', () => {
     const deleteButton = screen.getByRole('button', { name: 'Elimina' })
     await user.click(deleteButton)
     const dialog = await screen.findByRole('dialog', { name: 'Eliminare questo movimento?' })
-    expect(dialog.contains(document.activeElement)).toBe(true)
+    await vi.waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
 
     await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
     await vi.waitFor(() => expect(document.activeElement).toBe(deleteButton))

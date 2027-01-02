@@ -60,7 +60,7 @@ describe('ModalDialog', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(focused).toEqual([])
     await screen.findByRole('dialog', { name: 'Eliminare?' })
-    expect(focused).toEqual(['Annulla, ruolo dialog'])
+    await vi.waitFor(() => expect(focused).toEqual(['Annulla, ruolo dialog']))
     document.removeEventListener('focusin', onFocus)
   })
 

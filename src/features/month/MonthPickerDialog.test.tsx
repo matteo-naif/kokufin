@@ -87,7 +87,7 @@ describe('MonthPickerDialog', () => {
 
   it('il focus entra sul mese evidenziato', async () => {
     await setup()
-    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Novembre 2026\b/)
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Novembre 2026\b/))
   })
 
   it('le frecce cambiano anno con un nome con il verbo, senza scegliere e senza evidenziare', async () => {
@@ -145,7 +145,7 @@ describe('MonthPickerDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Apri' }))
     await screen.findByRole('dialog')
     expect(within(dialog()).getByText('2026')).toBeTruthy()
-    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Novembre 2026\b/)
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Novembre 2026\b/))
   })
 
   it('nessuna violazione axe', async () => {

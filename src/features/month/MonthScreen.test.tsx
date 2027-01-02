@@ -551,7 +551,7 @@ describe('MonthScreen', () => {
       await user.click(within(dialog).getByRole('button', { name: /^Giugno 2025\b/ }))
       expect(title()).toBe('Giugno 2025')
       expect(screen.queryByRole('dialog')).toBeNull()
-      expect(document.activeElement).toBe(calendar())
+      await vi.waitFor(() => expect(document.activeElement).toBe(calendar()))
     })
 
     it('"Annulla" chiude senza cambiare mese', async () => {
@@ -560,7 +560,7 @@ describe('MonthScreen', () => {
       await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mostra il 2025' }))
       await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Annulla' }))
       expect(title()).toBe('Novembre 2026')
-      expect(document.activeElement).toBe(calendar())
+      await vi.waitFor(() => expect(document.activeElement).toBe(calendar()))
     })
 
     it('uno swipe sul dialog aperto non cambia mese', async () => {
