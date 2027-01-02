@@ -234,7 +234,7 @@ describe('BackupScreen', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Annulla' }))
 
     expect(onRestored).not.toHaveBeenCalled()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Importa' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Importa' })))
     expect(await db.transactions.toArray()).toEqual([OLD_TX])
     expect(await getSettings()).toEqual(DEFAULT_SETTINGS)
   })
@@ -276,7 +276,7 @@ describe('BackupScreen', () => {
     expect(await screen.findByText('Ripristino non riuscito. I dati non sono stati modificati.')).toBeTruthy()
     expect(onRestored).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Importa' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Importa' })))
     expect(await db.transactions.toArray()).toEqual([OLD_TX])
   })
 
@@ -338,7 +338,7 @@ describe('BackupScreen', () => {
       const { user, dialog, onSampleLoaded } = await openConfirm([OLD_TX])
       await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
 
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: LOAD }))
+      await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: LOAD })))
       expect(onSampleLoaded).not.toHaveBeenCalled()
       expect(await db.transactions.toArray()).toEqual([OLD_TX])
     })
@@ -403,7 +403,7 @@ describe('BackupScreen', () => {
     it.each([EXPORT, DIRECT])('Annulla non cancella nulla e riporta il focus su "%s"', async (name) => {
       const { user, dialog, onCleared } = await openConfirm(name)
       await user.click(within(dialog).getByRole('button', { name: 'Annulla' }))
-      expect(document.activeElement).toBe(screen.getByRole('button', { name }))
+      await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name })))
       expect(onCleared).not.toHaveBeenCalled()
       expect(await db.transactions.count()).toBe(2)
     })
@@ -435,7 +435,7 @@ describe('BackupScreen', () => {
       await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
       expect(native.save).toHaveBeenCalled()
       if (showsError) expect(await screen.findByText('Esportazione non riuscita. Riprova.')).toBeTruthy()
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: EXPORT }))
+      await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: EXPORT })))
       expect(onCleared).not.toHaveBeenCalled()
       expect(await db.transactions.count()).toBe(2)
     })
