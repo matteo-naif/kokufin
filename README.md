@@ -20,10 +20,10 @@ Il risparmio non si registra: si calcola come *entrate − necessità − deside
 
 Cosa fa l'app:
 
-- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare; un'eliminazione sbagliata si annulla con "Annulla" nel messaggio che la conferma. Ogni categoria ha la sua icona, in un cerchio con il colore del bucket (marrone scuro per Necessità, chiaro per Desideri, verde per le entrate), che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
-- **Mostra quanto resta da spendere**: per Necessità e Desideri un numero grande dice quanto puoi ancora spendere nel mese ("non spesi" a mese chiuso), oppure, in rosso con un'icona di avviso, di quanto hai superato il budget. Sotto c'è una barra lunga quanto le entrate del mese, con una tacca sul budget: la parte oltre la tacca è a righe rosse. Se le entrate rimaste non coprono il budget, una nota lo spiega. Il Risparmio sta in un riquadro a parte, con l'importo e quanto manca all'obiettivo o quanto lo supera. Si cambia mese dalla barra in basso, a portata di pollice: le frecce e lo swipe orizzontale vanno indietro fino a qualsiasi mese passato e avanti fino al mese corrente, il calendario apre "Vai al mese" per scegliere un mese qualsiasi, anche futuro, e ogni mese ha una piccola barra con Necessità, Desideri e ciò che resta delle entrate, con un'icona di avviso se è andato oltre il budget, e il pulsante con il mese corrente (per esempio "Dic") riporta a oggi. Accanto alla barra il "+" aggiunge un movimento.
+- **Registra i movimenti**: entrate e spese, con data, importo, categoria e una descrizione facoltativa. Si possono modificare ed eliminare; un'eliminazione sbagliata si annulla con "Annulla" nel messaggio che la conferma. Ogni categoria ha la sua icona, in un cerchio con il colore del bucket (due marroni diversi per Necessità e Desideri, verde per le entrate), che si vede nell'elenco dei movimenti, nella vista Categorie e nel menu per sceglierla.
+- **Mostra quanto resta da spendere**: per Necessità e Desideri un numero grande dice quanto puoi ancora spendere nel mese ("non spesi" a mese chiuso), oppure, in rosso con un'icona di avviso, di quanto hai superato il budget. Sotto c'è una barra lunga quanto le entrate del mese, con una tacca sul budget: la parte oltre la tacca è a righe rosse. Se le entrate rimaste non coprono il budget, una nota lo spiega. Il Risparmio sta in un riquadro a parte, con l'importo e quanto manca all'obiettivo o quanto lo supera. Si cambia mese dalla barra in basso, a portata di pollice: le frecce e lo swipe orizzontale vanno indietro fino a qualsiasi mese passato e avanti fino al mese corrente, il calendario apre "Vai al mese" per scegliere un mese qualsiasi, anche futuro, e ogni mese con entrate ha una piccola barra con Necessità, Desideri e ciò che resta delle entrate, con un'icona di avviso se è andato oltre il budget, e il pulsante con il mese corrente (per esempio "Dic") riporta a oggi. Accanto alla barra il "+" aggiunge un movimento.
 - **Divide il dettaglio in due tab, sotto il riepilogo**: "Movimenti", l'elenco dei movimenti giorno per giorno, in cui ogni riga mostra l'icona della categoria, la descrizione con sotto, in piccolo, il nome della categoria (o solo il nome, se la descrizione manca) e l'importo, e "Categorie", il totale speso e la classifica delle categorie, dalla più alta, con importo e percentuale sul totale: si vedono le prime cinque, le altre si aprono con un tocco.
-- **Fa il backup**: esporta tutti i dati in un file JSON e li ripristina dallo stesso file.
+- **Fa il backup**: esporta movimenti, percentuali e scelta dei suoni in un file JSON e li ripristina dallo stesso file. Il tema non è incluso.
 - **Ha dati di esempio**: "Carica dati di esempio", nella pagina Backup, mette sei mesi di movimenti finti al posto di quelli attuali, dopo una conferma se ce ne sono. Percentuali, suoni e tema restano.
 - **Riparte da zero**: dalla pagina Backup cancelli tutti i movimenti, salvando prima un backup oppure senza, sempre dopo una conferma. Percentuali, suoni e tema restano.
 - **Ha un tema chiaro e uno scuro**: segue quello del telefono, oppure resta su quello scelto dalle impostazioni, in Aspetto.
@@ -57,7 +57,7 @@ Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazio
 
 - [Vite](https://vite.dev/), [React](https://react.dev/) e TypeScript per l'app.
 - [Tailwind CSS](https://tailwindcss.com/) per lo stile.
-- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci, e per il popover del campo Data.
+- [Base UI](https://base-ui.com/) per il menu a tendina delle categorie, con le icone nelle voci, per il popover del campo Data e per i dialog.
 - [React DayPicker](https://daypicker.dev/) per il calendario del campo Data.
 - [Dexie](https://dexie.org/) per salvare i dati in IndexedDB, nel browser o nella WebView.
 - [Capacitor](https://capacitorjs.com/) per impacchettare l'app web in un APK Android.
@@ -65,7 +65,7 @@ Per non perdere i dati quando cambi telefono, esporta un backup dalle impostazio
 
 ### Avviare l'app nel browser
 
-Serve [Node.js](https://nodejs.org/) con npm.
+Serve [Node.js](https://nodejs.org/) 24 (dalla 24.15) con npm.
 
 ```sh
 npm install
@@ -123,7 +123,7 @@ src/
   lib/           funzioni per importi, date, suoni, tema e tasto Indietro
   config/        categorie e bucket
 public/sounds/   suoni dei pulsanti (Kenney, CC0)
-.github/         pubblicazione della demo web e APK nelle release
+.github/         pubblicazione della demo web, APK e note delle release
 android/         progetto Android generato da Capacitor
 openspec/        specifiche e decisioni di progetto
 ```
