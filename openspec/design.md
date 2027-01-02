@@ -76,6 +76,7 @@ A ogni tag `X.Y.Z` senza prefisso il workflow `.github/workflows/release.yml` ge
 - `ANDROID_USER_HOME` indica a Gradle la cartella della chiave: sui runner la variabile `XDG_CONFIG_HOME` potrebbe spostarla.
 - La chiave non va nel repository. Chi la perde non può più aggiornare l'app installata: va conservata una copia fuori dal computer.
 - L'APK resta di debug: niente Play Store e niente APK di produzione.
+- Le note della release le scrive git-cliff (`cliff.toml`) dai commit `feat` e `fix` successivi al tag precedente, con il link a ogni commit. Le note automatiche di GitHub elencano solo le pull request, che con git flow in locale non ci sono. Un'introduzione in italiano si può aggiungere a mano su GitHub.
 
 ## Pubblicazione web
 

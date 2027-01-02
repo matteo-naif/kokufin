@@ -26,7 +26,7 @@ Change rimasti fuori dalla release 0.6.0, uscita il 2026-12-12, più `compact-tr
 
 ## 0.8.0
 
-La release porta nell'app il nuovo aspetto provato nel prototipo, il tema scuro e le correzioni dell'audit WCAG 2.2 AA del 2026-12-24. Comprende anche i change rimasti fuori dalla 0.7.0, uscita il 2026-12-20.
+Uscita il 2026-12-31, con tutti i change della tabella. La release porta nell'app il nuovo aspetto provato nel prototipo, il tema scuro e le correzioni dell'audit WCAG 2.2 AA del 2026-12-24. Comprende anche i change rimasti fuori dalla 0.7.0, uscita il 2026-12-20.
 
 Riferimenti: schermate in `openspec/mockups/0.8.0/`, prototipo navigabile in https://claude.ai/artifact/Xx1aFZ9ejQFgcoouEpcPKU (privato). Dove il prototipo e le spec non coincidono valgono le spec.
 
@@ -62,13 +62,15 @@ I change vanno fatti, chiusi e archiviati **in quest'ordine**: le delta di ognun
 - "Elimina" nel form mantiene il cestino.
 - I modelli delle Preferenze sono pulsanti di opzione nativi, non pulsanti premuti.
 
-### Prima di chiudere la release
+### Chiusura della release
+
+Tutti i punti sono fatti.
 
 - Fatto il 2026-12-31: provare sul telefono ciò che l'audit non ha potuto verificare: TalkBack su tutte le schermate, tastiera collegata, spaziatura del testo aumentata (WCAG 1.4.12), rotazione dello schermo (1.3.4).
 - Controllare il salvataggio nelle impostazioni: "Aspetto" applica la scelta al tocco, "Preferenze" chiede "Salva" e torna al mese. Notato dall'utente il 2026-12-28, provando `dark-theme`. Deciso il 2026-12-31: tutto al tocco, con il change `instant-preferences`; pagina Preferenze riprovata sul telefono lo stesso giorno.
-- Dopo il tag `0.8.0`: verificare che l'APK sia allegato alla release e si installi sopra la 0.7.0 generata in locale senza perdere i dati (task 2.3 di `demo-release`, rimasto aperto). Il segreto `DEBUG_KEYSTORE_BASE64` è già su GitHub.
-- Controllare in Settings > Pages la sorgente "GitHub Actions", il dominio `kokufin.matteonaif.it` ed "Enforce HTTPS": il merge in `main` pubblica la demo web.
-- Portare `version` a `0.8.0` in `package.json` con `git flow release start 0.8.0`, solo su richiesta dell'utente.
+- APK allegato alla release dal workflow e installato sul telefono sopra la versione precedente, senza perdere i dati (task 2.3 di `demo-release`).
+- Demo web pubblicata dal merge in `main`. Dal 2027-01-02 https://kokufin.matteonaif.it risponde in HTTPS, con "Enforce HTTPS" attivo.
+- `version` portata a `0.8.0` e release chiusa con `git flow release`.
 
 ## Note per `budget-bars`
 

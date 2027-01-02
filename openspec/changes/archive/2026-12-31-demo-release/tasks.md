@@ -10,7 +10,7 @@
 
 - [x] 2.1 Scrivere `.github/workflows/release.yml` come da design; controllare la sintassi con `actionlint`
 - [x] 2.2 L'utente aggiunge il segreto `DEBUG_KEYSTORE_BASE64` su GitHub, dalla sua `~/.android/debug.keystore`
-- [ ] 2.3 Alla release 0.8.0: verificare che l'APK sia allegato e si installi sopra la 0.7.0 generata in locale senza perdere i dati
+- [x] 2.3 Alla release 0.8.0: verificare che l'APK sia allegato e si installi sopra la 0.7.0 generata in locale senza perdere i dati
 
 ## 3. Documentazione
 
