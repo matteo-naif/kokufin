@@ -199,7 +199,7 @@ describe('BackupScreen', () => {
     await user.upload(fileInput(), jsonFile(JSON.stringify(BACKUP)))
 
     const dialog = await screen.findByRole('dialog', { name: 'Sostituire tutti i dati con quelli del backup?' })
-    expect(dialog.contains(document.activeElement)).toBe(true)
+    await vi.waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
     await user.click(within(dialog).getByRole('button', { name: 'Ripristina' }))
 
     expect(await screen.findByText('Dati ripristinati')).toBeTruthy()
@@ -396,7 +396,7 @@ describe('BackupScreen', () => {
       expect(within(dialog).getByRole('heading').textContent).toBe(title)
       expect(document.getElementById(dialog.getAttribute('aria-describedby')!)!.textContent).toBe(text)
       expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual([name, 'Annulla'])
-      expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Annulla' }))
+      await vi.waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Annulla' })))
       expect(await axeViolations()).toEqual([])
     })
 
